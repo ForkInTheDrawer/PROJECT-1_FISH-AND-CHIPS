@@ -572,69 +572,73 @@ def main():
                     sell_confirmation_action = None
 
                 elif choice == "yes":
-
-                    if sell_confirmation == "buy":
+                    if sell_confirmation_action == "buy":
                         item_to_buy = dict(pending_purchase)
                         if player_data.cash < item_to_buy["price"]:
                             sell_notifications.add_notif(
-                                message = "Not enough cash!",
-                                border_color = (255, 70, 70),
-                                shake = True
+                                message="Not enough cash!",
+                                border_color=(255, 70, 70),
+                                shake=True
                             )
                         elif player_data.add_to_inventory(item_to_buy) is not False:
-                            player_data.cash -= item_to_buy = None
+                            player_data.cash -= item_to_buy["price"]
                             player_data.save_inventory()
                             sell_notifications.add_notif(
-                                message= f"Puchased {item_to_buy['name']!}"
-                                border_color= (700,200,120)
+                                message=f"Purchased {item_to_buy['name']}!",
+                                border_color=(70, 200, 120)
                             )
                         else:
-                            sell_notification.add_notif(
-                                message = "Inventory is full!",
-                                border_color=(255,70,70),
-                                shake = True
+                            sell_notifications.add_notif(
+                                message="Inventory is full!",
+                                border_color=(255, 70, 70),
+                                shake=True
                             )
+
                         pending_purchase = None
 
-                    if sell_confirmation_action == "everything":
+                    elif sell_confirmation_action == "everything":
                         sale_info = selling_events.sell_all_unlocked(player_data)
-                        if sale_info["count"] > 0 :
+
+                        if sale_info["count"] > 0:
                             sell_notifications.add_notif(
-                                message = (
+                                message=(
                                     f"Sold {sale_info['count']} items! "
                                     f"+{sale_info['coins']:,} Coins, "
                                     f"+{sale_info['chips']:,} Chips."
                                 ),
-                                border_color = (70,200,120)
+                                border_color=(70, 200, 120)
                             )
                         else:
                             sell_notifications.add_notif(
-                                message = "There are no unlocked items to sell.",
-                                border_color = (255,70,70)
+                                message="There are no unlocked items to sell.",
+                                border_color=(255, 70, 70)
                             )
+
                     elif sell_confirmation_action == "manual":
                         sale_info = selling_events.sell_selected_items(
                             player_data, manual_sell_selected
                         )
+
                         if sale_info["count"] > 0:
                             sell_notifications.add_notif(
-                                message = (
+                                message=(
                                     f"Sold {sale_info['count']} items! "
                                     f"+{sale_info['coins']:,} Coins, "
                                     f"+{sale_info['chips']:,} Chips."
                                 ),
-                                border_color = (70, 200, 120)
+                                border_color=(70, 200, 120)
                             )
                         else:
                             sell_notifications.add_notif(
-                                message = "No selected items chould be sold.",
-                                border_color= (255,70,70),
-                                shake= True
+                                message="No selected items could be sold.",
+                                border_color=(255, 70, 70),
+                                shake=True
                             )
 
                         inventory_open = False
                         manual_sell_mode = False
                         manual_sell_selected.clear()
+
                     else:
                         sale_info = selling_events.accept_sell_stone(
                             player_data, sell_item_index
@@ -645,7 +649,7 @@ def main():
                                 sale_info["name"],
                                 sale_info["price"],
                                 sale_info["currency"]
-                            )    
+                            )
                     sell_confirmation = False
                     sell_confirmation_action = None
 
