@@ -652,6 +652,7 @@ def main():
                             )
                     sell_confirmation = False
                     sell_confirmation_action = None
+                continue
 
 
             #SHOP MECHANIC:
