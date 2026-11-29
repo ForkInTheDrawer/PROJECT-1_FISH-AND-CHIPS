@@ -407,34 +407,19 @@ def main():
                                     if old_item is not None:
                                         old_item["gear_slot"] = new_item.get("gear_slot")
                                         player_data.add_to_inventory(old_item)
-                                    player_data.save_inventory
+                                    player_data.save_inventory()
                             #RE ARRANGE ITEMS INSIDE GEAR GRID
                             else:
                                 target_slot = inventory_window.gear_window.get_slot_index_at_pos(
                                     event.pos,
                                     window_rect
                                 )
-                                visible_items = inventory_window.gear_window.get_visible_items_by_slot(
-                                    player_data.inventory
+                                changed = inventory_window.gear_window.rearrange_items(
+                                    player_data.inventory,
+                                    dragging_inventory_index,
+                                    target_slot
                                 )
-                                source_slot = next(
-                                    (
-                                        slot for slot, (inv_index, _) in visible_items.items()
-                                        if inv_index == dragging_inventory_index
-                                    ),
-                                    None
-                                )
-                                if (
-                                    target_slot is not None
-                                    and source_slot is not None
-                                    and target_slot != source_slot
-                                ):
-                                    dragged_item = items[dragging_inventory_index]
-                                    #Swap if target slot is occupied
-                                    if target_slot in visible_items:
-                                        target_item = visible_items[target_slot][1]
-                                        target_item["gear_slot"] = source_slot
-                                    dragged_item["gear_slot"] = target_slot
+                                if changed:
                                     player_data.save_inventory()
 
 
@@ -583,7 +568,7 @@ def main():
                 if inventory_index is not None and inventory_index < len(items):
                     item = items[inventory_index]
                     item["locked"] = not item.get("locked", False)
-                    player_data.save_inventory
+                    player_data.save_inventory()
 
             elif inventory_open:
                 continue
@@ -1194,7 +1179,7 @@ def main():
             )
 
             
-        #Floating card
+        #Floating cards
         dragged_item = None
 
         if inventory_open and inventory_window.active_tab == "Gear":
@@ -1209,7 +1194,6 @@ def main():
             elif dragging_equipment_slot is not None:
                 equipped_gear = player_data.inventory["equipped_gear"]
                 dragged_item = equipped_gear.get(dragging_equipment_slot)
-
             if dragged_item is not None:
                 inventory_window.gear_window.draw_floating_card(
                     screen,

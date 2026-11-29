@@ -104,6 +104,7 @@ START HERE:
 
 
 ### Future Task:
+- Rename inv_index to inventory_index (will cause confusion if u dont do it bruh)
 - Catch Fish Minigame
     * I need ideas on what the minigame is.
     * PHASE:

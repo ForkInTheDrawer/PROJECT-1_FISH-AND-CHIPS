@@ -476,6 +476,31 @@ class GearWindow:
             next_slot = max(next_slot, gear_slot + 1)
         return visible_items
 
+    def rearrange_items(self, inventory, inventory_index, target_slot):
+        visible_items = self.get_visible_items_by_slot(inventory)
+        source_slot = next(
+            (
+                slot for slot, (inv_index, _) in visible_items.items()
+            if inv_index == inventory_index
+            ),
+            None
+        )
+        if (
+            target_slot is None
+            and source_slot is None
+            or target_slot == source_slot
+        ):
+            return False
+        items = inventory["plr_inv"]
+        dragged_item = items[inventory_index]
+        #Swaps if target slot is occupied (Slowed + Reverb)
+        if target_slot in visible_items:
+            target_item = visible_items[target_slot][1]
+            target_item["gear_slot"] = source_slot
+        dragged_item["gear_slot"] = target_slot
+        return True
+        
+
 
     def get_equipment_slot_at_pos(self, mouse_pos, window_rect):
         panel_rect = pygame.Rect(
