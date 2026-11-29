@@ -88,12 +88,21 @@ START HERE:
     * Timer ticks down while your offline
     * Display a countdown until the next rotation
 
-- Gear Tab:
-    * Only shows Gears / Consumables
-        *  Lets you equip gears that are equippable(such as hats, body, boots, etc)
-    * Add a way to be able to see the stats of an item
+#### Gear Roadmap:
+    - Gear Tab:
+        * Only shows Gears / Consumables
+            *  Lets you equip gears that are equippable(such as hats, body, boots, etc)
+        * Add a way to be able to see the stats of an item
+        * Own Storage
+        * MUST be manually Sold.
+        * Should be lockable/unlockable
+        * Separated from ordinary display
+        * Equipping system
+
 
 - Show "Waiting for fish..." During the waiting phase.
+
+
 
 ### Future Task:
 - Catch Fish Minigame

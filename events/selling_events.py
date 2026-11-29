@@ -207,30 +207,33 @@ def sell_all_unlocked(player_data):
             remaining_items.append(item)
             continue
 
-        category = item.get("category")
+        category = str(item.get("category"))
 
+
+        #Sells ONLY Fish scrap and Stones.
+        if category not in {"FISH", "SCRAP", "STONES"}:
+            remaining_items.append(item)
+            continue
         if category == "STONES":
             sale_price = round(calculate_stone_price(item, None))
-            total_chips += sale_price
-
+            total_clips += sale_price
         elif category == "SCRAP":
-            mutation = item.get("mutation")
+            mutation = item.get('mutation')
 
-            if mutation=="Glitched":
+            if mutation == "Glitched":
                 sale_price = round(item["price"])
                 total_chips += sale_price
-
             else:
                 mutation_data = SCRAP_MUTATIONS.get(mutation)
                 multiplier = (
                     mutation_data["multiplier"]
                     if mutation_data else 1.0
                 )
+
                 sale_price = round(item["price"] * multiplier)
                 total_coins += sale_price
-        else:
+        elif category == "FISH":
             sale_price = fish_prices.price_calculator(item)
-
             if sale_price is None:
                 remaining_items.append(item)
                 continue
@@ -240,17 +243,16 @@ def sell_all_unlocked(player_data):
         sold_count += 1
     if sold_count > 0:
         player_data.inventory["plr_inv"] = remaining_items
-
         player_data.cash += total_coins
         player_data.chips += total_chips
-
         player_data.save_inventory()
-
-    return{
+    return {
         "count" : sold_count,
         "coins" : total_coins,
         "chips" : total_chips
     }
+
+        
 
 
 def calculate_unlocked_val(player_data):
@@ -264,15 +266,17 @@ def calculate_unlocked_val(player_data):
         if item.get("locked", False):
             continue
 
-        category = item.get("category")
+        category = str(item.get("category")).upper()
+
+        #Ignores Gear, consumables and everything else
+        if category not in {"FISH", "SCRAP", "STONES"}:
+            continue
 
         if category == "STONES":
             sale_price = round(calculate_stone_price(item, None))
             total_chips += sale_price
-
-        elif category =="SCRAP":
+        elif category == "SCRAP":
             mutation = item.get("mutation")
-
             if mutation == "Glitched":
                 sale_price = round(item["price"])
                 total_chips += sale_price
@@ -284,15 +288,14 @@ def calculate_unlocked_val(player_data):
                 )
                 sale_price = round(item["price"] * multiplier)
                 total_coins += sale_price
-        else:
+        elif category == "FISH":
             sale_price = fish_prices.price_calculator(item)
 
             if sale_price is None:
                 continue
-
             sale_price = round(sale_price)
             total_coins += sale_price
-
+        
         item_count += 1
 
     return {

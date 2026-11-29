@@ -516,10 +516,12 @@ def main():
                 )
                 items = player_data.inventory["plr_inv"]
 
-                if slot_index is not None and slot_index < len(items):
-                    item = items[slot_index]
+                inventory_index = inventory_window.get_inv_index_at_slot(slot_index)
+
+                if inventory_index is not None and inventory_index < len(items):
+                    item = items[inventory_index]
                     item["locked"] = not item.get("locked", False)
-                    player_data.save_inventory()
+                    player_data.save_inventory
 
             elif inventory_open:
                 continue
