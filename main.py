@@ -89,6 +89,7 @@ def main():
     shop_prompt_was_visible = False
     sell_menu_open = False
     sell_confirmation_action = None
+    pending_purchase = None
 
 
     fish_path = resource_path("data/fishies.json")
@@ -552,7 +553,7 @@ def main():
                     inventory_open = True
                     sell_menu_open = False
                 elif choice is not None:
-                    print(f"Sell Menu CChoice: {choice}")
+                    print(f"Sell Menu Choice: {choice}")
                     sell_menu_open = False
             elif sell_confirmation and event.type == pygame.MOUSEBUTTONDOWN:
                 choice = mouse_events.confirmation_click(event, sell_confirmation)
@@ -564,9 +565,37 @@ def main():
                         manual_sell_mode = True
                     elif sell_confirmation_action is None:
                         selling_events.cancel_sell_stone(player_data, sell_item_index)
+                    
+                    if sell_confirmation_action == "buy":
+                        pending_purchase = None
                     sell_confirmation = False
                     sell_confirmation_action = None
+
                 elif choice == "yes":
+
+                    if sell_confirmation == "buy":
+                        item_to_buy = dict(pending_purchase)
+                        if player_data.cash < item_to_buy["price"]:
+                            sell_notifications.add_notif(
+                                message = "Not enough cash!",
+                                border_color = (255, 70, 70),
+                                shake = True
+                            )
+                        elif player_data.add_to_inventory(item_to_buy) is not False:
+                            player_data.cash -= item_to_buy = None
+                            player_data.save_inventory()
+                            sell_notifications.add_notif(
+                                message= f"Puchased {item_to_buy['name']!}"
+                                border_color= (700,200,120)
+                            )
+                        else:
+                            sell_notification.add_notif(
+                                message = "Inventory is full!",
+                                border_color=(255,70,70),
+                                shake = True
+                            )
+                        pending_purchase = None
+
                     if sell_confirmation_action == "everything":
                         sale_info = selling_events.sell_all_unlocked(player_data)
                         if sale_info["count"] > 0 :
@@ -616,31 +645,25 @@ def main():
                                 sale_info["name"],
                                 sale_info["price"],
                                 sale_info["currency"]
-                            )
+                            )    
                     sell_confirmation = False
                     sell_confirmation_action = None
 
 
             #SHOP MECHANIC:
 
-            if shop_open:
+            if shop_open and not sell_confirmation:
                 purchase = shop_window.handle_event(event)
+
                 if purchase is not None:
-                    item_name, item_price = purchase
+                    pending_purchase = purchase
 
-                    if player_data.cash >= item_price:
-                        player_data.cash -= item_price
+                    sell_confirmation = Sell_Confirmation(
+                        f"Buy {purchase['name']} for ${purchase['price']}?"
+                    )
 
-                        sell_notifications.add_notif(
-                            message = f"Purchased {item_name}",
-                            border_color = (70,200, 120)
-                        )
-                    else:
-                        sell_notifications.add_notif(
-                            message = f"Not enough cash!",
-                            border_color = (255,70,70),
-                            shake = True
-                        )
+                    sell_confirmation_action = "buy"
+                
             
 
             #---------------
@@ -944,14 +967,12 @@ def main():
         if fish_popup is not None:
             fish_popup.draw(screen, dt)
 
-        if sell_confirmation:
-            sell_confirmation.draw(screen, dt)
-
-        if sell_menu_open:
-            sell_menu.draw(screen)
-
         if shop_open:
             shop_window.draw(screen)
+        if sell_menu_open:
+            sell_menu.draw(screen)
+        if sell_confirmation:
+            sell_confirmation.draw(screen,dt)
         
 
         if fish_popup is None:

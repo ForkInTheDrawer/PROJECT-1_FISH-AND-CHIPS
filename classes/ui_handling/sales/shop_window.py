@@ -91,6 +91,11 @@ class ShopWindow:
             screen.blit(stats, (item_rect.x + 8, item_rect.y + 80))
 
     def handle_event(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            for index, item_rect in enumerate(self.item_rects):
+                if item_rect.collidepoint(event.pos):
+                    return self.stock[index]
+
         return None
 
     
