@@ -485,7 +485,6 @@ def main():
                     continue
 
                 #Checks filtering system
-                #NOTE: WORK ON THIS
                 
                 if inventory_window.active_tab == "Gear":
                     window_rect = pygame.Rect(
