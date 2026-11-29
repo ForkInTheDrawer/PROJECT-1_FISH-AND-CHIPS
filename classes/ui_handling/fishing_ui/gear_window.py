@@ -462,3 +462,34 @@ class GearWindow:
             visible_items[gear_slot] = (inv_index, item)
             next_slot = max(next_slot, gear_slot + 1)
         return visible_items
+
+
+    def get_equipment_slot_at_pos(self, mouse_pos, window_rect):
+        panel_rect = pygame.Rect(
+            window_rect.x + 25,
+            window_rect.y + 120,
+            240,
+            350
+        )
+
+        slot_width = 68
+        slot_height = 65
+        slot_gap = 8
+
+        slot_start_y = panel_rect.centery - (
+            (4 * slot_height + 3 * slot_gap) // 2
+        )
+
+        equipment_slots = ["Head", "Body", "Ring", "Boots"]
+
+        for index, slot_name in enumerate(equipment_slots):
+            slot_rect = pygame.Rect(
+                panel_rect.x + 20,
+                slot_start_y + index * (slot_height + slot_gap),
+                slot_width,
+                slot_height
+            )
+
+            if slot_rect.collidepoint(mouse_pos):
+                return slot_name
+        return None

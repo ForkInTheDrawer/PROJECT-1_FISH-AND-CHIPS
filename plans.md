@@ -100,7 +100,6 @@ START HERE:
         * Equipping system
 
 
-- Show "Waiting for fish..." During the waiting phase.
 
 
 
@@ -119,6 +118,13 @@ START HERE:
         3. If Legendary and above rarity: 
 
             b. Cutscene Plays (Nothing yet in mind)
+
+
+#### Rod Roadmap:
+    -Rod Info:
+        * Rod Customization: You can change the parts in the rod.
+        *
+- Show "Waiting for fish..." During the waiting phase.
 
 - Gears Possible Stats:
     * Randomized Gear Rolls - Same item can have different drawbacks

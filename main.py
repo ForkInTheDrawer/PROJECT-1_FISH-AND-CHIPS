@@ -353,6 +353,32 @@ def main():
                                 toolbar_slots[0] = items.pop(dragging_inventory_index)
                                 player_data.save_inventory()
 
+
+                        #EQUIP GEARS
+                        
+                        elif toolbar_target_index is None:
+                            window_rect = pygame.Rect(
+                                0,0,
+                                inventory_window.width,
+                                inventory_window.height
+                            )
+                            window_rect.center = screen.get_rect().center
+                            equipment_slot = inventory_window.gear_window.get_equipment_slot_at_pos(
+                                event.pos,
+                                window_rect
+                            )
+                            
+                            if equipment_slot is not None:
+                                item = items[dragging_inventory_index]
+                                category = str(item.get("category", "")).upper()
+                                if category == equipment_slot.upper():
+                                    equipped_gear = player_data.inventory["equipped_gear"]
+                                    equipped_gear[equipment_slot] = items.pop(
+                                        dragging_inventory_index
+                                    ) 
+                                    player_data.save_inventory()
+
+
                         # REARRANGE ITEMS INSIDE GEAR GRID
                         elif toolbar_target_index is None:
                             window_rect = pygame.Rect(

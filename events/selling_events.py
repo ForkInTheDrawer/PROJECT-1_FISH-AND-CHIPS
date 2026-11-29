@@ -216,7 +216,7 @@ def sell_all_unlocked(player_data):
             continue
         if category == "STONES":
             sale_price = round(calculate_stone_price(item, None))
-            total_clips += sale_price
+            total_chips += sale_price
         elif category == "SCRAP":
             mutation = item.get('mutation')
 
