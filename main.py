@@ -84,6 +84,7 @@ def main():
     
     dragging_inventory_index = None
     dragging_toolbar_index = None
+    dragging_equipment_slot = None
     manual_sell_mode = False
     manual_sell_selected = set()
     shop_prompt_was_visible = False
@@ -353,7 +354,7 @@ def main():
                                 toolbar_slots[0] = items.pop(dragging_inventory_index)
                                 player_data.save_inventory()
 
-
+                
                         #EQUIP GEARS
                         
                         elif toolbar_target_index is None:
@@ -486,6 +487,25 @@ def main():
                 #Checks filtering system
                 #NOTE: WORK ON THIS
                 
+                if inventory_window.active_tab == "Gear":
+                    window_rect = pygame.Rect(
+                        0,0,
+                        inventory_window.width,
+                        inventory_window.height
+                    )
+                    window_rect.center = screen.get_rect().center
+                    equipment_slot = inventory_window.gear_window.get_equipment_slot_at_pos(
+                        event.pos,
+                        window_rect
+                    )
+                    if equipment_slot is not None:
+                        equipped_item = player_data.inventory["equipped_gear"].get(
+                            equipment_slot
+                        )
+                        if equipped_item is not None:
+                            dragging_equipment_slot = equipment_slot
+                            continue
+
                 if inventory_window.active_tab == "Gear":
                     toolbar_index = toolbar.get_slot_index_at_pos(event.pos)
                     toolbar_slots = player_data.inventory["toolbar_slots"]

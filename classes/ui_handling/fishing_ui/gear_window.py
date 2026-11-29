@@ -104,21 +104,34 @@ class GearWindow:
                     )
                 )
             )
-            empty_text = pygame.font.Font(None, 18).render(
-                "Empty",
+            equipped_item = inventory["equipped_gear"].get(slot_name)
+
+            if equipped_item is None:
+                slot_display = "Empty"
+            else:
+                slot_display = str(equipped_item.get("name", "Unknown"))
+            slot_font = pygame.font.Font(None, 17)
+            while slot_display and slot_font.size(slot_display)[0] > slot_width - 8:
+                slot_display = slot_display[:-1]
+
+            if equipped_item is not None and slot_display != equipped_item.get("name"):
+                slot_display = slot_display[:-3] + "..."
+            slot_text = slot_font.render(
+                slot_display,
                 True,
-                (170,190,190)
+                (170, 190, 190)
+            )
+            
+            screen.blit(
+                slot_text,
+                slot_text.get_rect(center = (
+                    slot_rect.centerx,
+                    slot_rect.centery + 13
+                ))
             )
 
-            screen.blit(
-                empty_text,
-                empty_text.get_rect(
-                    center = (
-                        slot_rect.centerx,
-                        slot_rect.centery + 13
-                    )
-                )
-            )
+
+
         # grid + filter
         items_by_slot = self.get_visible_items_by_slot(inventory)
 
