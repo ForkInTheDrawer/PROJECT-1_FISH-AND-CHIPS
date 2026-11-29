@@ -7,6 +7,7 @@ a = Analysis(
     binaries=[],
     datas=[
     ('data/fishies.json', 'data'),
+    ('data/gear_items.json', 'data'),
 ],
     hiddenimports=[],
     hookspath=[],

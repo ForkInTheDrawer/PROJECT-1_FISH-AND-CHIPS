@@ -1,5 +1,6 @@
 import json
 import random
+import sys
 
 from pathlib import Path
 
@@ -8,7 +9,11 @@ from pathlib import Path
 class ShopStock:
     def __init__(self):
 
-        project_root = Path(__file__).resolve().parents[3]
+        if getattr(sys, "frozen", False):
+            project_root = Path(sys._MEIPASS)
+        else:
+            project_root = Path(__file__).resolve().parents[3]
+
         gear_path = project_root / "data" / "gear_items.json"
 
         with gear_path.open(encoding = "utf-8") as file:
