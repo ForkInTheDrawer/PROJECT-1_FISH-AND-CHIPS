@@ -298,44 +298,45 @@ def main():
                 if not manual_sell_mode:
                     inventory_open = not inventory_open
 
-            #DRAGGING EQUIPMENT SLOT:
-            elif dragging_equipment_slot is not None:
-                window_rect = pygame.Rect(
-                    0,0,
-                    inventory_window.width,
-                    inventory_window.height
-                )
-                window_rect.center = screen.get_rect().center
 
-                target_slot = inventory_window.gear_window.get_slot_index_at_pos(
-                event.pos,
-                window_rect
-                )
-
-                visible_items = inventory_window.gear_window.get_visible_items_by_slot(
-                    player_data.inventory
-                )
-                equipped_gear = player_data.inventory["equipped_gear"]
-                equipped_item = equipped_gear.get(dragging_equipment_slot)
-                if (
-                    target_slot is not None
-                    and target_slot not in visible_items
-                    and equipped_item is not None
-                    and player_data.get_gear_storage_count() < 20
-                ):
-                    equipped_item["egar_slot"] = target_slot
-
-                    player_data.add_to_inventory(equipped_item)
-                    equipped_gear[dragging_equipment_slot] = None
-                    player_data.save_inventory()
-                dragging_equipment_slot = None
-                
-            
             elif (
                 inventory_open and event.type == pygame.MOUSEBUTTONUP and event.button == 1
             ):
+            #DRAGGING EQUIPMENT SLOT:
+                if dragging_equipment_slot is not None:
+                    window_rect = pygame.Rect(
+                        0,0,
+                        inventory_window.width,
+                        inventory_window.height
+                    )
+                    window_rect.center = screen.get_rect().center
+
+                    target_slot = inventory_window.gear_window.get_slot_index_at_pos(
+                    event.pos,
+                    window_rect
+                    )
+
+                    visible_items = inventory_window.gear_window.get_visible_items_by_slot(
+                        player_data.inventory
+                    )
+                    equipped_gear = player_data.inventory["equipped_gear"]
+                    equipped_item = equipped_gear.get(dragging_equipment_slot)
+                    if (
+                        target_slot is not None
+                        and target_slot not in visible_items
+                        and equipped_item is not None
+                        and player_data.get_gear_storage_count() < 20
+                    ):
+                        equipped_item["gear_slot"] = target_slot
+
+                        player_data.add_to_inventory(equipped_item)
+                        equipped_gear[dragging_equipment_slot] = None
+                        player_data.save_inventory()
+                    dragging_equipment_slot = None
+
+
                 # DRAGGING FROM TOOLBAR INTO GEAR INVENTORY
-                if dragging_toolbar_index is not None:
+                elif dragging_toolbar_index is not None:
                     if inventory_window.active_tab == "Gear":
                         window_rect = pygame.Rect(
                             0, 0,
