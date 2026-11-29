@@ -9,16 +9,16 @@ Buy upgrades, or gamble it for more. The choice is yours to catch!
     * Fish, and get rich!!!
     * Gamble chips for Overpowered gears or  lose it all...
 
-New updates Showcase (1.0.4 ALPHA)
+New updates Showcase (1.0.6 ALPHA)
 
-https://medal.tv/games/screen-capture/clips/nYWndnijGtOjJWQ0A?invite=cr-MSxYcEYsNTI0NzE5MzEy 
+https://medal.tv/games/screen-capture/clips/o1NwUiFkAi63fE57B?invite=cr-MSxnYW0sNTI0NzE5MzEy
 
 
 ### NOTE TO PLAYERS: 
 - Cash Saving doesnt work yet, only the Inventory does.
-- Dragging the starter rod to the gear inventory doesnt show any reaction, but it DOES get dragged. 
-- Starter Rod only goes to slot 1 (slot 1 is reserved for the rod.)
-- Shop Items doesnt do anything yet.
+- You can't sell Gears yet, so don't buy too many gears.
+- Gear Effects doesn't apply yet.
+
 
 
 # HOW TO RUN FISH N' CHIPS:
@@ -41,6 +41,8 @@ https://medal.tv/games/screen-capture/clips/nYWndnijGtOjJWQ0A?invite=cr-MSxYcEYs
 |---|---|
 | `P` | Toggle Debug | 
 | `esc` | Quit Game | 
+
+
 # GAME
 1. Go to the wooden platform (dock)
 2. ```Press E``` to Fish
@@ -59,5 +61,5 @@ https://medal.tv/games/screen-capture/clips/nYWndnijGtOjJWQ0A?invite=cr-MSxYcEYs
 
 I struggled thinking of a program/app to make until i stumbled upon the idea of creating a game. I landed on this idea because i actually thought of a fishing game, but when I asked a friend of mine for a game name idea, he said "Fish N Chips".
 
- "Chips" reminded me of casino chips, so why not make a game with gambling elements since I find unpredictability fun. (plus replayability is better when something is random) 
+"Chips" reminded me of casino chips, so why not make a game with gambling elements since I find unpredictability fun. (plus replayability is better when something is random) 
 

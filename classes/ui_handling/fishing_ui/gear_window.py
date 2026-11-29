@@ -455,7 +455,7 @@ class GearWindow:
         visible_items = {}
         next_slot = 0
 
-        for inv_index, item in enumerate(inventory["plr_inv"]):
+        for inventory_index, item in enumerate(inventory["plr_inv"]):
             category = str(item.get("category", "")).upper()
 
             if category not in gear_categories | consumable_categories:
@@ -472,7 +472,7 @@ class GearWindow:
                     next_slot += 1
                 gear_slot = next_slot
 
-            visible_items[gear_slot] = (inv_index, item)
+            visible_items[gear_slot] = (inventory_index, item)
             next_slot = max(next_slot, gear_slot + 1)
         return visible_items
 
@@ -480,8 +480,8 @@ class GearWindow:
         visible_items = self.get_visible_items_by_slot(inventory)
         source_slot = next(
             (
-                slot for slot, (inv_index, _) in visible_items.items()
-            if inv_index == inventory_index
+                slot for slot, (inventory_index, _) in visible_items.items()
+            if inventory_index == inventory_index
             ),
             None
         )

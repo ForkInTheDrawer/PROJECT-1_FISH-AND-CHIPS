@@ -75,6 +75,7 @@ START HERE:
     * Drag to the correct equipment position (it will be highlighted as a yellow outline.) 
 
 
+- Renamed inv_index to inventory_index
 
 ### Work In Progress:
 
@@ -104,7 +105,7 @@ START HERE:
 
 
 ### Future Task:
-- Rename inv_index to inventory_index (will cause confusion if u dont do it bruh)
+
 - Catch Fish Minigame
     * I need ideas on what the minigame is.
     * PHASE:
