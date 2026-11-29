@@ -977,8 +977,9 @@ def main():
         if sell_menu_open:
             sell_menu.draw(screen)
         if sell_confirmation:
-            sell_confirmation.draw(screen,dt)
-        
+            sell_confirmation.draw(screen, dt)
+        sell_notifications.draw(screen)
+
 
         if fish_popup is None:
             if fishing_prompt_delay_start is None:
