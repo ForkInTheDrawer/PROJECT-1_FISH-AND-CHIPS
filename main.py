@@ -396,18 +396,11 @@ def main():
                             )
                             #EQUIP ITEM
                             if equipment_slot is not None:
-                                item = items[dragging_inventory_index]
-                                category = str(item.get("category", "")).upper()
-                                equipped_gear = player_data.inventory["equipped_gear"]
-
-                                if category == equipment_slot.upper():
-                                    new_item = items.pop(dragging_inventory_index)
-                                    old_item = equipped_gear.get(equipment_slot)
-                                    equipped_gear[equipment_slot] = new_item
-                                    if old_item is not None:
-                                        old_item["gear_slot"] = new_item.get("gear_slot")
-                                        player_data.add_to_inventory(old_item)
-                                    player_data.save_inventory()
+                                inventory_window.gear_window.equip_item(
+                                    player_data,
+                                    dragging_inventory_index,
+                                    equipment_slot
+                                )
                             #RE ARRANGE ITEMS INSIDE GEAR GRID
                             else:
                                 target_slot = inventory_window.gear_window.get_slot_index_at_pos(

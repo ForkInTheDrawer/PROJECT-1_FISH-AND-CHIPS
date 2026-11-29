@@ -487,7 +487,7 @@ class GearWindow:
         )
         if (
             target_slot is None
-            and source_slot is None
+            or source_slot is None
             or target_slot == source_slot
         ):
             return False
@@ -500,7 +500,24 @@ class GearWindow:
         dragged_item["gear_slot"] = target_slot
         return True
         
-
+    def equip_item(self, player_data, inventory_index, equipment_slot):
+        inventory = player_data.inventory
+        items = inventory["plr_inv"]
+        if not 0 <= inventory_index < len(items):
+            return False
+        item = items[inventory_index]
+        category = str(item.get("category", "")).upper()
+        if category != equipment_slot.upper():
+            return False
+        new_item = items.pop(inventory_index)
+        equipped_gear = inventory["equipped_gear"]
+        old_item = equipped_gear.get(equipment_slot)
+        equipped_gear[equipment_slot] = new_item
+        if old_item is not None:
+            old_item["gear_slot"] = new_item.get("gear_slot")
+            player_data.add_to_inventory(old_item)
+        player_data.save_inventory()
+        return True
 
     def get_equipment_slot_at_pos(self, mouse_pos, window_rect):
         panel_rect = pygame.Rect(
