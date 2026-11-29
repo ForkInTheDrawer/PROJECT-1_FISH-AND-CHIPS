@@ -311,25 +311,16 @@ def main():
                     )
                     window_rect.center = screen.get_rect().center
                     target_slot = inventory_window.gear_window.get_slot_index_at_pos(
-                    event.pos,
-                    window_rect
+                        event.pos,
+                        window_rect
                     )
-                    visible_items = inventory_window.gear_window.get_visible_items_by_slot(
-                        player_data.inventory
+                    inventory_window.gear_window.unequip_item(
+                        player_data,
+                        dragging_equipment_slot,
+                        target_slot
                     )
-                    equipped_gear = player_data.inventory["equipped_gear"]
-                    equipped_item = equipped_gear.get(dragging_equipment_slot)
-                    if (
-                        target_slot is not None
-                        and target_slot not in visible_items
-                        and equipped_item is not None
-                        and player_data.get_gear_storage_count() < 20
-                    ):
-                        equipped_item["gear_slot"] = target_slot
-                        player_data.add_to_inventory(equipped_item)
-                        equipped_gear[dragging_equipment_slot] = None
-                        player_data.save_inventory()
                     dragging_equipment_slot = None
+
 
 
                 # DRAGGING FROM TOOLBAR INTO GEAR INVENTORY

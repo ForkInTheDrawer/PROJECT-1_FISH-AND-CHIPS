@@ -519,6 +519,33 @@ class GearWindow:
         player_data.save_inventory()
         return True
 
+    def unequip_item(self, player_data, equipment_slot, target_slot):
+        inventory = player_data.inventory
+        equipped_gear = inventory["equipped_gear"]
+
+        if target_slot is None:
+            return False
+        visible_items = self. get_visible_items_by_slot(inventory)
+        if (
+            target_slot in visible_items
+            or player_data.get_gear_storage_count() >= 20
+        ):
+            return False
+
+        equipped_item = equipped_gear.get(equipment_slot)
+
+        if equipped_item is None:
+            return False
+
+        equipped_item["gear_slot"] = target_slot
+        added = player_data.add_to_inventory(equipped_item)
+        if added is False:
+            return False
+        equipped_gear[equipment_slot] = None
+        player_data.save_inventory()
+        return True
+
+
     def get_equipment_slot_at_pos(self, mouse_pos, window_rect):
         panel_rect = pygame.Rect(
             window_rect.x + 25,
