@@ -84,11 +84,12 @@ class player:
             None,
             None
         ])
+        inventory_dict.setdefault("active_effects", [])
 
         for position, item in enumerate(inventory_dict["plr_inv"]):
             item.setdefault("slot_order", position)
         self.inventory = inventory_dict
-     
+
     #----------------
 
     def save_inventory(self):
@@ -99,6 +100,43 @@ class player:
 
         with inventory_path.open("w", encoding="utf-8") as file:
             json.dump(self.inventory, file, indent=4)
+
+    def use_consumable(self, toolbar_index):
+        toolbar_slots = self.inventory["toolbar_slots"]
+        if not 1<= toolbar_index <=4:
+            return False
+        item = toolbar_slots[toolbar_index]
+        if item is None:
+            return False
+        if str(item.get("category", "")).upper() not in {
+            "CONSUMABLE","CONSUMABLES"
+        }:
+            return False
+        amount = int(item.get("amount", 1))
+        duration = float(item.get("duration", 0))
+        if amount <= 0 or duration <= 0:
+            return False
+        active_effects = self.inventory.setdefault("active_effects", [])
+        existing_effect = next(
+            (
+                effect for effect in active_effects
+                if effect.get("name") == item.get("name")
+            ),
+            None
+        )
+        if existing_effect is not None:
+            existing_effect ["remaining"] += duration
+        else:
+            active_effects.append({
+                "name": item.get("name"),
+                "stats" : dict(item.get("stats", {})),
+                "remaining" : duration
+            })
+        item["amount"] -= 1
+        if item["amount"] <= 0:
+            toolbar_slots[toolbar_index] = None
+        self.save_inventory()
+        return True
 
     def is_gear_storage_item(self, item):
         gear_categories = {

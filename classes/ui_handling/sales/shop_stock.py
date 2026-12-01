@@ -64,9 +64,10 @@ class ShopStock:
             "description": template.get("Description", ""),
             "stats": dict(template.get("Stats", {})),
             "amount": template.get("Amount", 1),
+            "duration" : template.get("Duration", 0),
             "price": template.get("Price", 0),
             "quantity": 1            
-         }
+            }
 
     def generate_stock(self):
         stock = []

@@ -86,6 +86,7 @@
                 "Luck" : 5
             },
             "Amount" : 5,
+            "Duration" : 30,
             "Price" : 50
         },
 
@@ -97,6 +98,7 @@
                 "Mutation Bonus" : 5
             },
             "Amount" : 3,
+            "Duration" : 40,
             "Price" : 200
 
         }
