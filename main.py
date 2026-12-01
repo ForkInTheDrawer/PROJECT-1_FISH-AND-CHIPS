@@ -336,14 +336,13 @@ def main():
                             event.pos, window_rect
                         )
                         toolbar_slots = player_data.inventory["toolbar_slots"]
-                        rod = toolbar_slots[dragging_toolbar_index]
+                        item = toolbar_slots[dragging_toolbar_index]
                         if (
                             target_index is not None
-                            and rod is not None
-                            and str(rod.get("category", "")).upper() == "FISHING ROD"
-                        ):
-                            rod["gear_slot"] = target_index
-                            added = player_data.add_to_inventory(rod)
+                            and item is not None
+                            ):
+                            item["gear_slot"] = target_index
+                            added = player_data.add_to_inventory(item)
                             if added is not False:
                                 toolbar_slots[dragging_toolbar_index] = None
                                 player_data.save_inventory()
@@ -365,9 +364,9 @@ def main():
                             category = str(item.get("category", "")).upper()
 
                             if toolbar_target_index == 0:
-                                #SLOT 1 (fishign rod only)
+                                #SLOT 1 (fishing rod only)
                                 if (
-                                    category == "FISHIGN ROD"
+                                    category == "FISHING ROD"
                                     and toolbar_slots[0] is None
                                     ):
                                     toolbar_slots[0] = items.pop(dragging_inventory_index)
@@ -521,8 +520,6 @@ def main():
                     if (
                         toolbar_index is not None
                         and toolbar_slots[toolbar_index] is not None
-                        and str(toolbar_slots[toolbar_index].get("category", "")).upper()
-                        == "FISHING ROD"
                     ):
                         dragging_toolbar_index = toolbar_index
                         continue
