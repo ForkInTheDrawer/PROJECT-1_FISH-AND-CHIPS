@@ -79,6 +79,20 @@ START HERE:
 
 ### Work In Progress:
 
+#### Consumable Item System Roadmap:
+    - Put consumable into toolbar (via dragging)
+    - select and activate the consumable. 
+        *Format: "Left Click to Use [Consumable name]!"
+        *Left clicking activates it.
+    - Upon clicking event:
+        *Subtact 1 consumable stack / amount
+        *Apply effect
+        *Display blank square above HUD for each active effect.
+            *hovering over an effect square displays its effects + remaining duration.
+        *Effect Timer runs DURING play. Timer will pause if game stops.
+        *Stacking same consumables only makes the duration longer, not making the effects stronger.
+
+
 - Shop Generation:
     * Uses gear_item.json as a reference.
     * Select a random gear to stock.
@@ -89,16 +103,18 @@ START HERE:
     * Timer ticks down while your offline
     * Display a countdown until the next rotation
 
+
+
 #### Gear Roadmap:
     - Gear Tab:
         * Only shows Gears / Consumables
             *  Lets you equip gears that are equippable(such as hats, body, boots, etc)
-        * Add a way to be able to see the stats of an item
-        * Own Storage
+        * Add a way to be able to see the stats of an item (DONE)
+        * Own Storage (DONE)
         * MUST be manually Sold.
         * Should be lockable/unlockable
-        * Separated from ordinary display
-        * Equipping system
+        * Separated from ordinary display (DONE)
+        * Equipping system (DONE)
 
 
 
