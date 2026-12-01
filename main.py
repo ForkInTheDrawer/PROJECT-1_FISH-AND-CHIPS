@@ -357,18 +357,41 @@ def main():
 
                         # MOVE ROD INTO TOOLBAR SLOT 1
                         if (
-                            toolbar_target_index == 0
+                            toolbar_target_index is not None
                             and 0 <= dragging_inventory_index < len(items)
                         ):
                             item = items[dragging_inventory_index]
                             toolbar_slots = player_data.inventory["toolbar_slots"]
+                            category = str(item.get("category", "")).upper()
 
-                            if (
-                                str(item.get("category", "")).upper() == "FISHING ROD"
-                                and toolbar_slots[0] is None
-                            ):
-                                toolbar_slots[0] = items.pop(dragging_inventory_index)
-                                player_data.save_inventory()
+                            if toolbar_target_index == 0:
+                                #SLOT 1 (fishign rod only)
+                                if (
+                                    category == "FISHIGN ROD"
+                                    and toolbar_slots[0] is None
+                                    ):
+                                    toolbar_slots[0] = items.pop(dragging_inventory_index)
+                                    player_data.save_inventory()
+                            elif 1 <= toolbar_target_index <= 4:
+                                #SLOTS 2-5(gears and consumables)
+                                allowed_categories = {
+                                    "HEAD",
+                                    "BODY",
+                                    "RING",
+                                    "BOOTS",
+                                    "GEAR",
+                                    "CONSUMABLE",
+                                    "CONSUMABLES"
+                                }
+
+                                if (
+                                    category in allowed_categories
+                                    and toolbar_slots[toolbar_target_index] is None
+                                ):
+                                    toolbar_slots[toolbar_target_index] = items.pop(
+                                        dragging_inventory_index
+                                    )
+                                    player_data.save_inventory()
 
 
                 
