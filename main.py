@@ -274,11 +274,12 @@ def main():
         player.center = fish_island.center
 
 
- #-----------------------------------
+#-----------------------------------
     #NOTE: Main Game Loop
     while game_running:
         dt = clock.tick(FPS) / 1000
         sell_notifications.update(dt)
+        player_data.update_active_effects(dt)
 
         if casting_minigame is not None:
             casting_minigame.update(dt)
@@ -707,19 +708,27 @@ def main():
                     sell_confirmation_action = None
                 continue
 
-
+            #USE SELECTED CONSUMABLE:
+            if (
+                event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 1
+                and not inventory_open
+                and not shop_open
+                and not sell_menu_open
+                and not sell_confirmation
+                and casting_minigame is None
+            ):
+                player_data.use_consumable(toolbar.selected_slot)
+            
+            
             #SHOP MECHANIC:
-
             if shop_open and not sell_confirmation:
                 purchase = shop_window.handle_event(event)
-
                 if purchase is not None:
                     pending_purchase = purchase
-
                     sell_confirmation = Sell_Confirmation(
                         f"Buy {purchase['name']} for ${purchase['price']}?"
                     )
-
                     sell_confirmation_action = "buy"
                 
             
@@ -730,14 +739,12 @@ def main():
                 #NOTE: When Escape key is pressed
                 if casting_minigame is not None:
                     casting_minigame.handle_event(event)
-
                     if casting_minigame.finished:
                         if not casting_minigame.cancelled:
                             casting_result = casting_minigame.result
                             fishing_system.start()
                         else:
                             casting_result = 1.0
-
                         casting_minigame = None
                     continue
 
@@ -1170,6 +1177,32 @@ def main():
             dragging_toolbar_index=dragging_toolbar_index
             )
 
+        #CONSUMABLE USE PROMPT
+        selected_item = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
+        if (
+            selected_item is not None
+            and 1 <= toolbar.selected_slot <= 4
+            and str(selected_item.get("category", "")).upper()
+            in {"CONSUMABLE", "CONSUMABLES"}
+            and not inventory_open
+            and not shop_open
+            and not sell_menu_open
+            and not sell_confirmation
+            and casting_minigame is None
+        ):
+            use_prompt_text = hud_small_font.render(
+                f"Left Click to use {selected_item.get('name', 'item')}!",
+                True,
+                (255,255,255)
+            )
+            use_prompt_rect = use_prompt_text.get_rect(
+                midbottom = (
+                    WIDTH // 2,
+                    toolbar.slot_rects[toolbar.selected_slot].top - 8
+                )
+            )
+            screen.blit(use_prompt_text, use_prompt_rect)
+            
         #Valid Gear slot Highlight
 
         if inventory_open and inventory_window.active_tab == "Gear":

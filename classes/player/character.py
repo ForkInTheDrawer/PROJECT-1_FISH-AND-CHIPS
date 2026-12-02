@@ -138,6 +138,20 @@ class player:
         self.save_inventory()
         return True
 
+
+    def update_active_effects(self, dt):
+        active_effects = self.inventory.setdefault("active_effects", [])
+        for effect in active_effects:
+            effect["remaining"] = max(
+                0,
+                round(float(effect.get("remaining", 0)) - dt, 2)
+                )
+        self.inventory["active_effects"] = [
+            effect for effect in active_effects
+            if effect["remaining"] > 0
+        ]
+
+
     def is_gear_storage_item(self, item):
         gear_categories = {
             "HEAD",

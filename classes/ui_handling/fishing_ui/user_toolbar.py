@@ -134,6 +134,29 @@ class Toolbar:
                     )
                 )
 
+                if str(item.get("category", "")).upper() in {
+                    "CONSUMABLE",
+                    "CONSUMABLES"
+                }:
+                    amount_text = self.item_font.render(
+                        f"{item.get('amount', 1)}x",
+                        True,
+                        (255,255,255)
+                    )
+                    amount_rect = amount_text.get_rect(
+                        bottomright = (
+                            draw_rect.right - 5,
+                            draw_rect.bottom - 4
+                        )
+                    )
+                    pygame.draw.rect(   
+                            screen,
+                            (35,45,50),
+                            amount_rect.inflate(8,4),
+                            border_radius = 5
+                    )
+                    screen.blit(amount_text, amount_rect)
+
     def get_slot_index_at_pos(self, mouse_pos):
         for index, slot_text in enumerate(self.slot_rects):
             if slot_text.collidepoint(mouse_pos):
