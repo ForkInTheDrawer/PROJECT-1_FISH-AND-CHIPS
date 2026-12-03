@@ -19,6 +19,7 @@ from classes.fishing.casting_minigame import CastingMinigame
 
 from classes.ui_handling import inventory_sorting
 
+
 from classes.ui_handling.fishing_ui.inventory_full import InventoryFull
 from classes.ui_handling.fishing_ui.inventory_window import InventoryWindow
 from classes.ui_handling.fishing_ui.fish_popup import FishPopUp
@@ -35,7 +36,7 @@ from classes.ui_handling.sales.shop_stock import ShopStock
 from events import keyboard_events
 from events import mouse_events
 from events import selling_events
-
+from events import fast_move
 
 from pathlib import Path
 
@@ -326,7 +327,26 @@ def main():
 
                 # DRAGGING FROM TOOLBAR INTO GEAR INVENTORY
                 elif dragging_toolbar_index is not None:
-                    if inventory_window.active_tab == "Gear":
+                    toolbar_target_index = toolbar.get_slot_index_at_pos(event.pos)
+                    toolbar_slots = player_data.inventory["toolbar_slots"]
+
+                    #HOTBAR -> HOTBAR (swap)
+                    if (
+                        toolbar_target_index is not None
+                        and toolbar_target_index != dragging_toolbar_index
+                    ):
+                        moving_item = toolbar_slots[dragging_toolbar_index]
+                        target_item = toolbar_slots[toolbar_target_index]
+
+                        if (
+                            toolbar.can_place_in_slot(moving_item, toolbar_target_index)
+                            and toolbar.can_place_in_slot(target_item, dragging_toolbar_index)
+                        ):
+                            toolbar_slots[dragging_toolbar_index] = target_item
+                            toolbar_slots[toolbar_target_index] = moving_item
+                            player_data.save_inventory()
+
+                    elif inventory_window.active_tab == "Gear":
                         window_rect = pygame.Rect(
                             0, 0,
                             inventory_window.width,

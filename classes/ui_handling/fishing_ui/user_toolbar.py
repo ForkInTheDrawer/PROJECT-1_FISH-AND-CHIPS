@@ -163,3 +163,28 @@ class Toolbar:
                 return index
 
         return None
+
+    def can_place_in_slot(self, item, slot_index):
+        #An empty "item" can always go anywhere (used when swapping with an empty slot)
+        if item is None:
+            return True
+
+        category = str(item.get("category", "")).upper()
+
+        #SLOT 1: fishing rod only
+        if slot_index == 0:
+            return category == "FISHING ROD"
+
+        #SLOTS 2-5: gears and consumables
+        if 1 <= slot_index <= 4:
+            return category in {
+                "HEAD",
+                "BODY",
+                "RING",
+                "BOOTS",
+                "GEAR",
+                "CONSUMABLE",
+                "CONSUMABLES"
+            }
+
+        return False
