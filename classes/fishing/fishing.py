@@ -152,7 +152,9 @@ class Fishing:
         }
 
         luck_adjusted_weights = [
-            rarity_weights[rarity] * luck_multi
+            rarity_weights[rarity] * (
+                luck_multi if rarity != "Common" else 1.0
+            )
             for rarity in available_rarities
         ]
 

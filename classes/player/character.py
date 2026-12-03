@@ -117,21 +117,24 @@ class player:
         if amount <= 0 or duration <= 0:
             return False
         active_effects = self.inventory.setdefault("active_effects", [])
-        existing_effect = next(
-            (
+        for stat_name, stat_value in item.get("stats", {}).items():
+            existing_effect = next(
+                (
                 effect for effect in active_effects
-                if effect.get("name") == item.get("name")
-            ),
-            None
-        )
-        if existing_effect is not None:
-            existing_effect ["remaining"] += duration
-        else:
-            active_effects.append({
-                "name": item.get("name"),
-                "stats" : dict(item.get("stats", {})),
-                "remaining" : duration
-            })
+                if effect.get("source") == item.get("name")
+                and effect.get("stat") == stat_name
+                ),
+                None
+            )
+            if existing_effect is not None:
+                existing_effect["remaining"] += duration
+            else:
+                active_effects.append({
+                    "source" : item.get("name"),
+                    "stat" : stat_name,
+                    "value" : stat_value,
+                    "remaining" : duration
+                })
         item["amount"] -= 1
         if item["amount"] <= 0:
             toolbar_slots[toolbar_index] = None

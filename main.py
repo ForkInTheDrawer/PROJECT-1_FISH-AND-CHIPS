@@ -1142,6 +1142,67 @@ def main():
             )
             screen.blit(chips_text, (35, HEIGHT - 80))
 
+            #ACTIVE EFFECT INDICATOR
+            active_effects = player_data.inventory["active_effects"]
+
+            for index, effect in enumerate(active_effects):
+                effect_icon_rect = pygame.Rect(
+                    hud_rect.left + index * 44,
+                    hud_rect.top - 44,
+                    40,
+                    40
+                )
+
+                pygame.draw.rect(
+                    screen,
+                    (55, 72, 76),
+                    effect_icon_rect,
+                    border_radius = 8
+                )
+                pygame.draw.rect(
+                    screen,
+                    (180, 177, 201),
+                    effect_icon_rect,
+                    2,
+                    border_radius = 6
+                )
+                timer_text = hud_small_font.render(
+                    f"{round(effect['remaining'])}",
+                    True,
+                    (255,255,255)
+                )
+                timer_rect = timer_text.get_rect(
+                    midbottom = (
+                        effect_icon_rect.centerx,
+                        effect_icon_rect.bottom - 2
+                    )
+                )
+                screen.blit(timer_text, timer_rect)
+
+                #EFFECT INFO UPON HOVER.
+
+                if effect_icon_rect.collidepoint(pygame.mouse.get_pos()):
+                    effect_name = effect.get("stat", "Unknown")
+                    effect_value = effect.get("value", 0)
+                    tooltip_text = hud_small_font.render(
+                        f"{effect_name} + {effect_value}",
+                        True,
+                        (255,255,255)
+                    )
+                    
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    tooltip_rect = tooltip_text.get_rect(
+                        topleft = (mouse_x + 12, mouse_y + 12)
+                    )
+
+                    pygame.draw.rect(
+                        screen,
+                        (16,43,58),
+                        tooltip_rect.inflate(12, 8),
+                        border_radius = 5
+                    )
+                    screen.blit(tooltip_text, tooltip_rect)
+
 
         #INVENTORY:
 
