@@ -490,6 +490,7 @@ class InventoryWindow:
                 self.info_font,
                 self.text_color,
                 dragging_inventory_index=is_dragging,
+                selected_indexes = selected_indexes,
                 toolbar_slots = toolbar_slots,
                 toolbar_slot_rects = toolbar_slot_rects
             )

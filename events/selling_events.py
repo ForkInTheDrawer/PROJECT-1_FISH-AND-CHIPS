@@ -63,6 +63,37 @@ def accept_sell_stone(player_data, item_index):
         "currency" : "Chips"
     }
 
+# GEARS (Sells for 50% of orig price)
+
+GEAR_SELL_RATIO = 0.5
+
+def calculate_gear_price(item):
+    return round(item.get("price", 0) * GEAR_SELL_RATIO)
+
+def sell_gear_item(player_data, item_index):
+    items = player_data.inventory["plr_inv"]
+    if not 0 <= item_index < len(items):
+        return None
+
+    item = items[item_index]
+
+    if not player_data.is_gear_storage_item(item):
+        return None
+    if item.get("locked", False):
+        return None
+
+    sale_price = calculate_gear_price(item)
+    items.pop(item_index)
+
+    player_data.cash += sale_price
+    player_data.save_inventory()
+
+    return {
+        "name" : item["name"],
+        "price" : sale_price,
+        "currency" : "Coins"
+    }
+
 
 #OTHER THINGS
 def sell_regular_item(player_data, item, item_index):

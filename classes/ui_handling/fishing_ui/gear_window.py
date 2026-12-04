@@ -7,6 +7,7 @@ class GearWindow:
              inventory, border_color, 
              info_font, text_color, 
              dragging_inventory_index = None,
+             selected_indexes = None,
              toolbar_slots = None,
              toolbar_slot_rects = None
              ):
@@ -176,7 +177,11 @@ class GearWindow:
                 slot_rect,
                 border_radius= 5
             )
-            if slot_index == hovered_index:
+            if slot_index == hovered_index or (
+                selected_indexes is not None
+                and slot_index in items_by_slot
+                and items_by_slot[slot_index][0] in selected_indexes
+            ):
                 pygame.draw.rect(
                     screen,
                     (255, 210, 90),
