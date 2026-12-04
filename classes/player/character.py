@@ -193,15 +193,15 @@ class player:
             if self.get_regular_inventory_count() >= self.inventory["maximum_slots"]:
                 return False
 
-        item["locked"] = False
+        item.setdefault("locked", False)
         item["slot_order"] = max(
-            (i.get("slot_order", -1) for i in items),
-            default=-1
-        ) + 1
+            (i.get("slot_order", -1 ) for i in items),
+            default = -1 + 1
+        )
 
 
-        #New items unlocked:
-        item["locked"] = False
+        #New items unlocked by default:
+        item.setdefault("locked", False)
         item["slot_order"] = max(
             (i.get("slot_order", -1) for i in items), default = -1
         ) + 1

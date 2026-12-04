@@ -235,9 +235,28 @@ def main():
     shop_window = ShopWindow(shop_stock.generate_stock())
     sell_menu = SellMenu()
     gear_highlight = GearHighlight()
- #--------------------------------------------
+    quick_transfer = fast_move.QuickTransferManager()
+#--------------------------------------------
+    quick_transfer.register(
+        "inventory",
+        fast_move.InventoryArea(player_data),
+        ["equipment", "toolbar"]
+    )
+    quick_transfer.register(
+        "toolbar",
+        fast_move.ToolbarArea(player_data, toolbar),
+        ["inventory"]
+    )
 
-       
+    quick_transfer.register(
+        "equipment",
+        fast_move.EquipmentArea(player_data),
+        ["inventory"]
+    )
+
+#--------------------------------------------
+
+
 
     #NOTE: LOCATIONS AND INFO (for collisions)
 
@@ -513,6 +532,44 @@ def main():
                     dragging_inventory_index = None
                     continue
 
+                #Quick Transfer System
+                if (
+                    inventory_window.active_tab == "Gear"
+                    and pygame.key.get_mods() & pygame.KMOD_SHIFT
+                ):
+                    window_rect = pygame.Rect(
+                        0,0,
+                        inventory_window.width,
+                        inventory_window.height
+                    )
+                    window_rect.center = screen.get_rect().center
+
+                    shift_source = None
+                    shift_index = None
+
+                    shift_toolbar_index = toolbar.get_slot_index_at_pos(event.pos)
+                    shift_equipment_slot = inventory_window.gear_window.get_equipment_slot_at_pos(
+                        event.pos,
+                        window_rect
+                    )
+                    shift_inventory_index = inventory_window.gear_window.get_inv_index_at_pos(
+                        event.pos,
+                        window_rect,
+                        player_data.inventory
+                    )
+
+                    if shift_toolbar_index is not None:
+                        shift_source, shift_index = "toolbar", shift_toolbar_index
+                    elif shift_equipment_slot is not None:
+                        shift_source, shift_index = "equipment", shift_equipment_slot
+                    elif shift_inventory_index is not None:
+                        shift_source, shift_index = "inventory", shift_inventory_index
+
+                    if shift_source is not None:
+                        if quick_transfer.transfer_item(shift_source, shift_index):
+                            player_data.save_inventory
+                    continue
+                
                 #Checks filtering system
                 
                 if inventory_window.active_tab == "Gear":
@@ -582,13 +639,34 @@ def main():
                     else:
                         dragging_inventory_index = None
 
-            elif inventory_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 3 and not manual_sell_mode:
-                slot_index = inventory_window.get_slot_index_at_position(
-                    event.pos, screen
-                )
+            #Locking Mechanism (For GEars)
+            elif (
+                inventory_open
+                and event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 3
+                and not manual_sell_mode
+                ): 
                 items = player_data.inventory["plr_inv"]
 
-                inventory_index = inventory_window.get_inv_index_at_slot(slot_index)
+                if inventory_window.active_tab == "Gear":
+                    window_rect = pygame.Rect(
+                        0,0,
+                        inventory_window.width,
+                        inventory_window.height
+                    )
+                    window_rect.center = screen.get_rect().center
+                    inventory_index = inventory_window.gear_window.get_inv_index_at_pos(
+                        event.pos,
+                        window_rect,
+                        player_data.inventory
+                    )
+                else:
+                    slot_index = inventory_window.get_slot_index_at_position(
+                        event.pos,
+                        screen
+                    )
+                    inventory_index = inventory_window.get_inv_index_at_slot(slot_index)
+
 
                 if inventory_index is not None and inventory_index < len(items):
                     item = items[inventory_index]

@@ -23,7 +23,7 @@ class QuickTransferManager:
             if destination is None:
                 continue
             if destination.can_accept(item):
-                source.take_item
+                source.take_item(index)
                 destination.put_item(item)
                 return True
         return False
@@ -44,7 +44,7 @@ class InventoryArea:
     def can_accept(self, item):
         player = self.player_data
         if player.is_gear_storage_item(item):
-            return player.get_gear_Storage_count() < 20
+            return player.get_gear_storage_count() < 20
         return (
             player.get_regular_inventory_count()
             < player.inventory["maximum_slots"]
@@ -87,4 +87,37 @@ class ToolbarArea:
         if index is None:
             return False
         self._slots()[index] = item
+        return True
+
+class EquipmentArea:
+    def __init__(self, player_data):
+        self.player_data = player_data
+
+    def _equipped_gear(self):
+        return self.player_data.inventory["equipped_gear"]
+
+    def _find_slot_for(self, item):
+        category = str(item.get("category", "")).upper()
+        for slot_name in self._equipped_gear():
+            if slot_name.upper() == category:
+                return slot_name
+        return None
+
+    def get_item(self, slot_name):
+        return self._equipped_gear().get(slot_name)
+
+    def take_item(self, slot_name):
+        item = self._equipped_gear()[slot_name]
+        self._equipped_gear()[slot_name] = None
+        return item
+
+    def can_accept(self, item):
+        slot_name = self._find_slot_for(item)
+        return slot_name is not None and self._equipped_gear()[slot_name] is None
+
+    def put_item(self, item):
+        slot_name = self._find_slot_for(item)
+        if slot_name is None or self._equipped_gear()[slot_name] is not None:
+            return False
+        self._equipped_gear()[slot_name] = item
         return True

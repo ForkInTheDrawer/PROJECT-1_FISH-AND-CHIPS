@@ -236,6 +236,22 @@ class GearWindow:
                     )
                 )
 
+                if item.get("locked", False):
+                    lock_text = pygame.font.Font(None, 19).render(
+                        "LOCKED",
+                        True,
+                        (255,190, 70)
+                    )
+                    screen.blit(
+                        lock_text,
+                        lock_text.get_rect(
+                            center = (
+                                slot_rect.centerx,
+                                slot_rect.bottom - 8
+                            )
+                        )
+                    )
+
         # Gear item inspection
 
         selected_item = None
