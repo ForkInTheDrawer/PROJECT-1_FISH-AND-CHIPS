@@ -1,6 +1,8 @@
 import json
 import random
 import sys
+import os
+import time
 
 from pathlib import Path
 
@@ -19,7 +21,7 @@ RARITY_STOCK_CHANCE = {
 
 def roll_in_stock(rarity):
     chance = RARITY_STOCK_CHANCE.get(str(rarity).upper(), 0)
-    return random.uniform(0,100 < chance)
+    return random.uniform(0,100) < chance
 
 
 class ShopStock:
@@ -37,6 +39,15 @@ class ShopStock:
 
         self.gear_templates = self.item_data["GEAR"]
         self.consumable_templates = self.item_data["CONSUMABLES"]
+
+        #SHOP ROTATION (rotates every 2 mins)
+
+        self.restock_seconds = 120
+        self.stock = []
+        self.next_restock = 0
+
+        save_folder = Path(os.getenv("LOCALAPPDATA")) / "Fish n Chips" / "saves"
+        self.save_path = save_folder / "shop_stock.json"
 
 
     def generate_gear(self, category, item_name):
@@ -103,5 +114,55 @@ class ShopStock:
 
         for item in stock:
             item["in_stock"] = roll_in_stock(item["rarity"])
-            print(item["name"], item["rarity"], item["in_stock"])
         return stock
+
+
+    #SHOP ROTATION
+
+    def save_state(self):
+        with self.save_path.open("w", encoding = "utf-8") as file:
+            json.dump(
+                {
+                    "next_restock" : self.next_restock,
+                    "stock" : self.stock
+                },
+                file,
+                indent = 4
+            )
+
+    def load_state(self):
+        now = time.time()
+
+        if self.save_path.exists():
+            try:
+                with self.save_path.open(encoding = "utf-8") as file:
+                    saved = json.load(file)
+                self.stock = saved["stock"]
+                self.next_restock = float(saved["next_restock"])
+            except (OSError, ValueError, KeyError, TypeError):
+                self.stock = []
+                self.next_restock = 0
+        if not self.stock or now >= self.next_restock:
+            self.restock(now)
+
+
+    def restock(self, now = None):
+        now = time.time() if now is None else now
+        self.stock = self.generate_stock()
+
+        #2 min still runs
+        if self.next_restock <= 0:
+            self.next_restock = now + self.restock_seconds
+        while self.next_restock <= now:
+            self.next_restock += self.restock_seconds
+        self.save_state()
+
+    def update(self):
+        #Updates once shop restocks
+        if time.time() >= self.next_restock:
+            self.restock()
+            return True
+        return False
+
+    def get_seconds_left(self):
+        return max(0, int(self.next_restock - time.time()))

@@ -232,7 +232,8 @@ def main():
     inventory_window = InventoryWindow()
     toolbar = Toolbar()
     shop_stock = ShopStock()
-    shop_window = ShopWindow(shop_stock.generate_stock())
+    shop_stock.stock = shop_stock.generate_stock()
+    shop_window = ShopWindow(shop_stock.stock)
     sell_menu = SellMenu()
     gear_highlight = GearHighlight()
     quick_transfer = fast_move.QuickTransferManager()
@@ -300,6 +301,8 @@ def main():
         dt = clock.tick(FPS) / 1000
         sell_notifications.update(dt)
         player_data.update_active_effects(dt)
+        if shop_stock.update():
+            shop_window.set_stock(shop_stock.stock)
 
         if casting_minigame is not None:
             casting_minigame.update(dt)

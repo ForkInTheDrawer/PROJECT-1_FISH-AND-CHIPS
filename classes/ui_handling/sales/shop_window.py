@@ -27,6 +27,10 @@ class ShopWindow:
         )
         self.scroll_list.set_row_count(len(self.stock))
 
+    def set_stock(self, stock):
+        self.stock = stock or []
+        self.scroll_list.set_row_count(len(self.stock))
+
     def draw(self, screen):
         pygame.draw.rect(screen, (90, 118, 125), self.rect)
         pygame.draw.rect(screen, (125, 97, 90), self.rect, 4)
