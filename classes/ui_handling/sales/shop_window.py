@@ -135,6 +135,10 @@ class ShopWindow:
                 item = self.stock[index]
 
                 if item.get("in_stock", True):
-                    return item
+                    return {
+                        key: value
+                        for key, value in item.items()
+                        if key != "in_stock"
+                    }
         return None
 

@@ -6,6 +6,22 @@ from pathlib import Path
 
 
 
+#Stock Rarity to be available
+
+RARITY_STOCK_CHANCE = {
+    "COMMON" : 80,
+    "RARE" : 55,
+    "EPIC" : 30,
+    "LEGENDARY" : 10,
+    "MYTHIC" : 2,
+    "SPECIAL" : 0.2
+}
+
+def roll_in_stock(rarity):
+    chance = RARITY_STOCK_CHANCE.get(str(rarity).upper(), 0)
+    return random.uniform(0,100 < chance)
+
+
 class ShopStock:
     def __init__(self):
 
@@ -85,4 +101,7 @@ class ShopStock:
             consumable = self.generate_consumable(item_name)
             stock.append(consumable)
 
+        for item in stock:
+            item["in_stock"] = roll_in_stock(item["rarity"])
+            print(item["name"], item["rarity"], item["in_stock"])
         return stock
