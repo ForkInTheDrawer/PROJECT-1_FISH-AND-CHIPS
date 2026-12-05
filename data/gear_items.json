@@ -83,10 +83,10 @@
             "Description" : "A delicious snack for fishes! Just don't tell them it's plastic.",
             "Rarity" : "Common",
             "Stats" : {
-                "Luck" : 5
+                "Luck" : 10
             },
             "Amount" : 5,
-            "Duration" : 30,
+            "Duration" : 60,
             "Price" : 50
         },
 
@@ -94,8 +94,8 @@
             "Description" : "Looks like dinner is ready! Twice as delicious than the Basic Bait.",
             "Rarity" : "Rare",
             "Stats" : {
-                "Luck" : 10,
-                "Mutation Bonus" : 5
+                "Luck" : 30,
+                "Mutation Bonus" : 10
             },
             "Amount" : 3,
             "Duration" : 40,
