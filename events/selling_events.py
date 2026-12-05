@@ -70,6 +70,9 @@ GEAR_SELL_RATIO = 0.5
 def calculate_gear_price(item):
     return round(item.get("price", 0) * GEAR_SELL_RATIO)
 
+def is_sellable_gear(item):
+    return str(item.get("category", "")).upper() != "FISHING ROD"
+
 def sell_gear_item(player_data, item_index):
     items = player_data.inventory["plr_inv"]
     if not 0 <= item_index < len(items):
@@ -77,7 +80,7 @@ def sell_gear_item(player_data, item_index):
 
     item = items[item_index]
 
-    if not player_data.is_gear_storage_item(item):
+    if not player_data.is_gear_storage_item(item) or not is_sellable_gear(item):
         return None
     if item.get("locked", False):
         return None
@@ -170,9 +173,11 @@ def calculate_selected_sale_total(player_data, selected_indexes):
                 multiplier = mutation_data["multiplier"] if mutation_data else 1.0
                 sale_price = round(item["price"] * multiplier)
                 total_coins += sale_price
+        elif player_data.is_gear_storage_item(item):
+            if is_sellable_gear(item):
+                total_coins += calculate_gear_price(item)
         else:
             sale_price = fish_prices.price_calculator(item)
-
             if sale_price is not None:
                 total_coins += round(sale_price)
     return{
@@ -198,6 +203,8 @@ def sell_selected_items(player_data, selected_indexes):
             continue
         if item.get("category") == "STONES":
             result = accept_sell_stone(player_data, index)
+        elif player_data.is_gear_storage_item(item):
+            result = sell_gear_item(player_data, index)
         else:
             result = sell_regular_item(player_data, item, index)
 

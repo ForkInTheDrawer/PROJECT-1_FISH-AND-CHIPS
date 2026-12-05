@@ -535,7 +535,10 @@ def main():
                         inventory_index = inventory_window.get_inv_index_at_slot(slot_index)
 
                     if inventory_index is not None and inventory_index < len(items):
-                        if not items[inventory_index].get("locked", False):
+                        if (
+                            not items[inventory_index].get("locked", False)
+                            and selling_events.is_sellable_gear(items[inventory_index])
+                            ):
                             if inventory_index in manual_sell_selected:
                                 manual_sell_selected.remove(inventory_index)
                             else:
