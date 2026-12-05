@@ -232,7 +232,7 @@ def main():
     inventory_window = InventoryWindow()
     toolbar = Toolbar()
     shop_stock = ShopStock()
-    shop_stock.stock = shop_stock.generate_stock()
+    shop_stock.load_state()
     shop_window = ShopWindow(shop_stock.stock)
     sell_menu = SellMenu()
     gear_highlight = GearHighlight()
@@ -840,7 +840,22 @@ def main():
             #SHOP MECHANIC:
             if shop_open and not sell_confirmation:
                 purchase = shop_window.handle_event(event)
-                if purchase is not None:
+                if purchase == "reroll":
+                    if player_data.chips < shop_stock.reroll_cost:
+                        sell_notifications.add_notif(
+                            message = "Not enough chips!",
+                            border_color = (255, 70, 70),
+                            shake = True
+                        )
+                    else:
+                        player_data.chips -= shop_stock.reroll_cost
+                        shop_stock.reroll()
+                        shop_window.set_stock(shop_stock.stock)
+                        sell_notifications.add_notif(
+                            message = "Shop has been restocked!",
+                            border_color = (70, 200, 120)
+                        )
+                elif purchase is not None:
                     pending_purchase = purchase
                     sell_confirmation = Sell_Confirmation(
                         f"Buy {purchase['name']} for ${purchase['price']}?"
@@ -1149,7 +1164,7 @@ def main():
             fish_popup.draw(screen, dt)
 
         if shop_open:
-            shop_window.draw(screen)
+            shop_window.draw(screen, shop_stock.get_seconds_left(), shop_stock.reroll_cost)
         if sell_menu_open:
             sell_menu.draw(screen)
         if sell_confirmation:

@@ -28,7 +28,7 @@ class ShopStock:
     def __init__(self):
 
         if getattr(sys, "frozen", False):
-            project_root = Path(sys._MEIPASS)
+            project_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
         else:
             project_root = Path(__file__).resolve().parents[3]
 
@@ -41,12 +41,19 @@ class ShopStock:
         self.consumable_templates = self.item_data["CONSUMABLES"]
 
         #SHOP ROTATION (rotates every 2 mins)
-
+            #NOTE: CHANGE THIS TO CHANGE TIMER COUNT.
         self.restock_seconds = 120
+        self.reroll_cost = 40
         self.stock = []
         self.next_restock = 0
 
-        save_folder = Path(os.getenv("LOCALAPPDATA")) / "Fish n Chips" / "saves"
+        local_app_data = os.getenv("LOCALAPPDATA")
+        if local_app_data:
+            save_folder = Path(local_app_data) / "Fish n Chips" / "saves"
+        else:
+            save_folder = Path.home() / "AppData" / "Local" / "Fish n Chips" / "saves"
+
+        save_folder.mkdir(parents=True, exist_ok=True)
         self.save_path = save_folder / "shop_stock.json"
 
 
@@ -166,3 +173,7 @@ class ShopStock:
 
     def get_seconds_left(self):
         return max(0, int(self.next_restock - time.time()))
+
+    def reroll(self):
+        self.stock = self.generate_stock()
+        self.save_state()

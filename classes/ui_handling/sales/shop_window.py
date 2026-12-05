@@ -27,11 +27,19 @@ class ShopWindow:
         )
         self.scroll_list.set_row_count(len(self.stock))
 
+    def reroll_button_rect(self):
+        return pygame.Rect(
+            self.rect.centerx - 130,
+            self.rect.bottom - 55,
+            260,
+            40
+        )
+    
     def set_stock(self, stock):
         self.stock = stock or []
         self.scroll_list.set_row_count(len(self.stock))
 
-    def draw(self, screen):
+    def draw(self, screen, seconds_left = None, reroll_cost = None):
         pygame.draw.rect(screen, (90, 118, 125), self.rect)
         pygame.draw.rect(screen, (125, 97, 90), self.rect, 4)
 
@@ -49,8 +57,15 @@ class ShopWindow:
             )
         )
 
+        #Restock Countdown
+        if seconds_left is None:
+            info_text = "AVAILABLE ITEMS:"
+        else:
+            minutes, seconds = divmod(seconds_left, 60)
+            info_text = f"RESTOCKS IN: {minutes}:{seconds:02d}"
+        
         info = self.info_font.render(
-            "AVAILABLE ITEMS",
+            info_text,
             True,
             (230,230,230)
         )
@@ -126,6 +141,33 @@ class ShopWindow:
         self.scroll_list.end_clip(screen)
         self.scroll_list.draw_scrollbar(screen)
 
+        #Reroll button
+        if reroll_cost is not None:
+            button_rect = self.reroll_button_rect()
+            hovered = button_rect.collidepoint(pygame.mouse.get_pos())
+
+            pygame.draw.rect(
+                screen,
+                (70, 150, 120) if hovered else (49, 110, 90),
+                button_rect,
+                border_radius = 6
+            )
+
+            pygame.draw.rect(
+                screen,
+                (180,180,180),
+                button_rect,
+                2,
+                border_radius= 6
+            )
+
+            label = self.item_font.render(
+                f"REROLL ({reroll_cost} CHIPS)",
+                True,
+                (255,255,255)
+            )
+            screen.blit(label, label.get_rect(center = button_rect.center))
+
     def handle_event(self, event):
         #Mouse wheel Does the work
 
@@ -133,6 +175,9 @@ class ShopWindow:
             return None
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.reroll_button_rect().collidepoint(event.pos):
+                return "reroll"
+
             index = self.scroll_list.get_row_at_pos(event.pos)
 
             if index is not None:
