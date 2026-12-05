@@ -154,7 +154,7 @@ class player:
             if effect["remaining"] > 0
         ]
 
-    def geat_total_stat(self, stat_name):
+    def get_total_stat(self, stat_name):
         total = 0.0
 
         for item in self.inventory["equipped_gear"].values():

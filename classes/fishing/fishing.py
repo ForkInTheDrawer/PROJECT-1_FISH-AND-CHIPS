@@ -86,7 +86,7 @@ class Fishing:
 
         return random.choices(mutations, weights = weights, k = 1)[0]
 
-    def choose_fish(self, luck_multi = 1.0): #Readys the fish to be caught
+    def choose_fish(self, luck_multi = 1.0, mutation_bonus = 0.0): #Readys the fish to be caught
 
         category = self.choose_category()
 
@@ -188,6 +188,13 @@ class Fishing:
             "Transparent": 2,
             "Gold": 15
         }
+
+        #Mutation Bonus
+        mutation_chances = [
+            min(1.0, chance * (1 + mutation_bonus / 100))
+            for chance in mutation_chances
+        ]
+        print("Mutation chances:", mutation_chances) #NOTE: TEMP. REMOVE
 
         available_mutations = [
             mutation for mutation in details["Mutation"]

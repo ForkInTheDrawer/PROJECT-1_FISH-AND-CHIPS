@@ -978,8 +978,8 @@ def main():
     #FISHING RESULTS
         if fishing_system.update():
             base_luck = casting_result if casting_result is not None else 1.0
-            luck_bonus = 1 + player_data.geat_total_stat("Luck") / 100
-            print("Luck multiplier:", base_luck, "x", luck_bonus) #NOTE: TEMP. REMOVE
+            luck_bonus = 1 + player_data.get_total_stat("Luck") / 100
+            mutation_bonus = player_data.get_total_stat("Mutation Bonus")
             caught_fish = fishing_system.choose_fish(
                 luck_multi = base_luck * luck_bonus
             )
@@ -989,7 +989,7 @@ def main():
                 print("Inventory Full.")
                         
             fish_popup = FishPopUp(caught_fish)
-           
+
         if(
             fish_popup is not None
             and pygame.time.get_ticks() - fish_popup.cooldown_start >= fish_popup.cooldown_ms
@@ -1019,7 +1019,14 @@ def main():
         if direction.length_squared() > 0:
             direction.normalize_ip()
 
-
+        #Walkspeed formula: base speed + Gear Bonus
+        new_walkspeed = player_data.walkspeed * (
+            1 + player_data.get_total_stat("Walkspeed") / 100
+        )
+        if new_walkspeed != player_speed:
+            print("Walkspeed:", round(new_walkspeed, 1)) #NOTE: TEMP. REMOVE
+        player_speed = new_walkspeed
+        
         #NOTE: Horizontal Movement Checker:
         old_x = player_pos.x #note that old_x is just the current x position of the player pos, along with the old_y but for y axis 
         player_pos.x += direction.x * player_speed *dt
