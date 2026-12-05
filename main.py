@@ -977,8 +977,11 @@ def main():
         
     #FISHING RESULTS
         if fishing_system.update():
+            base_luck = casting_result if casting_result is not None else 1.0
+            luck_bonus = 1 + player_data.geat_total_stat("Luck") / 100
+            print("Luck multiplier:", base_luck, "x", luck_bonus) #NOTE: TEMP. REMOVE
             caught_fish = fishing_system.choose_fish(
-                luck_multi=casting_result if casting_result is not None else 1.0
+                luck_multi = base_luck * luck_bonus
             )
             casting_result = 1.0
 
@@ -1042,7 +1045,6 @@ def main():
         #shop closes when you go away
         if shop_open and not fishing_shop_proximity.colliderect(player_world_rect):
             shop_open = False
-            print('You walked away :(')
 
 
 

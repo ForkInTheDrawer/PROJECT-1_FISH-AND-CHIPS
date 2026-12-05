@@ -154,6 +154,22 @@ class player:
             if effect["remaining"] > 0
         ]
 
+    def geat_total_stat(self, stat_name):
+        total = 0.0
+
+        for item in self.inventory["equipped_gear"].values():
+            if item is None:
+                continue
+            value = item.get("stats", {}).get(stat_name, 0)
+            if isinstance(value, (int, float)):
+                total += value
+        for effect in self.inventory.get("active_effects", []):
+            if effect.get("stat") == stat_name:
+                value = effect.get("value", 0)
+                if isinstance(value, (int, float)):
+                    total += value
+        return total
+
 
     def is_gear_storage_item(self, item):
         gear_categories = {
