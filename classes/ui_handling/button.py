@@ -187,4 +187,105 @@ class DropdownMenu:
     def close(self):
         self.is_open = False
 
-                
+class ScrollList:
+    def __init__(self, rect, row_height, row_gap = 8, scroll_speed = 40):
+        self.rect = rect
+        self.row_height = row_height
+        self.row_gap = row_gap
+        self.scroll_speed = scroll_speed
+        self.scroll_offset = 0
+        self.row_count = 0
+
+    def set_row_count(self, row_count):
+        self.row_count = row_count
+        self.clamp_scroll()
+
+    def get_content_height(self):
+        if self.row_count == 0:
+            return 0
+        return self.row_count * (self.row_height + self.row_gap) - self.row_gap
+
+    def get_max_scroll(self):
+        return max(0, self.get_content_height() - self.rect.height)
+
+    def clamp_scroll(self):
+        self.scroll_offset = max(0, min (self.scroll_offset, self.get_max_scroll()))
+
+    def handle_event(self, event):
+        if (
+            event.type == pygame.MOUSEWHEEL
+            and self.rect.collidepoint(pygame.mouse.get_pos())
+        ):
+            self.scroll_offset -= event.y * self.scroll_speed
+            self.clamp_scroll()
+            return True
+        return False
+
+    def get_row_rect(self, index):
+        return pygame.Rect(
+            self.rect.x,
+            self.rect.y + index * (self.row_height + self.row_gap) - self.scroll_offset,
+            self.rect.width,
+            self.row_height
+        )
+
+    def get_visible_rows(self):
+        visible_rows = []
+        for index in range(self.row_count):
+            row_rect = self.get_row_rect(index)
+            if row_rect.bottom < self.rect.top:
+                continue
+            if row_rect.top > self.rect.bottom:
+                break
+            visible_rows.append((index, row_rect))
+        return visible_rows
+
+    def get_row_at_pos(self, mouse_pos):
+        if not self.rect.collidepoint(mouse_pos):
+            return None
+        for index, row_rect in self.get_visible_rows():
+            if row_rect.collidepoint(mouse_pos):
+                return index
+        return None
+
+    def start_clip (self, surface):
+        surface.set_clip(self.rect)
+
+    def end_clip(self, surface):
+        surface.set_clip(None)
+
+    def draw_scrollbar(
+            self, surface,
+            track_color = (35,55, 65),
+            thumb_color = (155,226,208)
+    ):
+        max_scroll  = self.get_max_scroll()
+        if max_scroll <= 0:
+            return
+
+        track_rect = pygame.Rect(
+            self.rect.right + 6,
+            self.rect.y,
+            8,
+            self.rect.height
+        )
+
+        pygame.draw.rect(surface, track_color, track_rect, border_radius = 4)
+
+        thumb_height = max(
+            30, 
+            int(track_rect.height * self.rect.height / self.get_content_height())
+        )
+
+        thumb_y = track_rect.y + int(
+            (track_rect.height - thumb_height) * self.scroll_offset / max_scroll
+        )
+
+        thumb_rect = pygame.Rect(
+            track_rect.x,
+            thumb_y,
+            track_rect.width,
+            thumb_height
+        )
+
+        pygame.draw.rect(surface, thumb_color, thumb_rect, border_radius = 4)
