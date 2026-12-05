@@ -7,8 +7,8 @@
                 "Stats" : {
                     "Luck" : {
                         "Randomized" : true,
-                        "Min" : 0.5,
-                        "Max" : 2.0
+                        "Min" : 5,
+                        "Max" : 10
                     }
                 },
                 "Price" : 100
@@ -19,13 +19,13 @@
                 "Stats" : {
                     "Luck" : {
                         "Randomized" : true,
-                        "Min" : 13,
-                        "Max" : 30
+                        "Min" : 10,
+                        "Max" : 15
                     },
                     "Mutation Bonus" : {
                         "Randomized" : true,
                         "Min" : 5,
-                        "Max" : 20
+                        "Max" : 10
                     }
                 },
                 "Price" : 450
