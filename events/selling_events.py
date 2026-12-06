@@ -1,6 +1,7 @@
 # basically the selling system
 
 from classes.fishing import fish_prices
+from classes.fishing import fish_market
 from classes.fishing.scrap_mutations import SCRAP_MUTATIONS
 from classes.ui_handling.sales.sell_confirmation import Sell_Confirmation
 
@@ -123,6 +124,8 @@ def get_sale_value(player_data, item):
 
     elif category == "FISH":
         price = fish_prices.price_calculator(item)
+        if price is not None:
+            price *= fish_market.market.get_multiplier(item.get("rarity"))
         currency = "Coins"
 
     else:

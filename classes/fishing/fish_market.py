@@ -9,7 +9,7 @@ from pathlib import Path
 from classes.fishing import fish_prices
 
 
-MARKET_UPDATE_SECONDS = 180 #NOTE: Change this to change market time
+MARKET_UPDATE_SECONDS = 10 #NOTE: Change this to change market time
 MARKET_MIN = 0.6 # -40%
 MARKET_MAX = 1.4 # +40%
 MARKET_STEP = 0.15 #how far price can move in 1 update
@@ -84,8 +84,14 @@ class FishingMarket:
 
         self.save_state()
 
-    def update(self, rarity):
-        # Updates Market
+    def update(self):
+        #Called every frame. Returns True on the frame the prices change
+        if time.time() >= self.next_update:
+            self.shift_prices()
+            return True
+        return False
+
+    def get_multiplier(self, rarity):
         return self.multipliers.get(rarity, 1.0)
 
     def get_seconds_left(self):
