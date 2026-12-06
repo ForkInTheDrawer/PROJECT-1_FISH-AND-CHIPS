@@ -9,7 +9,7 @@ from pathlib import Path
 from classes.fishing import fish_prices
 
 
-MARKET_UPDATE_SECONDS = 10 #NOTE: Change this to change market time
+MARKET_UPDATE_SECONDS = 180 #NOTE: Change this to change market time
 MARKET_MIN = 0.6 # -40%
 MARKET_MAX = 1.4 # +40%
 MARKET_STEP = 0.15 #how far price can move in 1 update
