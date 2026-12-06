@@ -47,6 +47,7 @@ class InventoryWindow:
         self.manual_cancel_button.font = self.info_font
         self.active_tab = "Items"
         self.visible_inventory_indexes = []
+        self.slot_count = 20
         self.tab_font = pygame.font.Font(None, 32)
         self.tabs = {
             "Items" : pygame.Rect(220,75,120,40),
@@ -108,7 +109,8 @@ class InventoryWindow:
              hovered_index = None, is_dragging = None, 
              selected_indexes = None, manual_sell_mode = False, 
              selected_count = 0, selected_sale_total = None,
-             toolbar_slots = None, toolbar_slot_rects = None
+             toolbar_slots = None, toolbar_slot_rects = None,
+             maximum_slots = None
              ):
 
         
@@ -304,8 +306,14 @@ class InventoryWindow:
 
 
             #slot count
-            item_count = len(inventory["plr_inv"])
-            maximum_slots = inventory["maximum_slots"]
+            item_count = sum(
+                1 for item in all_items
+                if str(item.get("category", "")).upper() not in gear_categories
+            )
+            if maximum_slots is None:
+                maximum_slots = inventory["maximum_slots"]
+                self.slot_count = maximum_slots
+            self.slot_count = maximum_slots
 
             slot_text = self.info_font.render(
                 f"Slots: {item_count} / {maximum_slots}",
@@ -332,7 +340,7 @@ class InventoryWindow:
                 pygame.mouse.get_pos(), screen
             )
 
-            for slot_index in range(columns*rows):
+            for slot_index in range(min(columns*rows, self.slot_count)):
                 column = slot_index % columns
                 row = slot_index // columns
 
@@ -598,7 +606,7 @@ class InventoryWindow:
         grid_x = window_rect.x + 300
         grid_y = window_rect.y + 90
 
-        for slot_index in range(columns * rows):
+        for slot_index in range(min(columns * rows, self.slot_count)):
 
             column = slot_index % columns
             row = slot_index // columns

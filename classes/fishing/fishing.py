@@ -191,7 +191,7 @@ class Fishing:
 
         #Mutation Bonus
         mutation_chances = [
-            min(1.0, chance * (1 + mutation_bonus / 100))
+            round(min(1.0, chance * (1 + mutation_bonus / 100)), 2)
             for chance in mutation_chances
         ]
         print("Mutation chances:", mutation_chances) #NOTE: TEMP. REMOVE

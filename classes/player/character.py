@@ -22,7 +22,7 @@ class player:
                  name_val="john", 
                  gender_val="M", 
                  cash_val=0, 
-                 chips_val=0, 
+                 chips_val=500, 
                  luck_val=0, 
                  walkspeed=default_character["char_speed"],
                  dimensions=default_character["char_dimensions"]
@@ -171,6 +171,18 @@ class player:
         return total
 
 
+    def get_max_slots(self):
+        bonus = 0
+
+        for item in self.inventory["equipped_gear"].values():
+            if item is None:
+                continue
+            try:
+                bonus += float(str(item.get("stats", {}).get("Slot Increase", 0)))
+            except ValueError:
+                pass
+        return int(self.inventory["maximum_slots"] + bonus)
+
     def is_gear_storage_item(self, item):
         gear_categories = {
             "HEAD",
@@ -206,7 +218,7 @@ class player:
         #REGULAR INVENTORY (uses maximum slots in json)
 
         else:
-            if self.get_regular_inventory_count() >= self.inventory["maximum_slots"]:
+            if self.get_regular_inventory_count() >= self.get_max_slots():
                 return False
 
         item.setdefault("locked", False)

@@ -47,7 +47,7 @@ class InventoryArea:
             return player.get_gear_storage_count() < 20
         return (
             player.get_regular_inventory_count()
-            < player.inventory["maximum_slots"]
+            < player.get_max_slots()
         )
 
     def put_item(self, item):

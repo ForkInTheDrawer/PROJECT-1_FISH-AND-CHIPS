@@ -723,7 +723,6 @@ def main():
                     inventory_open = True
                     sell_menu_open = False
                 elif choice is not None:
-                    print(f"Sell Menu Choice: {choice}")
                     sell_menu_open = False
             elif sell_confirmation and event.type == pygame.MOUSEBUTTONDOWN:
                 choice = mouse_events.confirmation_click(event, sell_confirmation)
@@ -882,7 +881,6 @@ def main():
 
                 if keyboard_events.quit_game_key(event):
                     game_running = False
-                    print('Player had quit the game.')
     
                 #Toolbar Slot selection:
                 if pygame.K_1 <= event.key <= pygame.K_5:
@@ -939,7 +937,7 @@ def main():
 
                         elif (
                             player_data.get_regular_inventory_count()
-                            < player_data.inventory["maximum_slots"]
+                            < player_data.get_max_slots()
                         ):
                             casting_minigame = CastingMinigame(WIDTH, HEIGHT)
 
@@ -981,7 +979,8 @@ def main():
             luck_bonus = 1 + player_data.get_total_stat("Luck") / 100
             mutation_bonus = player_data.get_total_stat("Mutation Bonus")
             caught_fish = fishing_system.choose_fish(
-                luck_multi = base_luck * luck_bonus
+                luck_multi = base_luck * luck_bonus,
+                mutation_bonus = mutation_bonus
             )
             casting_result = 1.0
 
@@ -1023,8 +1022,6 @@ def main():
         new_walkspeed = player_data.walkspeed * (
             1 + player_data.get_total_stat("Walkspeed") / 100
         )
-        if new_walkspeed != player_speed:
-            print("Walkspeed:", round(new_walkspeed, 1)) #NOTE: TEMP. REMOVE
         player_speed = new_walkspeed
         
         #NOTE: Horizontal Movement Checker:
@@ -1200,7 +1197,7 @@ def main():
             and casting_minigame is None
         ) 
         if fishing_prompt_conditions:
-            if player_data.get_regular_inventory_count() >= player_data.inventory["maximum_slots"]:
+            if player_data.get_regular_inventory_count() >= player_data.get_max_slots():
                 inventory_full_prompt.draw(screen)
                 fishing_prompt_was_visible = False
 
@@ -1368,7 +1365,8 @@ def main():
                 selected_count=len(manual_sell_selected),
                 selected_sale_total = selected_sale_total,
                 toolbar_slots=player_data.inventory["toolbar_slots"],
-                toolbar_slot_rects=toolbar.slot_rects
+                toolbar_slot_rects=toolbar.slot_rects,
+                maximum_slots = player_data.get_max_slots()
                 )
         #Draws toolbar Item
         toolbar.draw(
