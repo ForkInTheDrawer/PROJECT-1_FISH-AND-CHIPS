@@ -16,6 +16,7 @@ from classes.player import character
 
 from classes.fishing import fishing
 from classes.fishing.casting_minigame import CastingMinigame
+from classes.fishing import fish_market
 
 from classes.ui_handling import inventory_sorting
 
@@ -233,6 +234,7 @@ def main():
     toolbar = Toolbar()
     shop_stock = ShopStock()
     shop_stock.load_state()
+    fish_market.market.load_state()
     shop_window = ShopWindow(shop_stock.stock)
     sell_menu = SellMenu()
     gear_highlight = GearHighlight()
@@ -303,6 +305,8 @@ def main():
         player_data.update_active_effects(dt)
         if shop_stock.update():
             shop_window.set_stock(shop_stock.stock)
+        
+        fish_market.market.update()
 
         if casting_minigame is not None:
             casting_minigame.update(dt)

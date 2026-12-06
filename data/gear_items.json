@@ -50,7 +50,7 @@
         "RING" : {
             "Merchant Ring" : {
                 "Description" : "A Luxurious steel-alloy ring. Buyers pay more to see it.",
-                "Rarity" : "Common",
+                "Rarity" : "Epic",
                 "Stats" : {
                     "Selling Value" : {
                         "Randomized" : true,
