@@ -78,32 +78,17 @@ START HERE:
 - Renamed inv_index to inventory_index
 
 #### GEAR ROADMAP (DONE)
+#### Consumable Item System Roadmap (DONE)
+- Shop Generation: (DONE)
+- Shop Rotation: (DONE)
 
 ### Work In Progress:
 
-#### Consumable Item System Roadmap:
-    - Put consumable into toolbar (via dragging) (DONE)
-    - select and activate the consumable. (DONE)
-        *Format: "Left Click to Use [Consumable name]!"
-        *Left clicking activates it.
-    - Upon clicking event: (DONE)
-        *Subtact 1 consumable stack / amount
-        *Apply effect
-        *Display blank square above HUD for each active effect.
-            *hovering over an effect square displays its effects + remaining duration. (DONE)
-        *Effect Timer runs DURING play. Timer will pause if game stops. (DONE)
-        *Stacking same consumables only makes the duration longer, not making the effects stronger. (DONE)
 
 
-- Shop Generation: (DONE)
-    * Uses gear_item.json as a reference.
-    * Select a random gear to stock.
-    * Roll the randomized stats (upon purchase)
 
-- Shop Rotation: (DONE)
-    * Rotates every 2 minutes
-    * Timer ticks down while your offline
-    * Display a countdown until the next rotation
+
+
 
 
 
@@ -151,7 +136,7 @@ START HERE:
 
 
 - Inventory Icon + Inventory Mechanic
-    * Note that we can expand the inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
+    * Note that we can expand the Item inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
     * On a side panel, you can see your characters:
     NOTE: 1 to 3 are in the bottom of the side panel
         1. Name

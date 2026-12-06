@@ -28,6 +28,8 @@ class Fishing:
         self.duration = 0
         self.cast_time_prompt = 0
 
+        self.waiting_font = pygame.font.Font(None, 32)
+
         self.unlocked_sectors = ["Common", "Rare"]
 
         self.sector_weights = {
@@ -194,7 +196,6 @@ class Fishing:
             round(min(1.0, chance * (1 + mutation_bonus / 100)), 2)
             for chance in mutation_chances
         ]
-        print("Mutation chances:", mutation_chances) #NOTE: TEMP. REMOVE
 
         available_mutations = [
             mutation for mutation in details["Mutation"]
@@ -245,7 +246,6 @@ class Fishing:
             "weight": fish_prices.fish_weight_generation(fish_rarity)
         }
 
-        print(caught_fish)  # TEMPORARY
 
         for color in ("Color_1", "Color_2"):
             if color in details:
@@ -253,6 +253,40 @@ class Fishing:
 
         return caught_fish
 
+
+    def draw(self, screen):
+        if not self.is_fishing:
+            return
+
+        pill_rect = pygame.Rect(
+            0,0,
+            500,100
+        )
+        pill_rect.center = (screen.get_width() // 2, 625)
+        pygame.draw.rect(
+            screen, 
+            (30,30,30), 
+            pill_rect,
+            border_radius= 10
+            )
+
+        dots = "." * (pygame.time.get_ticks() // 400 % 4)
+        text = self.waiting_font.render(
+            "Waiting for fish" + dots,
+            True,
+            (255,255,255)
+        )
+
+        full_width = self.waiting_font.size("Waiting for fish...")[0]
+        screen.blit(
+            text,
+            text.get_rect(
+                midleft = (
+                    pill_rect.centerx - full_width // 2,
+                    pill_rect.centery
+                    )
+            )
+        )
 
     def start(self): #Starts fishing
         if self.is_fishing or self.is_casting:

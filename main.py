@@ -1186,6 +1186,7 @@ def main():
        #Casting Minigame
         if casting_minigame is not None:
             casting_minigame.draw(screen)
+        fishing_system.draw(screen)
         
         #(Fish Cooldown)
         if fish_popup is not None:
