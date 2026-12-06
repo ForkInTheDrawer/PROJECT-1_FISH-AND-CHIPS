@@ -49,7 +49,7 @@ def accept_sell_stone(player_data, item_index):
     if stone.get("category") != "STONES":
         return None
 
-    sale_price = round(calculate_stone_price(stone, item_index))
+    sale_price, currency = get_sale_value(player_data, stone)
     items.pop(item_index)
 
     player_data.chips += sale_price
@@ -97,6 +97,45 @@ def sell_gear_item(player_data, item_index):
         "currency" : "Coins"
     }
 
+#Place for prices
+def apply_selling_value(player_data, price):
+    return price * (1 + player_data.get_total_stat("Selling Value") / 100)
+
+
+def get_sale_value(player_data, item):
+    category = str(item.get("category", "")).upper()
+
+    if category == "STONES":
+        price = calculate_stone_price(item, None)
+        currency = "Chips"
+
+    elif category == "SCRAP":
+        mutation = item.get("mutation")
+
+        if mutation == "Glitched":
+            price = item["price"]
+            currency = "Chips"
+        else:
+            mutation_data = SCRAP_MUTATIONS.get(mutation)
+            multiplier = mutation_data["multiplier"] if mutation_data else 1.0
+            price = item["price"] * multiplier
+            currency = "Coins"
+
+    elif category == "FISH":
+        price = fish_prices.price_calculator(item)
+        currency = "Coins"
+
+    else:
+        return None
+
+    if price is None:
+        return None
+
+    return round(apply_selling_value(player_data, price)), currency
+
+
+#OTHER THINGS
+
 
 #OTHER THINGS
 def sell_regular_item(player_data, item, item_index):
@@ -107,41 +146,23 @@ def sell_regular_item(player_data, item, item_index):
     if items[item_index] is not item:
         return None
 
+    sale = get_sale_value(player_data, item)
+    if sale is None:
+        return None
+    sale_price, currency = sale
+    items.pop(item_index)
 
-    if item.get("category") == "SCRAP":
-        mutation = item.get("mutation")
-
-        if mutation == "Glitched":
-            sale_price = item["price"]
-            currency = "Chips"
-
-        else:
-            mutation_data = SCRAP_MUTATIONS.get(mutation)
-            multiplier = mutation_data["multiplier"] if mutation_data else 1.0
-            sale_price = item["price"] * multiplier
-            currency = "coins"
-
+    if currency == "Chips":
+        player_data.chips += sale_price
     else:
-        sale_price =fish_prices.price_calculator(item)
-        currency = "Coins"
+        player_data.cash += sale_price
+    player_data.save_inventory()
+    return{
+        "name" : item["name"],
+        "price" : sale_price,
+        "currency" : currency
+    }
 
-    if sale_price is not None:
-        sale_price = round(sale_price)
-        items.pop(item_index)
-
-        if currency == "Chips":
-            player_data.chips += sale_price
-
-        else:
-            player_data.cash += sale_price
-
-        player_data.save_inventory()
-
-        return{
-            "name" : item["name"],
-            "price" : sale_price,
-            "currency" : currency.title()
-        }
 
 
 def calculate_selected_sale_total(player_data, selected_indexes):
@@ -158,33 +179,23 @@ def calculate_selected_sale_total(player_data, selected_indexes):
         if item.get("locked", False):
             continue
 
-        if item.get("category") == "STONES":
-            sale_price = round(calculate_stone_price(item, index))
-            total_chips += sale_price
-
-        elif item.get("category") == "SCRAP":
-            mutation = item.get("mutation")
-
-            if mutation == "Glitched":
-                sale_price = round(item["price"])
-                total_chips += sale_price
-            else:
-                mutation_data = SCRAP_MUTATIONS.get(mutation)
-                multiplier = mutation_data["multiplier"] if mutation_data else 1.0
-                sale_price = round(item["price"] * multiplier)
-                total_coins += sale_price
-        elif player_data.is_gear_storage_item(item):
+        if player_data.is_gear_storage_item(item):
             if is_sellable_gear(item):
                 total_coins += calculate_gear_price(item)
+            continue
+        sale = get_sale_value(player_data, item)
+        if sale is None:
+            continue
+
+        sale_price, currency = sale
+        if currency == "Chips":
+            total_chips += sale_price
         else:
-            sale_price = fish_prices.price_calculator(item)
-            if sale_price is not None:
-                total_coins += round(sale_price)
-    return{
+            total_coins += sale_price
+    return {
         "coins" : total_coins,
         "chips" : total_chips
     }
-
 
 def sell_selected_items(player_data, selected_indexes):
     items = player_data.inventory["plr_inv"]
@@ -241,52 +252,29 @@ def sell_all_unlocked(player_data):
     remaining_items = []
 
     for item in items:
-        if item.get("locked", False):
+        sale = None if item.get("locked", False) else get_sale_value(player_data, item)
+
+        if sale is None:
             remaining_items.append(item)
             continue
+        sale_price, currency = sale
 
-        category = str(item.get("category"))
-
-
-        #Sells ONLY Fish scrap and Stones.
-        if category not in {"FISH", "SCRAP", "STONES"}:
-            remaining_items.append(item)
-            continue
-        if category == "STONES":
-            sale_price = round(calculate_stone_price(item, None))
+        if currency == "Chips":
             total_chips += sale_price
-        elif category == "SCRAP":
-            mutation = item.get('mutation')
-
-            if mutation == "Glitched":
-                sale_price = round(item["price"])
-                total_chips += sale_price
-            else:
-                mutation_data = SCRAP_MUTATIONS.get(mutation)
-                multiplier = (
-                    mutation_data["multiplier"]
-                    if mutation_data else 1.0
-                )
-
-                sale_price = round(item["price"] * multiplier)
-                total_coins += sale_price
-        elif category == "FISH":
-            sale_price = fish_prices.price_calculator(item)
-            if sale_price is None:
-                remaining_items.append(item)
-                continue
-
-            sale_price = round(sale_price)
+        else:
             total_coins += sale_price
+
         sold_count += 1
+
     if sold_count > 0:
         player_data.inventory["plr_inv"] = remaining_items
         player_data.cash += total_coins
         player_data.chips += total_chips
         player_data.save_inventory()
+    
     return {
-        "count" : sold_count,
-        "coins" : total_coins,
+        "count" :sold_count,
+        "coins" :total_coins,
         "chips" : total_chips
     }
 
@@ -304,36 +292,16 @@ def calculate_unlocked_val(player_data):
         if item.get("locked", False):
             continue
 
-        category = str(item.get("category")).upper()
-
-        #Ignores Gear, consumables and everything else
-        if category not in {"FISH", "SCRAP", "STONES"}:
+        sale = get_sale_value(player_data, item)
+        if sale is None:
             continue
 
-        if category == "STONES":
-            sale_price = round(calculate_stone_price(item, None))
-            total_chips += sale_price
-        elif category == "SCRAP":
-            mutation = item.get("mutation")
-            if mutation == "Glitched":
-                sale_price = round(item["price"])
-                total_chips += sale_price
-            else:
-                mutation_data = SCRAP_MUTATIONS.get(mutation)
-                multiplier = (
-                    mutation_data["multiplier"]
-                    if mutation_data else 1.0
-                )
-                sale_price = round(item["price"] * multiplier)
-                total_coins += sale_price
-        elif category == "FISH":
-            sale_price = fish_prices.price_calculator(item)
+        sale_price, currency = sale
 
-            if sale_price is None:
-                continue
-            sale_price = round(sale_price)
+        if currency == "Chips":
+            total_chips += sale_price
+        else:
             total_coins += sale_price
-        
         item_count += 1
 
     return {

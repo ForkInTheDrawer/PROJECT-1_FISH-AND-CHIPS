@@ -85,14 +85,18 @@ START HERE:
 ### Work In Progress:
 
 
+- Make "Merchant ring" into a Rare after testing.
 
-
-
-
-
-
-
-
+- Inventory Icon + Inventory Mechanic
+    * Note that we can expand the Item inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
+    * On a side panel, you can see your characters:
+    NOTE: 1 to 3 are in the bottom of the side panel
+        1. Name
+        2. Gender
+        3. Luck Value
+        4. Hat
+        5. Ring
+        6. Boots
 
 
 
@@ -132,19 +136,6 @@ START HERE:
     | RING | Luck, Mutation Bonus, Selling Value, Treasure Chance (Not implemented yet, since theres no treasures yet)| Smaller Green Zone, Minus Bite Speed |
     | BOOTS | Walkspeed Increase (%)| Minus Bite speed, Minus Mutation Bonus|
 
-
-
-
-- Inventory Icon + Inventory Mechanic
-    * Note that we can expand the Item inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
-    * On a side panel, you can see your characters:
-    NOTE: 1 to 3 are in the bottom of the side panel
-        1. Name
-        2. Gender
-        3. Luck Value
-        4. Hat
-        5. Ring
-        6. Boots
 
 
 - Shop Contains this:

@@ -48,6 +48,19 @@
             }
         },
         "RING" : {
+            "Merchant Ring" : {
+                "Description" : "A Luxurious steel-alloy ring. Buyers pay more to see it.",
+                "Rarity" : "Common",
+                "Stats" : {
+                    "Selling Value" : {
+                        "Randomized" : true,
+                        "Min" : 5,
+                        "Max" : 15
+                    }
+                },
+                "Price" : 150
+            },
+            
             "Bronze Ring" : {
                 "Description" : "Simple yet reliable. Increases Luck.",
                 "Rarity" : "Common",
