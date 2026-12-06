@@ -322,7 +322,9 @@ def main():
                 if not manual_sell_mode:
                     inventory_open = not inventory_open
 
-
+            elif inventory_open and event.type == pygame.MOUSEWHEEL:
+                inventory_window.handle_event(event)
+                
             elif (
                 inventory_open and event.type == pygame.MOUSEBUTTONUP and event.button == 1
             ):
@@ -338,11 +340,21 @@ def main():
                         event.pos,
                         window_rect
                     )
-                    inventory_window.gear_window.unequip_item(
-                        player_data,
-                        dragging_equipment_slot,
-                        target_slot
-                    )
+                    if (
+                        target_slot is not None
+                        and not player_data.valid_change_equipment(dragging_equipment_slot)
+                    ):
+                        sell_notifications.add_notif(
+                            message = "Free Up Backpack Slots First!",
+                            border_color = (255, 70, 70),
+                            shake = True
+                        )
+                    else:
+                        inventory_window.gear_window.unequip_item(
+                            player_data,
+                            dragging_equipment_slot,
+                            target_slot
+                        )
                     dragging_equipment_slot = None
 
 
@@ -586,6 +598,15 @@ def main():
                     if shift_source is not None:
                         if quick_transfer.transfer_item(shift_source, shift_index):
                             player_data.save_inventory
+                        elif (
+                            shift_source == "equipment"
+                            and not player_data.valid_change_equipment(shift_index)
+                        ):
+                            sell_notifications.add_notif(
+                                message = "Free Up Backpack Slots First!",
+                                border_color = (255, 70 ,70),
+                                shake = True
+                            )
                     continue
                 
                 #Checks filtering system
@@ -742,26 +763,27 @@ def main():
 
                 elif choice == "yes":
                     if sell_confirmation_action == "buy":
-                        item_to_buy = dict(pending_purchase)
-                        if player_data.cash < item_to_buy["price"]:
-                            sell_notifications.add_notif(
-                                message="Not enough cash!",
-                                border_color=(255, 70, 70),
-                                shake=True
-                            )
-                        elif player_data.add_to_inventory(item_to_buy) is not False:
-                            player_data.cash -= item_to_buy["price"]
-                            player_data.save_inventory()
-                            sell_notifications.add_notif(
-                                message=f"Purchased {item_to_buy['name']}!",
-                                border_color=(70, 200, 120)
-                            )
-                        else:
-                            sell_notifications.add_notif(
-                                message="Inventory is full!",
-                                border_color=(255, 70, 70),
-                                shake=True
-                            )
+                        if pending_purchase is not None:
+                            item_to_buy = dict(pending_purchase)
+                            if player_data.cash < item_to_buy["price"]:
+                                sell_notifications.add_notif(
+                                    message="Not enough cash!",
+                                    border_color=(255, 70, 70),
+                                    shake=True
+                                )
+                            elif player_data.add_to_inventory(item_to_buy) is not False:
+                                player_data.cash -= item_to_buy["price"]
+                                player_data.save_inventory()
+                                sell_notifications.add_notif(
+                                    message=f"Purchased {item_to_buy['name']}!",
+                                    border_color=(70, 200, 120)
+                                )
+                            else:
+                                sell_notifications.add_notif(
+                                    message="Inventory is full!",
+                                    border_color=(255, 70, 70),
+                                    shake=True
+                                )
 
                         pending_purchase = None
 

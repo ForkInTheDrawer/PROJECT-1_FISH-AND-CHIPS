@@ -2,7 +2,7 @@
 
 import pygame
 
-from classes.ui_handling.button import DropdownMenu, Button
+from classes.ui_handling.button import DropdownMenu, Button, ScrollList
 from classes.ui_handling.fishing_ui.gear_window import GearWindow
 
 
@@ -48,6 +48,15 @@ class InventoryWindow:
         self.active_tab = "Items"
         self.visible_inventory_indexes = []
         self.slot_count = 20
+        self.item_scroll = ScrollList(
+            pygame.Rect(
+                0,0,
+                5 * 80 + 4 * 8,
+                4 * 80 + 3 * 8
+            ),
+            row_height = 80,
+            scroll_speed = 44
+        )
         self.tab_font = pygame.font.Font(None, 32)
         self.tabs = {
             "Items" : pygame.Rect(220,75,120,40),
@@ -98,6 +107,10 @@ class InventoryWindow:
         return lines
 
     def handle_event(self, event):
+        if event.type == pygame.MOUSEWHEEL:
+            if self.active_tab == "Items":
+                self.item_scroll.handle_event(event)
+            return None
         if event.type == pygame.MOUSEBUTTONDOWN and event.button ==1 :
             for tab_name, tab_rect in self.tabs.items():
                 if tab_rect.collidepoint(event.pos):
@@ -336,6 +349,12 @@ class InventoryWindow:
             grid_x = window_rect.x + 300
             grid_y = window_rect.y + 90
 
+            self.item_scroll.rect.topleft = (grid_x, grid_y)
+            self.item_scroll.set_row_count(-(-self.slot_count // columns))
+
+            self.item_scroll.start_clip(screen)
+
+
             hovered_index = self.get_slot_index_at_position(
                 pygame.mouse.get_pos(), screen
             )
@@ -346,7 +365,7 @@ class InventoryWindow:
 
                 slot_rect = pygame.Rect(
                     grid_x + column * (slot_width + slot_gap),
-                    grid_y + row * (slot_height + slot_gap),
+                    grid_y + row * (slot_height + slot_gap) - self.item_scroll.scroll_offset,
                     slot_width,
                     slot_height
                 )
@@ -430,6 +449,8 @@ class InventoryWindow:
                             )
                         )
 
+            self.item_scroll.end_clip(screen)
+            self.item_scroll.draw_scrollbar(screen)
             #TEMPORARY FLOATING CARD:
 
             if(
@@ -601,22 +622,25 @@ class InventoryWindow:
         slot_height = 80
         slot_gap = 8
         columns = 5
-        rows = 4
 
         grid_x = window_rect.x + 300
         grid_y = window_rect.y + 90
 
-        for slot_index in range(min(columns * rows, self.slot_count)):
-
+        self.item_scroll.rect.topleft = (grid_x, grid_y)
+        if not self.item_scroll.rect.collidepoint(mouse_pos):
+            return None
+        for slot_index in range(self.slot_count):
             column = slot_index % columns
             row = slot_index // columns
 
             slot_rect = pygame.Rect(
                 grid_x + column * (slot_width + slot_gap),
-                grid_y + row * (slot_height + slot_gap),
+                grid_y + row * (slot_height + slot_gap) - self.item_scroll.scroll_offset,
                 slot_width,
                 slot_height
             )
+
             if slot_rect.collidepoint(mouse_pos):
                 return slot_index
         return None
+    

@@ -530,6 +530,8 @@ class GearWindow:
         category = str(item.get("category", "")).upper()
         if category != equipment_slot.upper():
             return False
+        if not player_data.valid_change_equipment(equipment_slot, item):
+            return False
         new_item = items.pop(inventory_index)
         equipped_gear = inventory["equipped_gear"]
         old_item = equipped_gear.get(equipment_slot)
@@ -558,6 +560,9 @@ class GearWindow:
         if equipped_item is None:
             return False
 
+        
+        if not player_data.valid_change_equipment(equipment_slot):
+            return False
         equipped_item["gear_slot"] = target_slot
         added = player_data.add_to_inventory(equipped_item)
         if added is False:

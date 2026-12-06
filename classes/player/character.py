@@ -170,7 +170,28 @@ class player:
                     total += value
         return total
 
+    def get_slot_increase(self, item):
+        if item is None:
+            return 0
+        try:
+            return float(str(item.get("stats", {}).get("Slot Increase", 0)))
+        except ValueError:
+            return 0
 
+    def valid_change_equipment(self, slot_name, replacement = None):
+        old_item = self.inventory["equipped_gear"].get(slot_name)
+        lost_slots = (
+            self.get_slot_increase(old_item)
+            - self.get_slot_increase(replacement)
+        )
+        if lost_slots <= 0:
+            return True
+
+        return(
+            self.get_regular_inventory_count()
+            <= self.get_max_slots() - int(lost_slots)
+        )
+    
     def get_max_slots(self):
         bonus = 0
 

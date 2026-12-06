@@ -18,6 +18,9 @@ class QuickTransferManager:
         item = source.get_item(index)
         if item is None:
             return False
+        can_take = getattr(source, "can_take", None)
+        if can_take is not None and not can_take(index):
+            return False
         for destination_name in self.routes.get(source_slot, []):
             destination = self.containers.get(destination_name)
             if destination is None:
@@ -105,6 +108,9 @@ class EquipmentArea:
 
     def get_item(self, slot_name):
         return self._equipped_gear().get(slot_name)
+
+    def can_take(self, slot_name):
+        return self.player_data.valid_change_equipment(slot_name)
 
     def take_item(self, slot_name):
         item = self._equipped_gear()[slot_name]
