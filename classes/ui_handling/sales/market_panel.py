@@ -40,7 +40,7 @@ class MarketPanel:
         owned = {
             item.get("rarity")
             for item in player_data.inventory["plr_inv"]
-            if str(item.get("cateogry", "")).upper() == "FISH"        
+            if str(item.get("category", "")).upper() == "FISH"        
             }
 
         return [rarity for rarity in fish_prices.RARITY_PRICE if rarity in owned]
@@ -81,7 +81,7 @@ class MarketPanel:
         self.height = sell_menu_rect.height
         self.rect.size = (self.width, self.height)
         self.rect.topleft = (
-            min(sell_menu_rect.right + 16, screen.get_width() - self.width - 6),
+            max(6, sell_menu_rect.left - self.width - 16),
             sell_menu_rect.y
         )
 
@@ -141,11 +141,11 @@ class MarketPanel:
         for index, row_rect in self.scroll_list.get_visible_rows():
             rarity = rarities[index]
             multiplier = market.get_multiplier(rarity)
-            previous = market.previous.get(rarity, multiplier)
+            percent = round((multiplier - 1) * 100)
 
-            if multiplier > previous:
+            if percent > 0:
                 direction, color = 1, self.up_color
-            elif multiplier < previous:
+            elif percent < 0:
                 direction, color = -1, self.down_color
             else:
                 direction, color = 0, self.flat_color
