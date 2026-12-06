@@ -727,6 +727,25 @@ def main():
             elif sell_menu_open and event.type == pygame.MOUSEBUTTONDOWN:
                 choice = sell_menu.handle_event(event)
 
+                if choice == "reroll":
+                    if player_data.chips < fish_market.market.reroll_cost:
+                        sell_notifications.add_notif(
+                            message = "Not enough Chips!",
+                            border_color = (255, 70, 70),
+                            shake = True
+                        )
+                    else:
+                        player_data.chips -= fish_market.market.reroll_cost
+                        fish_market.market.reroll()
+                        player_data.save_inventory()
+
+                        sell_notifications.add_notif(
+                            message = "Fish Market Rerolled!",
+                            border_color = (70, 200, 120)
+                        )
+                else:
+                    choice = sell_menu.handle_event(event)
+
                 if choice == "everything":
                     sell_confirmation = Sell_Confirmation(
                         "Are you sure you want to sell ALL Unlocked Items?"
