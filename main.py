@@ -725,7 +725,7 @@ def main():
                 market_panel.handle_event(event)
             
             elif sell_menu_open and event.type == pygame.MOUSEBUTTONDOWN:
-                choice = sell_menu.handle_event(event)
+                choice = market_panel.handle_event(event)
 
                 if choice == "reroll":
                     if player_data.chips < fish_market.market.reroll_cost:
@@ -743,7 +743,7 @@ def main():
                             message = "Fish Market Rerolled!",
                             border_color = (70, 200, 120)
                         )
-                else:
+                elif choice is None:
                     choice = sell_menu.handle_event(event)
 
                 if choice == "everything":
