@@ -743,7 +743,7 @@ def main():
                             message = "Fish Market Rerolled!",
                             border_color = (70, 200, 120)
                         )
-                elif choice is None:
+                elif choice != "reroll":
                     choice = sell_menu.handle_event(event)
 
                 if choice == "everything":
@@ -771,7 +771,7 @@ def main():
                     manual_sell_selected.clear()
                     inventory_open = True
                     sell_menu_open = False
-                elif choice is not None:
+                elif choice is not None and choice != "reroll":
                     sell_menu_open = False
             elif sell_confirmation and event.type == pygame.MOUSEBUTTONDOWN:
                 choice = mouse_events.confirmation_click(event, sell_confirmation)
