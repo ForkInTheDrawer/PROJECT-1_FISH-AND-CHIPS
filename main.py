@@ -31,6 +31,7 @@ from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.sales.shop_window import ShopWindow
 from classes.ui_handling.sales.sell_notif import Sell_Notification
 from classes.ui_handling.sales.sell_menu import SellMenu
+from classes.ui_handling.sales.market_panel import MarketPanel
 from classes.ui_handling.sales.sell_confirmation import Sell_Confirmation
 from classes.ui_handling.sales.shop_stock import ShopStock
 
@@ -237,6 +238,7 @@ def main():
     fish_market.market.load_state()
     shop_window = ShopWindow(shop_stock.stock)
     sell_menu = SellMenu()
+    market_panel = MarketPanel()
     gear_highlight = GearHighlight()
     quick_transfer = fast_move.QuickTransferManager()
 #--------------------------------------------
@@ -719,6 +721,9 @@ def main():
             elif inventory_open:
                 continue
 
+            elif sell_menu_open and event.type == pygame.MOUSEWHEEL:
+                market_panel.handle_event(event)
+            
             elif sell_menu_open and event.type == pygame.MOUSEBUTTONDOWN:
                 choice = sell_menu.handle_event(event)
 
@@ -1200,6 +1205,7 @@ def main():
             shop_window.draw(screen, shop_stock.get_seconds_left(), shop_stock.reroll_cost)
         if sell_menu_open:
             sell_menu.draw(screen)
+            market_panel.draw(screen, sell_menu.rect, player_data)
         if sell_confirmation:
             sell_confirmation.draw(screen, dt)
         sell_notifications.draw(screen)
