@@ -15,6 +15,9 @@ MARKET_MAX = 1.4 # +40%
 MARKET_STEP = 0.15 #how far price can move in 1 update
 
 class FishingMarket:
+    reroll_cost = 20
+
+
     def __init__(self):
         self.multipliers = {}
         self.previous = {}
@@ -91,6 +94,10 @@ class FishingMarket:
             return True
         return False
 
+    def reroll(self):
+        self.next_update = 0
+        self.shift_prices()
+    
     def get_multiplier(self, rarity):
         return self.multipliers.get(rarity, 1.0)
 

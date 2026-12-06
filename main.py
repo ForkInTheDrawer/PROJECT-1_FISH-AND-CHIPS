@@ -1201,14 +1201,7 @@ def main():
         if fish_popup is not None:
             fish_popup.draw(screen, dt)
 
-        if shop_open:
-            shop_window.draw(screen, shop_stock.get_seconds_left(), shop_stock.reroll_cost)
-        if sell_menu_open:
-            sell_menu.draw(screen)
-            market_panel.draw(screen, sell_menu.rect, player_data)
-        if sell_confirmation:
-            sell_confirmation.draw(screen, dt)
-        sell_notifications.draw(screen)
+
 
 
         if fish_popup is None:
@@ -1248,7 +1241,11 @@ def main():
 
 
         #OPENS SELL NEAR VENDOR
-        sell_prompt_conditions = vendor_proximity.colliderect(player_world_rect)
+        sell_prompt_conditions = (
+            vendor_proximity.colliderect(player_world_rect)
+        and not sell_menu_open
+        and not sell_confirmation
+        )
 
         if sell_prompt_conditions:
             if not sell_prompt_was_visible:
@@ -1372,6 +1369,21 @@ def main():
                         border_radius = 5
                     )
                     screen.blit(tooltip_text, tooltip_rect)
+
+
+        #SHOP BEING OPEN PRIORITY
+
+        if shop_open:
+            shop_window.draw(screen, shop_stock.get_seconds_left(), shop_stock.reroll_cost)
+        if sell_menu_open:
+            sell_menu.draw(screen)
+            market_panel.draw(screen, sell_menu.rect, player_data)
+        if sell_confirmation:
+            sell_confirmation.draw(screen, dt)
+        sell_notifications.draw(screen)
+
+
+
 
 
         #INVENTORY:

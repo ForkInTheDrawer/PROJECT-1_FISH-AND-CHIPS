@@ -175,5 +175,6 @@ class ShopStock:
         return max(0, int(self.next_restock - time.time()))
 
     def reroll(self):
+        self.next_restock = time.time() + self.restock_seconds
         self.stock = self.generate_stock()
         self.save_state()

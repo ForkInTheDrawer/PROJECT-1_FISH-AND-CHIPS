@@ -5,7 +5,7 @@
 import pygame
 
 from classes.fishing import fish_prices, fish_market
-from classes.ui_handling.button import ScrollList
+from classes.ui_handling.button import ScrollList, Button
 
 class MarketPanel:
     def __init__(self):
@@ -36,6 +36,21 @@ class MarketPanel:
             row_height = 56,
             row_gap = 6
         )
+
+        #Reroll Button
+        self.reroll_button = Button(
+            f"REROLL ({fish_market.market.reroll_cost} CHIPS)",
+            (255,255,255),
+            pygame.Rect(
+                0,0,
+                self.width - 28, 38
+            ),
+            (49, 110, 90),
+            (70, 150, 120),
+            border_radius= 6
+        )
+        self.reroll_button.font = pygame.font.Font(None, 22)
+
     def get_rarities_in_inv(self, player_data):
         owned = {
             item.get("rarity")
@@ -46,7 +61,18 @@ class MarketPanel:
         return [rarity for rarity in fish_prices.RARITY_PRICE if rarity in owned]
 
     def handle_event (self, event):
+        if self.reroll_button.is_clicked(event):
+            return "reroll"
         return self.scroll_list.handle_event(event)
+
+    def get_reroll_button_rect(self):
+        return pygame.Rect(
+            self.rect.x + 14,
+            self.rect.bottom - 52,
+            self.width - 28,
+            38
+        )
+
 
     def draw_direction(self, screen, center, direction, color):
         x, y = center
@@ -116,10 +142,14 @@ class MarketPanel:
                 )
             ))
         
+        #Reroll Button
+        self.reroll_button.rect.topleft = (self.rect.x + 14, self. rect.bottom - 52)
+        self.reroll_button.draw(screen)
+        
         rarities = self.get_rarities_in_inv(player_data)
 
         self.scroll_list.rect.topleft = (self.rect.x + 14, self.rect.y + 85)
-        self.scroll_list.rect.height = self.rect.height - 85 - 20
+        self.scroll_list.rect.height = self.rect.height - 85 - 70
         self.scroll_list.set_row_count(len(rarities))
 
         if not rarities:
