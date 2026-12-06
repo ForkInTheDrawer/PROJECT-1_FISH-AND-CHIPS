@@ -9,9 +9,9 @@ Buy upgrades, or gamble it for more. The choice is yours to catch!
     * Fish, and get rich!!!
     * Gamble chips for Overpowered gears or  lose it all...
 
-New updates Showcase (1.0.6 ALPHA)
+New updates Showcase (1.0.7 ALPHA)
 
-https://medal.tv/games/screen-capture/clips/o1NwUiFkAi63fE57B?invite=cr-MSxnYW0sNTI0NzE5MzEy
+https://medal.tv/games/screen-capture/clips/o4HyP2VaqkPKC94y6?invite=cr-MSx1b08sNTI0NzE5MzEy
 
 
 ### NOTE TO PLAYERS: 
