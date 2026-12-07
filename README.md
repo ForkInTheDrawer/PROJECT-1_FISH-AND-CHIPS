@@ -16,8 +16,6 @@ https://medal.tv/games/screen-capture/clips/o4HyP2VaqkPKC94y6?invite=cr-MSx1b08s
 
 ### NOTE TO PLAYERS: 
 - Cash Saving doesnt work yet, only the Inventory does.
-- You can't sell Gears yet, so don't buy too many gears.
-- Gear Effects doesn't apply yet.
 
 
 
