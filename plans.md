@@ -64,28 +64,23 @@ START HERE:
 - Toolbar (press 1-5 to equip.)
     * 1 is reserved for the fishing Rod, the rest is for gears and consumables
     * Add "You must equip your fishing rod to fish!" when you try to fish without a rod.
-
     * Only shows Gears / Consumables
-
     * To arrange consumables, You can see the toolbars below the inventory panel, and you can directly drag and drop it there. 
-
-
 - Gear Tab:
     * The toolbar can still be seen, and wont be affected by screen darkening.
     * Drag to the correct equipment position (it will be highlighted as a yellow outline.) 
-
-
 - Renamed inv_index to inventory_index
-
 #### GEAR ROADMAP (DONE)
 #### Consumable Item System Roadmap (DONE)
 - Shop Generation: (DONE)
 - Shop Rotation: (DONE)
+- Make "Merchant ring" into a Rare after testing.
+
 
 ### Work In Progress:
 
 
-- Make "Merchant ring" into a Rare after testing.
+
 
 - Inventory Icon + Inventory Mechanic
     * Note that we can expand the Item inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
@@ -98,8 +93,24 @@ START HERE:
         5. Ring
         6. Boots
 
+- Map Expansion
 
 
+- Shop Contains this:
+    * BEGINNER ISLAND
+    
+    | Consumable Name | Description | Price |
+    | --- | --- | --- |
+    | "Fish Net" |  Place near the dock. Automatically catches Fishes for you. MAX: 5 fishes | $600 |
+    | "Fish Basket" | A Basket where you can store 5 Fishes. (Placable. Saves upon leaving the game. Acts as chest) | $ 100 |
+
+
+    | Backpack Name | Utility | Price |
+    | --- | --- | --- |
+    | "Satchel" | +5 slots | $100 |
+    | "Medium Backpack" | +10 slots| $ 500 |
+    | "Large Backpack" | +15 slots| $900 |
+    | "Ice Box" | +20 slots | $ 2500 |
 
 
 ### Future Task:
@@ -137,24 +148,6 @@ START HERE:
     | BOOTS | Walkspeed Increase (%)| Minus Bite speed, Minus Mutation Bonus|
 
 
-
-- Shop Contains this:
-    * BEGINNER ISLAND
-    
-    | Consumable Name | Description | Price |
-    | --- | --- | --- |
-    | "Basic Bait" | 10% More luck. Lasts 5 casts | $50 |
-    | "Lucky Bait" | 50% More Luck, Lasts 3 Casts | $ 200 |
-    | "Fish Net" |  Place near the dock. Automatically catches Fishes for you. MAX: 5 fishes | $600 |
-    | "Fish Basket" | A Basket where you can store 5 Fishes. | $ 100 |
-
-    | Backpack Name | Utility | Price |
-    | --- | --- | --- |
-    | "Satchel" | +5 slots | $100 |
-    | "Medium Backpack" | +10 slots| $ 500 |
-    | "Large Backpack" | +15 slots| $900 |
-    | "Ice Box" | +20 slots | $ 2500 |
-
 - Other Islands
     * Implement a Boat system ($10,000 for boat access)
     * New fishes in the other island (named "Redwood")
@@ -163,18 +156,17 @@ START HERE:
 - Stats on Basic Rod
     * Make a new .py file named "rods"
     * Note that you can change the parts in your rod.
+        * Parts:
+            - Rod Material (Beginners: Bamboo --> )
+            - Line Material(Beginners: )
+            - Bait / Hook (Beginners: )
+            - Reel (Beginners: Rusty --> Plastic --> Aluminim --> Carbonfibre --> Gold)
+            - Handle (Beginners: Wooden --> Bamboo --> Fibreglass --> Carbonfibre)
         * Stats:
             - Weight (Higher Weight chance)
             - Durability (Higher Weight chance)
             - Luck (Better Fish Chance)
-            - Speed (Faster fishing and Casting time)
-
-- Shops and Fishing Upgrades:
-    * Shop System
-        * Put 3 Testing Fishing Rods + Backpack
-        * Timely Rotation (Can skip rotation using Chips)
-        * You can buy Gear such as Hats, Rings, and boots.
-    
+            - Speed (Faster fishing and Casting time)    
 
     * Rod Upgrades: 
         - Rod material (+ durability & Weight)
@@ -271,7 +263,12 @@ And submit These as a zip file:
 
 
 
-
+#  Ibis Asset-making workflow:
+- Use 16 x 16 canvas size Or less.
+- Use transparent backgrounds for individual objects.
+- Keep your original artwork at its intended resolution.
+- Export as PNG. (REMEMBER THIS)
+- Avoid JPEG for pixel-art assets because it can introduce compression artifacts.
 
 
 
