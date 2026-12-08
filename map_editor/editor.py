@@ -185,7 +185,7 @@ while running:
             elif event.key == pygame.K_3:
                 active_layer = 2
 
-            elif event.key == pygame.K_z and event.mod * pygame.KMOD_CTRL:
+            elif event.key == pygame.K_z and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and undo_stack:
                     stroke = undo_stack.pop()
                     for (layer_i, cell), (old, new) in stroke.items():
@@ -213,9 +213,25 @@ while running:
 
 
         for island_name, button in island_buttons:
-            if button.is_clicked():
+            if button.is_clicked(event):
                 if island_name is None:
-                    print("+ pressed (adding a new island is the next step)")
+                    save_map()
+                    existing = list_islands()
+                    n = 1
+                    while f"island{n}" in existing:
+                        n+=1
+                    current_island = f"island_{n}"
+                    for layer in layers:
+                        layer.clear()
+                    undo_stack.clear()
+                    redo_stack.clear()
+                    save_map()
+                    rebuild_island_buttons()
+                    cam_x = 0
+                    cam_y = 0
+                    break
+
+                    
                 elif island_name != current_island and current_stroke is None:
                     save_map()
                     current_island = island_name
