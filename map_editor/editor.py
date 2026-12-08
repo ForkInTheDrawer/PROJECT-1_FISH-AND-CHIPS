@@ -165,6 +165,7 @@ def rebuild_island_buttons():
         island_buttons.append((None, plus))
 
 rebuild_island_buttons()
+load_map()
 
 running = True
 
@@ -212,12 +213,15 @@ while running:
 
 
         for island_name, button in island_buttons:
-            if button.is_clicked(event):
+            if button.is_clicked():
                 if island_name is None:
                     print("+ pressed (adding a new island is the next step)")
-                else:
+                elif island_name != current_island and current_stroke is None:
+                    save_map()
                     current_island = island_name
-                    print("Selected island:", current_island)
+                    load_map()
+                    cam_x = 0
+                    cam_y = 0
         
         if event.type == pygame.MOUSEWHEEL:
             if pygame.mouse.get_pos()[0] < VIEW_W:
