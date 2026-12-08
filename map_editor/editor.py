@@ -126,6 +126,27 @@ MAPS_DIR = "maps"
 MAX_ISLANDS = 5
 current_island = "starting_island"
 island_buttons = []
+pending_clear = None
+
+def clear_island(name):
+    if name == current_island:
+        for layer in layers:
+            layer.clear()
+        undo_stack.clear()
+        redo_stack.clear()
+        save_map()
+    else:
+        path = f"{MAPS_DIR}/{name}/map.json"
+        data = {
+            "tile_size" : TILE,
+            "cols" : MAP_COLS,
+            "rows" : MAP_ROWS,
+            "layers" : [{"name" : n, "tiles" : []} for n in LAYER_NAMES]
+        }
+        with open(path, "w") as f:
+            json.dump(data, f)
+    print("Cleared", name)
+
 
 def list_islands():
     if not os.path.isdir(MAPS_DIR):
@@ -212,13 +233,31 @@ while running:
                     load_map()
 
 
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            pending_clear = None
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
+            for island_name, button in island_buttons:
+
+                if island_name is not None and button.rect.collidepoint(event.pos):
+                    if pending_clear == island_name:
+                        clear_island(island_name)
+                        pending_clear = None
+                        if island_name == current_island:
+                            cam_x = 0
+                            cam_y = 0
+                        else:
+                            pending_clear = island_name
+                            print("Right-click", island_name, "again to clear it.")
+                        break
+
         for island_name, button in island_buttons:
             if button.is_clicked(event):
                 if island_name is None:
                     save_map()
                     existing = list_islands()
                     n = 1
-                    while f"island{n}" in existing:
+                    while f"island_{n}" in existing:
                         n+=1
                     current_island = f"island_{n}"
                     for layer in layers:
@@ -366,6 +405,9 @@ while running:
 
     for island_name, button in island_buttons:
         button.draw(screen)
+        if island_name is not None and island_name == pending_clear:
+            pygame.draw.rect(screen, (220,60,60), button.rect, 3)
+
         if island_name == current_island:
             pygame.draw.rect(
                 screen,
