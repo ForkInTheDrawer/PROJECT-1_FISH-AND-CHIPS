@@ -1,6 +1,13 @@
 import pygame
 import json
 import os
+import sys
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from classes.ui_handling.button import Button
+
+#---------------
 
 TILE = 16
 SCALE = 2
@@ -11,6 +18,7 @@ MAP_ROWS = 60
 
 GRID_COLOR = (60,60,60)
 BG_COLOR = (30,30,30)
+WATER_COLOR = (40, 110, 160)
 
 pygame.init()
 screen = pygame.display.set_mode((1400, 720))
@@ -85,11 +93,78 @@ def save_map():
         ]
         data["layers"].append({"name": name, "tiles": tiles})
 
-    os.makedirs(os.path.dirname(SAVE_PATH), exist_ok=True)
-    with open(SAVE_PATH, "w") as f:
+    path = f"{MAPS_DIR}/{current_island}/map.json"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
         json.dump(data, f)
-    print("Saved", sum(len(l) for l in layers), "tiles to", SAVE_PATH)
+    print("Saved", sum(len(l) for l in layers), "tiles to", path)
 
+
+def load_map():
+    path = f"{MAPS_DIR}/{current_island}/map.json"
+    if not os.path.isfile(path):
+        print("No save file found at", path)
+        return
+    with open(path) as f:
+        data = json.load(f)
+
+    for layer in layers:
+        layer.clear()
+    for i, layer_data in enumerate(data["layers"]):
+        if i >= len(layers):
+            break
+        for t in layer_data["tiles"]:
+            if 0 <= t["x"] < MAP_COLS and 0 <= t["y"] < MAP_ROWS:
+                layers[i][(t["x"], t["y"])] = (t["tx"], t["ty"])
+    undo_stack.clear()
+    redo_stack.clear()
+    print("Loaded", sum(len(l) for l in layers), "tiles from", path)
+
+
+
+MAPS_DIR = "maps"
+MAX_ISLANDS = 5
+current_island = "starting_island"
+island_buttons = []
+
+def list_islands():
+    if not os.path.isdir(MAPS_DIR):
+        return []
+    found = []
+    for entry in sorted(os.listdir(MAPS_DIR)):
+        if os.path.isfile(os.path.join(MAPS_DIR, entry, "map.json")):
+            found.append(entry)
+    return found
+
+def rebuild_island_buttons():
+    island_buttons.clear()
+    x, y = PANEL_X, 460
+    for name in list_islands():
+        rect = pygame.Rect(x, y, 70, 36)
+        btn = Button(
+            name[:8], 
+            (255, 255, 255), 
+            rect, 
+            (50, 50, 50), 
+            (80, 80, 80)
+            )
+        btn.font = pygame.font.Font(None, 20)   # smaller text for the narrow buttons
+        island_buttons.append((name, btn))
+        x += 78
+
+    if len(island_buttons) < MAX_ISLANDS:
+        rect = pygame.Rect(x, y, 36, 36)
+        plus = Button(
+            "+", 
+            (255, 255, 255), 
+            rect, 
+            (50, 90, 50), 
+            (80, 130, 80)
+            )
+        plus.font = pygame.font.Font(None, 20)
+        island_buttons.append((None, plus))
+
+rebuild_island_buttons()
 
 running = True
 
@@ -131,7 +206,19 @@ while running:
 
             elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
                 save_map()
- 
+            elif event.key == pygame.K_l and event.mod & pygame.KMOD_CTRL:
+                if current_stroke is None:
+                    load_map()
+
+
+        for island_name, button in island_buttons:
+            if button.is_clicked(event):
+                if island_name is None:
+                    print("+ pressed (adding a new island is the next step)")
+                else:
+                    current_island = island_name
+                    print("Selected island:", current_island)
+        
         if event.type == pygame.MOUSEWHEEL:
             if pygame.mouse.get_pos()[0] < VIEW_W:
                 PAN_SPEED = max(2, min(40, PAN_SPEED + event.y *2))
@@ -214,6 +301,16 @@ while running:
             screen.get_height()
         )
     ) #(MAP ONLY DRAWS ON LEFT)
+    
+    screen.fill(
+        WATER_COLOR,
+        pygame.Rect(
+            -cam_x,
+            -cam_y,
+            MAP_COLS * CELL,
+            MAP_ROWS * CELL
+        )
+    )
 
     for layer in layers:
         for (cell_col, cell_row), (tile_col, tile_row) in layer.items():
@@ -247,6 +344,15 @@ while running:
         )
 
 
+    for island_name, button in island_buttons:
+        button.draw(screen)
+        if island_name == current_island:
+            pygame.draw.rect(
+                screen,
+                (255, 220,0),
+                button.rect,
+                2
+            )
 
     label = f"Layer {active_layer + 1}: {LAYER_NAMES[active_layer]} (keys 1, 2, 3)"
     label_pos = (PANEL_X, screen.get_height() - 36)
