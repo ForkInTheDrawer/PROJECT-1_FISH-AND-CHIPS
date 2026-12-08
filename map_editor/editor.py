@@ -26,6 +26,8 @@ sheet_scaled = pygame.transform.scale(
 PANEL_X = MAP_COLS * CELL + 20 #(Gap after map area)
 PANEL_Y = 0
 
+selected_tile = None
+
 
 def draw_grid():
     for col in range(MAP_COLS + 1):
@@ -45,10 +47,34 @@ while running:
 
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             running = False
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            mx, my = event.pos
+
+            sheet_rect = sheet_scaled.get_rect(topleft = (PANEL_X, PANEL_Y))
+            if sheet_rect.collidepoint(mx, my):
+                col = (mx - PANEL_X) // CELL
+                row = (my - PANEL_Y) // CELL
+                print("Selected Tile:", selected_tile)
+
+            
     screen.fill(BG_COLOR)
     screen.blit(test_tile,(CELL*2, CELL*2))
     draw_grid()
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y))
+    if selected_tile is not None:
+        box = pygame.Rect(
+            PANEL_X + selected_tile[0] * CELL,
+            PANEL_Y + selected_tile[1] * CELL,
+            CELL,
+            CELL
+        )
+        pygame.draw.rect(
+            screen,
+            (255, 220, 0),
+            box,
+            2
+        )
     pygame.display.flip()
     clock.tick(60)
 
