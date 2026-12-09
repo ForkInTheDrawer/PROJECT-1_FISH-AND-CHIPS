@@ -85,6 +85,7 @@ def draw_objects(layer_index):
 
 
 
+
 sheet_scaled = sheets_scaled[TILESET_FILES[active_sheet]]
 
 
@@ -102,6 +103,7 @@ undo_stack = []
 redo_stack = []
 current_stroke = None
 fill_mode = False
+view_all = False
 unsaved_changes = False
 BASE_TITLE = "Fish N' CHIPS: Dev Map Editor "
 
@@ -351,12 +353,17 @@ while running:
             running = False
 
         if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                view_all = False
+            
             if event.key == pygame.K_1:
                 active_layer = 0
             elif event.key == pygame.K_2:
                 active_layer = 1
             elif event.key == pygame.K_3:
                 active_layer = 2
+            elif event.key == pygame.K_4:
+                view_all = True
 
             elif event.key == pygame.K_z and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and undo_stack:
@@ -445,7 +452,14 @@ while running:
                 sheet_scaled = sheets_scaled[PALETTE_TABS[i]]
                 palette_scroll = 0
 
-        if (event.type == pygame.MOUSEBUTTONDOWN and event.pos[0] < VIEW_W and PALETTE_TABS[active_sheet] == "Objects" and current_stroke is None):
+        if (
+            event.type == pygame.MOUSEBUTTONDOWN 
+            and event.pos[0] < VIEW_W 
+            and PALETTE_TABS[active_sheet] == "Objects" 
+            and current_stroke is None 
+            and not view_all
+            ):
+
             w_x = event.pos[0] + cam_x
             w_y = event.pos[1] + cam_y
 
@@ -480,7 +494,11 @@ while running:
                     del store[hit[0]]
                     undo_stack.append({(active_layer + 3, hit[0]): (hit[1], None)})
                     redo_stack.clear()
-        if event.type == pygame.MOUSEBUTTONDOWN and fill_mode and event.pos[0] < VIEW_W:
+        if (event.type == pygame.MOUSEBUTTONDOWN 
+            and fill_mode 
+            and event.pos[0] < VIEW_W
+            and not view_all
+            ):
             cell = (
                 (event.pos[0] + cam_x) // CELL,
                 (event.pos[1] + cam_y) // CELL
@@ -540,7 +558,14 @@ while running:
     mouse_buttons = pygame.mouse.get_pressed()
     mouse_x, mouse_y = pygame.mouse.get_pos()
 
-    if mouse_x < VIEW_W and not fill_mode and PALETTE_TABS[active_sheet] != "Objects":   # ignore the palette side
+    if (
+        mouse_x < VIEW_W 
+        and not fill_mode 
+        and not view_all
+        and PALETTE_TABS[active_sheet] != "Objects"
+        ):   # ignore the palette side
+
+
         hover_col = (mouse_x + cam_x) // CELL
         hover_row = (mouse_y + cam_y) // CELL
         if 0 <= hover_col < MAP_COLS and 0 <= hover_row < MAP_ROWS:
@@ -593,10 +618,11 @@ while running:
         )
     )
 
-    for layer_index, layer in enumerate(layers):
-        if layer_index > 0:
-            draw_objects(layer_index - 1)
+    visible_layers = range(len(layers)) if view_all else [active_layer]
+    for layer_index in visible_layers:
+        layer = layers[layer_index]
         for (cell_col, cell_row), (sheet_name, tile_col, tile_row) in layer.items():
+            
             source = pygame.Rect(
                 tile_col * CELL,
                 tile_row * CELL,
@@ -608,7 +634,7 @@ while running:
                 (cell_col * CELL - cam_x, cell_row * CELL - cam_y), 
                 source
                 )
-    draw_objects(len(layers) - 1)
+    draw_objects(layer_index)
     draw_grid()
     screen.set_clip(None)
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
@@ -652,7 +678,12 @@ while running:
         if i == active_sheet:
             pygame.draw.rect(screen, (255, 220, 0), tab.rect, 2)
 
-    label = f"Layer {active_layer + 1}: {LAYER_NAMES[active_layer]} (keys 1, 2, 3)"
+    if view_all:
+        label = "View All (Read only)"
+    else:
+        label = f"Layer {active_layer + 1}: {LAYER_NAMES[active_layer]} (keys 1-4)"
+    
+    
     if fill_mode:
         label += "  [FILL]"
     label_pos = (PANEL_X, screen.get_height() - 36)
