@@ -2,6 +2,7 @@ import pygame
 import json
 import os
 import sys
+import math
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -69,8 +70,37 @@ sheets_scaled["Objects"] = objects_palette
 
 object_layers = [{}, {}, {}]
 
-def get_store(i):
-    return layers[i] if i < 3 else object_layers[i-3]
+def get_store(store_index):
+    return layers[store_index] if store_index < 3 else object_layers[ store_index -3]
+
+def object_at(store, world_x, world_y):
+    for (c, r), obj_name in sorted(
+        store.items(), key=lambda it: (it[0][1], it[0][0]), reverse=True
+    ):
+        sprite = object_sprites.get(obj_name)
+        if sprite is None:
+            continue
+
+        rect = pygame.Rect(
+            c * CELL,
+            (r + 1) * CELL - sprite.get_height(),
+            sprite.get_width(),
+            sprite.get_height
+        )
+
+        if rect.collidepoint(world_x, world_y):
+            return (c, r), obj_name
+    return None
+
+def draw_obj_hover():
+    pass
+
+
+
+
+
+
+
 
 def draw_objects(layer_index):
     items = sorted(object_layers[layer_index].items(), key=lambda it: (it[0][1], it[0][0]))
@@ -195,18 +225,17 @@ def load_map():
     for obj_layer in object_layers:
         obj_layer.clear()
     
-    for i, layer_data in enumerate(data["layers"]):
+    for layer_index, layer_data in enumerate(data["layers"]):
 
-        if i >= len(layers):
+        if layer_index >= len(layers):
             break
-        for t in layer_data["tiles"]:
-            if 0 <= t["x"] < MAP_COLS and 0 <= t["y"] < MAP_ROWS:
-                if t.get("sheet") in sheets_scaled:
-                    layers[i][(t["x"], t["y"])] = (t["sheet"], t["tx"], t["ty"])
-
+        for tile in layer_data["tiles"]:
+            if 0 <= tile["x"] < MAP_COLS and 0 <= tile["y"] < MAP_ROWS:
+                if tile.get("sheet") in sheets_scaled:
+                    layers[layer_index][(tile["x"], tile["y"])] = (tile["sheet"], tile["tx"], tile["ty"])
         for obj in layer_data.get("objects", []):
             if 0 <= obj["x"] < MAP_COLS and 0 <= obj["y"] < MAP_ROWS and obj ["file"] in object_sprites:
-                object_layers[i][(obj["x"], obj["y"])] = obj["file"]
+                object_layers[layer_index][(obj["x"], obj["y"])] = obj["file"]
                 
     undo_stack.clear()
     redo_stack.clear()
@@ -323,9 +352,9 @@ def rebuild_island_buttons():
 rebuild_island_buttons()
 
 sheet_buttons = []
-for i, sheet_file in enumerate(PALETTE_TABS):
+for tab_index, sheet_file in enumerate(PALETTE_TABS):
     rect = pygame.Rect(
-        PANEL_X + i * 96,
+        PANEL_X + tab_index * 96,
         504,
         90,
         30
@@ -338,7 +367,7 @@ for i, sheet_file in enumerate(PALETTE_TABS):
         (80,80,80)
     )
     tab.font = pygame.font.Font(None, 20)
-    sheet_buttons.append((i, tab))
+    sheet_buttons.append((tab_index, tab))
 
 load_map()
 
@@ -368,21 +397,21 @@ while running:
             elif event.key == pygame.K_z and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and undo_stack:
                     stroke = undo_stack.pop()
-                    for (layer_i, cell), (old, new) in stroke.items():
+                    for (store_index, cell), (old, new) in stroke.items():
                         if old is None:
-                            get_store(layer_i).pop(cell, None)
+                            get_store(store_index).pop(cell, None)
                         else:
-                            get_store(layer_i)[cell] = old
+                            get_store(store_index)[cell] = old
                     redo_stack.append(stroke)
 
             elif event.key == pygame.K_y and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and redo_stack:
                     stroke = redo_stack.pop()
-                    for (layer_i, cell), (old, new) in stroke.items():
+                    for (store_index, cell), (old, new) in stroke.items():
                         if new is None:
-                            get_store(layer_i).pop(cell, None)
+                            get_store(store_index).pop(cell, None)
                         else:
-                            get_store(layer_i)[cell] = new
+                            get_store(store_index)[cell] = new
                     undo_stack.append(stroke)
 
             elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
@@ -446,10 +475,10 @@ while running:
                     cam_y = 0
 
 
-        for i, tab in sheet_buttons:
+        for tab_index, tab in sheet_buttons:
             if tab.is_clicked(event):
-                active_sheet = i
-                sheet_scaled = sheets_scaled[PALETTE_TABS[i]]
+                active_sheet = tab_index
+                sheet_scaled = sheets_scaled[PALETTE_TABS[tab_index]]
                 palette_scroll = 0
 
         if (
@@ -634,10 +663,13 @@ while running:
                 (cell_col * CELL - cam_x, cell_row * CELL - cam_y), 
                 source
                 )
-    draw_objects(layer_index)
+        draw_objects(layer_index)
+    
     draw_grid()
     screen.set_clip(None)
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
+
+
     if selected_tile is not None and selected_tile[0] == PALETTE_TABS[active_sheet]:
         box = pygame.Rect(
             PANEL_X + selected_tile[1] * CELL,
@@ -673,9 +705,9 @@ while running:
             pygame.Rect(PANEL_X + r.x - 2, PANEL_Y  - palette_scroll + r.y - 2, r.w+4, r.h+4),
             2,
         )
-    for i, tab in sheet_buttons:
+    for tab_index, tab in sheet_buttons:
         tab.draw(screen)
-        if i == active_sheet:
+        if tab_index == active_sheet:
             pygame.draw.rect(screen, (255, 220, 0), tab.rect, 2)
 
     if view_all:
