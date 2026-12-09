@@ -202,7 +202,9 @@ def load_map():
                 if t.get("sheet") in sheets_scaled:
                     layers[i][(t["x"], t["y"])] = (t["sheet"], t["tx"], t["ty"])
 
-                    pass
+        for obj in layer_data.get("objects", []):
+            if 0 <= obj["x"] < MAP_COLS and 0 <= obj["y"] < MAP_ROWS and obj ["file"] in object_sprites:
+                object_layers[i][(obj["x"], obj["y"])] = obj["file"]
                 
     undo_stack.clear()
     redo_stack.clear()
@@ -220,6 +222,8 @@ def clear_island(name):
     if name == current_island:
         for layer in layers:
             layer.clear()
+        for obj_layer in object_layers:
+            obj_layer.clear()
         undo_stack.clear()
         redo_stack.clear()
         save_map()
@@ -412,9 +416,13 @@ while running:
                     while f"island_{n}" in existing:
                         n+=1
                     current_island = f"island_{n}"
+                    
                     for layer in layers:
                         layer.clear()
+                    for obj_layer in object_layers:
+                        obj_layer.clear()
                     undo_stack.clear()
+                    
                     redo_stack.clear()
                     save_map()
                     rebuild_island_buttons()
