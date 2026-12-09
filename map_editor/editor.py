@@ -22,7 +22,6 @@ WATER_COLOR = (40, 110, 160)
 
 pygame.init()
 screen = pygame.display.set_mode((1400, 720))
-pygame.display.set_caption("Fish n Chips - Dev Map Editor")
 clock = pygame.time.Clock()
 
 sheet = pygame.image.load("map_editor/assets/Tileset_Ground.png").convert_alpha()
@@ -47,7 +46,7 @@ redo_stack = []
 current_stroke = None
 fill_mode = False
 unsaved_changes = False
-
+BASE_TITLE = "Fish N' CHIPS: Dev Map Editor "
 
 
 
@@ -60,6 +59,14 @@ PAN_SPEED = 8
 VIEW_W = 960  #Width of map area.
 
 palette_scroll = 0 # For Asset Panel.
+
+#FUNCTION MAKING
+def set_changes(value):
+    global unsaved_changes
+    unsaved_changes = value
+    status = "Unsaved Changes" if unsaved_changes else "Saved"
+    pygame.display.set_caption(f"{BASE_TITLE} - {status}")
+set_changes(False)
 
 
 def draw_grid():
@@ -102,8 +109,10 @@ def save_map():
 
     path = f"{MAPS_DIR}/{current_island}/map.json"
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    
     with open(path, "w") as f:
         json.dump(data, f)
+    set_changes(False)
     print("Saved", sum(len(l) for l in layers), "tiles to", path)
 
 
@@ -398,6 +407,7 @@ while running:
                 cell = (hover_col, hover_row)
                 old_val = layers[active_layer].get(cell)
                 if old_val != new_val: 
+                    set_changes(True)
                     if current_stroke is None:
                         current_stroke = {}
                     key = (active_layer, cell)
