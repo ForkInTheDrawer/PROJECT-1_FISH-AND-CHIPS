@@ -36,6 +36,8 @@ sheet_scaled = pygame.transform.scale(
 PANEL_X = 980 #(Gap after map area)
 PANEL_Y = 0
 
+# Initializing stuff
+
 selected_tile = None
 LAYER_NAMES = ["Ground", "Core Buildings", "Cosmetics"] #Bottom to Top btw
 layers = [{}, {}, {}]
@@ -43,6 +45,11 @@ active_layer = 0
 undo_stack = []
 redo_stack = []
 current_stroke = None
+fill_mode = False
+unsaved_changes = False
+
+
+
 
 font = pygame.font.SysFont(None, 28)
 
@@ -148,6 +155,47 @@ def clear_island(name):
     print("Cleared", name)
 
 
+def fill_region(start, new_val):
+    if not (0 <= start[0] < MAP_COLS and 0 <= start[1] < MAP_ROWS):
+        return
+    layer = layers[active_layer]
+    target = layer.get(start)
+    if target == new_val:
+        return
+
+    stroke = {}
+    stack = [start]
+    seen = {start}
+
+    while stack:
+        cx, cy = stack.pop()
+        stroke[(active_layer, (cx, cy))] = (target, new_val)
+
+        if new_val is None:
+            layer.pop((cx, cy), None)
+
+        else:
+            layer[(cx, cy)] = new_val
+
+        for n in (
+            (cx +1, cy), 
+            (cx - 1, cy), 
+            (cx, cy +1 ),
+            (cx, cy -1)
+            ):
+            if (
+                0 <= n [0] < MAP_COLS
+                and 0 <= n[1] < MAP_ROWS
+                and n not in seen
+                and layer.get(n) == target
+            ):
+                seen.add(n)
+                stack.append(n)
+
+    undo_stack.append(stroke)
+    redo_stack.clear()
+
+
 def list_islands():
     if not os.path.isdir(MAPS_DIR):
         return []
@@ -232,6 +280,10 @@ while running:
                 if current_stroke is None:
                     load_map()
 
+            elif event.key == pygame.K_f:
+                fill_mode = not fill_mode
+                print(f"Fill Mode {fill_mode}")
+
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             pending_clear = None
@@ -246,10 +298,10 @@ while running:
                         if island_name == current_island:
                             cam_x = 0
                             cam_y = 0
-                        else:
-                            pending_clear = island_name
-                            print("Right-click", island_name, "again to clear it.")
-                        break
+                    else:
+                        pending_clear = island_name
+                        print("Right-click", island_name, "again to clear it.")
+                    break
 
         for island_name, button in island_buttons:
             if button.is_clicked(event):
@@ -277,7 +329,18 @@ while running:
                     load_map()
                     cam_x = 0
                     cam_y = 0
-        
+
+        if event.type == pygame.MOUSEBUTTONDOWN and fill_mode and event.pos[0] < VIEW_W:
+            cell = (
+                (event.pos[0] + cam_x) // CELL,
+                (event.pos[1] + cam_y) // CELL
+            )
+            if event.button == 1 and selected_tile is not None:
+                fill_region(cell, selected_tile)
+            elif event.button == 3:
+                fill_region(cell, None)
+
+
         if event.type == pygame.MOUSEWHEEL:
             if pygame.mouse.get_pos()[0] < VIEW_W:
                 PAN_SPEED = max(2, min(40, PAN_SPEED + event.y *2))
@@ -318,11 +381,11 @@ while running:
     # Painting System
     mouse_buttons = pygame.mouse.get_pressed()
     mouse_x, mouse_y = pygame.mouse.get_pos()
-    if mouse_x < VIEW_W:   # ignore the palette side
+
+    if mouse_x < VIEW_W and not fill_mode:   # ignore the palette side
         hover_col = (mouse_x + cam_x) // CELL
         hover_row = (mouse_y + cam_y) // CELL
         if 0 <= hover_col < MAP_COLS and 0 <= hover_row < MAP_ROWS:
-            
             editing = False
             new_val = None
             if mouse_buttons[0] and selected_tile is not None:
@@ -417,6 +480,8 @@ while running:
             )
 
     label = f"Layer {active_layer + 1}: {LAYER_NAMES[active_layer]} (keys 1, 2, 3)"
+    if fill_mode:
+        label += "  [FILL]"
     label_pos = (PANEL_X, screen.get_height() - 36)
     pygame.draw.rect(
         screen, 
