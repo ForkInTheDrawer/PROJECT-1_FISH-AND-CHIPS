@@ -2,7 +2,7 @@ import pygame
 import json
 import os
 import sys
-
+import zipfile
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -18,6 +18,39 @@ CELL = TILE * SCALE
 MAP_COLS = 80
 MAP_ROWS = 60
 
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJ_DIR = os.path.join(ROOT_DIR, "projects", "MyIsland")
+
+def ensure_project_folder():
+    for folder in ("maps", "assets/tilesets", "assets/obj"):
+        os.makedirs(os.path.join(PROJ_DIR, folder), exist_ok=True)
+
+    manifest_path = os.path.join(PROJ_DIR, "manifest.json")
+    if not os.path.isfile(manifest_path):
+        manifest = {
+            "format": "FNC",
+            "version": 1.0,
+            "type": "project",
+            "start_map": "maps/starting_island/map.json",
+        }
+        with open(manifest_path, "w") as f:
+            json.dump(manifest,f, indent=2)
+
+ensure_project_folder()
+
+def export_fnc():
+    outpath = f"{PROJ_DIR}.fnc"
+    temp_path = f"{outpath}.tmp"
+
+    with zipfile.ZipFile(temp_path, "w", zipfile.ZIP_DEFLATED) as bundle:
+        for folder, _dirs, files in os.walk(PROJ_DIR):
+            for file_name in files:
+                full_path = os.path.join(folder,file_name)
+                arc_name = os.path.relpath(full_path, PROJ_DIR).replace(os.sep, "/")
+                bundle.write(full_path, arc_name)
+    os.replace(temp_path, outpath)
+    print("Exported: ", outpath)
+
 GRID_COLOR = (60,60,60)
 BG_COLOR = (30,30,30)
 WATER_COLOR = (40, 110, 160)
@@ -26,7 +59,9 @@ pygame.init()
 screen = pygame.display.set_mode((1400, 720))
 clock = pygame.time.Clock()
 
-sheet = pygame.image.load("map_editor/assets/Tileset_Ground.png").convert_alpha()
+sheet = pygame.image.load(
+    os.path.join(PROJ_DIR, "assets", "tilesets", "Tileset_Ground.png")
+).convert_alpha()
 test_tile = sheet.subsurface(pygame.Rect(0,0, TILE, TILE))
 
 test_tile = pygame.transform.scale(test_tile, (CELL, CELL))
@@ -35,14 +70,16 @@ TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png"]
 sheets_scaled = {}
 
 for sheet_file in TILESET_FILES:
-    raw = pygame.image.load(f"map_editor/assets/{sheet_file}").convert_alpha()
+    raw = pygame.image.load(
+        os.path.join(PROJ_DIR, "assets", "tilesets", sheet_file)
+    ).convert_alpha()
     sheets_scaled[sheet_file] = pygame.transform.scale(
         raw,
         (raw.get_width() * SCALE, raw.get_height() * SCALE)
     )
 active_sheet = 0
 
-OBJ_DIR = "map_editor/assets/obj"
+OBJ_DIR = os.path.join(PROJ_DIR, "assets", "obj")
 PALETTE_TABS = TILESET_FILES + ["Objects"]
 object_sprites = {}
 object_rects = {}
@@ -53,7 +90,7 @@ object_files = []
 if os.path.isdir(OBJ_DIR):
     object_files = sorted(f for f in os.listdir(OBJ_DIR) if f.lower().endswith(".png"))
 for f in object_files:
-    raw = pygame.image.load(f"{OBJ_DIR}/{f}").convert_alpha()
+    raw = pygame.image.load(os.path.join(OBJ_DIR, f)).convert_alpha()
     object_sprites[f] = pygame.transform.scale(
         raw, (raw.get_width() * SCALE, raw.get_height() * SCALE)
     )
@@ -111,7 +148,7 @@ def object_at(store, world_x, world_y):
     return None
 
 def draw_obj_hover():
-    if view_all or PALETTE_TABS[active_sheet] != "Objects":
+    if view_all:
         return
 
     mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -245,10 +282,6 @@ def draw_grid():
         )
 
 
-SAVE_PATH = "maps/starting_island/map.json"
-SHEET_FILE = "Tileset_Ground.png"   # the sheet the palette currently shows
-
-
 def save_map():
     data = {
         "tile_size": TILE,
@@ -269,7 +302,7 @@ def save_map():
 
         data["layers"].append({"name": name, "tiles": tiles, "objects" : objects})
 
-    path = f"{MAPS_DIR}/{current_island}/map.json"
+    path = os.path.join(MAPS_DIR, current_island, "map.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
 
     with open(path, "w") as f:
@@ -279,7 +312,7 @@ def save_map():
 
 
 def load_map():
-    path = f"{MAPS_DIR}/{current_island}/map.json"
+    path = os.path.join(MAPS_DIR, current_island, "map.json")
     if not os.path.isfile(path):
         print("No save file found at", path)
         return
@@ -310,7 +343,7 @@ def load_map():
 
 
 
-MAPS_DIR = "maps"
+MAPS_DIR = os.path.join(PROJ_DIR, "maps")
 MAX_ISLANDS = 5
 current_island = "starting_island"
 island_buttons = []
@@ -326,7 +359,7 @@ def clear_island(name):
         redo_stack.clear()
         save_map()
     else:
-        path = f"{MAPS_DIR}/{name}/map.json"
+        path = os.path.join(MAPS_DIR, name, "map.json")
         data = {
             "tile_size" : TILE,
             "cols" : MAP_COLS,
@@ -483,6 +516,7 @@ while running:
 
             elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
                 save_map()
+                export_fnc()
             elif event.key == pygame.K_l and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None:
                     load_map()
