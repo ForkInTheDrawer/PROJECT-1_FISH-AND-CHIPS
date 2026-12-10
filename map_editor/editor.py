@@ -4,6 +4,12 @@ import os
 import sys
 import zipfile
 
+import shutil
+import re
+import tkinter as tk
+from tkinter import simpledialog, messagebox
+
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from classes.ui_handling.button import Button
@@ -19,7 +25,160 @@ MAP_COLS = 80
 MAP_ROWS = 60
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def ask_existing_folder(name):
+    choice = {"value" : "cancel"}
+    root = tk.Tk()
+    root.title("Open .fnc")
+    root.resizable(False, False)
+
+    def pick(value):
+        choice["value"] = value
+        root.destroy()
+
+    tk.Label(
+        root,
+        text = f"The folder {name} exists brp >:( \n"
+                "Overwrite replaces EVERYTHING in it along w/ the bundle's content",
+                padx = 20,
+                pady = 15
+    ).pack()
+
+    row = tk.Frame(root, pady = 10)
+    row.pack()
+    tk.Button(
+        row,
+        text = "Overwrite",
+        width = 12,
+        command = lambda:
+        pick("overwrite")
+    ).pack(
+        side = "left", padx = 5
+    )
+
+    tk.Button(
+        row,
+        text = "Create Folder",
+        width = 16,
+        command = lambda : pick("new")
+    ).pack(side = "left", padx = 5)
+
+    tk.Button(
+        row,
+        text="Cancel",
+        width=10,
+        command=lambda:pick("cancel")
+    ).pack(side="left", padx=5)
+
+    root.protocol("WM_DELETE_WINDOW", lambda: pick("cancel"))
+    root.mainloop()
+    return choice["value"]
+
+
+def ask_new_folder_name(default_name):
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    result = None
+
+    while True:
+        name = simpledialog.askstring(
+            "New Project Folder",
+            "Name on Folder",
+            initialvalue= default_name,
+            parent = root
+        )
+
+        if name is None:
+            break
+        name = name.strip()
+
+        if not re.fullmatch(r"[A-Za-z0-9 _-]{1,50}", name):
+            messagebox.showerror(
+                "Invalid name",
+                "Use 1-50 characters, spaces, - or _ only.",
+            parent = root
+            )
+            default_name = name
+            continue
+
+        if os.path.isdir(os.path.join(ROOT_DIR, "projects", name)):
+            messagebox.showerror(
+                "Already exists",
+                f"projects/{name} already exists. Pick another name.",
+                parent=root,
+            )
+            default_name = name
+            continue
+        result = name
+        break
+    root.destroy()
+    return result
+
+
+
+def open_fnc(fnc_path):
+    try:
+        bundle = zipfile.ZipFile(fnc_path)
+    except (zipfile.BadZipFile, FileNotFoundError):
+        print("Not a valid .fnc file: ", fnc_path)
+        return None
+
+    with bundle:
+        names = bundle.namelist()
+
+        if "manifest.json" not in names:
+            print("No manifest.json at the root of", fnc_path)
+            return None
+        try:
+            manifest = json.loads(bundle.read("manifest.json"))
+        except ValueError:
+            print("manifest.json could not be read")
+            return None
+
+        if manifest.get("format") != "FNC":
+            print("manifest.json is not an FNC manifest")
+            return None
+
+        name = os.path.splitext(os.path.basename(fnc_path))[0]
+        target = os.path.join(ROOT_DIR, "projects", name)
+        target_abs = os.path.abspath(target)
+
+        for member in names:
+            dest = os.path.abspath(os.path.join(target_abs, member))
+            if dest != target_abs and not dest.startswith(target_abs + os.sep):
+                print("Unsafe path inside the bundle: ", member)
+                return None
+
+        if os.path.isdir(target):
+            choice = ask_existing_folder(name)
+            if choice == "cancel":
+                return None
+            if choice == "overwrite":
+                shutil.rmtree(target)
+            else:
+                n = 2
+                while os.path.isdir(f"{target}_{n}"):
+                    n+=1
+                new_name = ask_new_folder_name(f"{name}_{n}")
+                if new_name is None:
+                    return None
+                target = os.path.join(ROOT_DIR, "projects", new_name)
+
+        bundle.extractall(target)
+    print("Opened", fnc_path, " -->> ", target)
+    return target
+
 PROJ_DIR = os.path.join(ROOT_DIR, "projects", "MyIsland")
+if len(sys.argv) > 1:
+    opened_dir = open_fnc(os.path.abspath(sys.argv[1]))
+    if opened_dir is None:
+        sys.exit()
+    PROJ_DIR = opened_dir
+
+
+
+
 
 def ensure_project_folder():
     for folder in ("maps", "assets/tilesets", "assets/obj"):
@@ -345,7 +504,21 @@ def load_map():
 
 MAPS_DIR = os.path.join(PROJ_DIR, "maps")
 MAX_ISLANDS = 5
-current_island = "starting_island"
+
+def start_island_from_manifest():
+    try:
+        with open(os.path.join(PROJ_DIR, "manifest.json")) as f:
+            parts = json.load(f).get("start_map", "").split("/")
+        if len(parts) >= 3 and parts[0] == "maps":
+            return parts[1]
+    except (OSError, ValueError):
+        pass
+    return "starting_island"
+
+
+current_island = start_island_from_manifest()
+
+
 island_buttons = []
 pending_clear = None
 
