@@ -262,6 +262,10 @@ And submit These as a zip file:
 
 
 
+# Opening a .fnc file to edit islands:
+"python map_editor/editor.py projects/MyIsland.fnc"
+
+
 
 #  Ibis Asset-making workflow:
 - Use 16 x 16 canvas size Or less.

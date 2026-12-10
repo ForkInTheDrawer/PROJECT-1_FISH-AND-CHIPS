@@ -188,14 +188,32 @@ def ensure_project_folder():
     if not os.path.isfile(manifest_path):
         manifest = {
             "format": "FNC",
-            "version": 1.0,
-            "type": "project",
+            "version": 1,
+            "kind": "project",
             "start_map": "maps/starting_island/map.json",
         }
         with open(manifest_path, "w") as f:
             json.dump(manifest,f, indent=2)
 
 ensure_project_folder()
+
+
+def fix_manifest():
+    manifest_path = os.path.join(PROJ_DIR, "manifest.json")
+    try:
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+    except (OSError, ValueError):
+        return
+
+    manifest.pop("type", None)
+    manifest["kind"] = "project"
+    manifest["version"] = 1
+    with open(manifest_path, "w") as f:
+        json.dump(manifest, f, indent = 2)
+
+fix_manifest()
+
 
 def export_fnc():
     outpath = f"{PROJ_DIR}.fnc"
@@ -218,12 +236,6 @@ pygame.init()
 screen = pygame.display.set_mode((1400, 720))
 clock = pygame.time.Clock()
 
-sheet = pygame.image.load(
-    os.path.join(PROJ_DIR, "assets", "tilesets", "Tileset_Ground.png")
-).convert_alpha()
-test_tile = sheet.subsurface(pygame.Rect(0,0, TILE, TILE))
-
-test_tile = pygame.transform.scale(test_tile, (CELL, CELL))
 #Picker panel
 TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png"]
 sheets_scaled = {}
@@ -795,9 +807,11 @@ while running:
                 (event.pos[1] + cam_y) // CELL
             )
             if event.button == 1 and selected_tile is not None:
-                fill_region(cell, selected_tile)
+                if PALETTE_TABS[active_sheet] != "Objects":
+                    fill_region(cell, selected_tile)
             elif event.button == 3:
-                fill_region(cell, None)
+                if PALETTE_TABS[active_sheet] != "Objects":
+                    fill_region(cell, None)
 
 
         if event.type == pygame.MOUSEWHEEL:
