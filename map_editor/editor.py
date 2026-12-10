@@ -2,12 +2,13 @@ import pygame
 import json
 import os
 import sys
-import math
+
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from classes.ui_handling.button import Button
-
+from classes.animations import easing
+from classes.animations.animation import Animation
 #---------------
 
 TILE = 16
@@ -73,6 +74,23 @@ object_layers = [{}, {}, {}]
 def get_store(store_index):
     return layers[store_index] if store_index < 3 else object_layers[ store_index -3]
 
+glow_anim = Animation(0.0 , 1.0, 0.6, easing.ease_in_out)
+
+def glow_pulse (dt):
+    global glow_anim
+    value = glow_anim.update(dt)
+
+    if glow_anim.finished_status:
+        glow_anim = Animation(
+            glow_anim.end_val,
+            glow_anim.start_val,
+            0.6,
+            easing.ease_in_out
+        )
+        
+    return value
+
+
 def object_at(store, world_x, world_y):
     for (c, r), obj_name in sorted(
         store.items(), key=lambda it: (it[0][1], it[0][0]), reverse=True
@@ -85,7 +103,7 @@ def object_at(store, world_x, world_y):
             c * CELL,
             (r + 1) * CELL - sprite.get_height(),
             sprite.get_width(),
-            sprite.get_height
+            sprite.get_height()
         )
 
         if rect.collidepoint(world_x, world_y):
@@ -93,9 +111,54 @@ def object_at(store, world_x, world_y):
     return None
 
 def draw_obj_hover():
-    pass
+    if view_all or PALETTE_TABS[active_sheet] != "Objects":
+        return
 
+    mouse_x, mouse_y = pygame.mouse.get_pos()
+    if mouse_x >= VIEW_W:
+        return
 
+    hit = object_at(
+        object_layers[active_layer],
+        mouse_x + cam_x,
+        mouse_y + cam_y
+    )
+
+    if hit is None:
+        return
+
+    (c,r), obj_name = hit
+    sprite = object_sprites[obj_name]
+    rect = pygame.Rect(
+        c * CELL - cam_x,
+        (r + 1) * CELL - sprite.get_height() - cam_y,
+        sprite.get_width(),
+        sprite.get_height()
+    )
+
+    pulse = glow_pulse(clock.get_time() / 1000)
+    glow = pygame.Surface(
+        (rect.w + 16, rect.h + 16),
+        pygame.SRCALPHA
+        )
+    for ring in range(4):
+        alpha = int((50 + 90 * pulse) * (ring + 1) / 4)
+        pygame.draw.rect(
+            glow,
+            (255, 230, 80, alpha),
+            glow.get_rect().inflate(-ring * 4, -ring * 4),
+            2
+        )
+    screen.blit(
+        glow,
+        (rect.x - 8, rect.y - 8)
+    )
+    pygame.draw.rect(
+        screen,
+        (255, 240, 120),
+        rect,
+        2
+        )
 
 
 
@@ -103,7 +166,11 @@ def draw_obj_hover():
 
 
 def draw_objects(layer_index):
-    items = sorted(object_layers[layer_index].items(), key=lambda it: (it[0][1], it[0][0]))
+    items = sorted(
+        object_layers[layer_index].items(), 
+        key=lambda 
+        it: (it[0][1], it[0][0])
+        )
     for (c,r), name in items:
         sprite = object_sprites.get(name)
         if sprite is None:
@@ -488,41 +555,29 @@ while running:
             and current_stroke is None 
             and not view_all
             ):
-
             w_x = event.pos[0] + cam_x
             w_y = event.pos[1] + cam_y
-
             obj_cell = (w_x//CELL, w_y//CELL)
             store = object_layers[active_layer]
 
             if event.button == 1 and selected_obj is not None:
+
                 if 0 <= obj_cell[0] < MAP_COLS and 0 <= obj_cell[1] < MAP_ROWS:
                     old_obj = store.get(obj_cell)
+
                     if old_obj != selected_obj:
                         store[obj_cell] = selected_obj
                         undo_stack.append({(active_layer + 3, obj_cell): (old_obj, selected_obj)})
                         redo_stack.clear()
+
             elif event.button == 3:
-                hit = None
-                for (c,r),obj_name in sorted(
-                    store.items(), key=lambda it: (it[0][1], it[0][0]),reverse=True
-                ):
-                    sprite = object_sprites.get(obj_name)
-                    if sprite is None:
-                        continue
-                    rect = pygame.Rect(
-                        c * CELL,
-                        (r + 1) * CELL - sprite.get_height(),
-                        sprite.get_width(),
-                        sprite.get_height()
-                    )
-                    if rect.collidepoint(w_x, w_y):
-                        hit = ((c,r),obj_name)
-                        break
+                hit = object_at(store, w_x, w_y)
+
                 if hit is not None:
                     del store[hit[0]]
                     undo_stack.append({(active_layer + 3, hit[0]): (hit[1], None)})
                     redo_stack.clear()
+
         if (event.type == pygame.MOUSEBUTTONDOWN 
             and fill_mode 
             and event.pos[0] < VIEW_W
@@ -666,6 +721,7 @@ while running:
         draw_objects(layer_index)
     
     draw_grid()
+    draw_obj_hover()
     screen.set_clip(None)
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
 
