@@ -286,7 +286,7 @@ zones = {}
 ZONE_TYPES = ["dock", "shop", "vendor"]
 ZONE_COLORS = {
     "dock" : (200, 140, 60),
-    "shop" : (800, 200, 120),
+    "shop" : (80, 200, 120),
     "vendor" : (240, 210, 70)
     }
 zone_type_index = 0
@@ -552,6 +552,17 @@ def save_map():
 
         data["layers"].append({"name": name, "tiles": tiles, "objects" : objects})
 
+    data["zones"] = [
+        {
+            "x": x,
+            "y" : y,
+            "type" : ztype,
+            "w" : w,
+            "h": h
+            }
+        for (x,y), (ztype, w,h) in zones.items()
+    ]
+    
     path = os.path.join(MAPS_DIR, current_island, "map.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
 
@@ -589,7 +600,10 @@ def load_map():
                 
     undo_stack.clear()
     redo_stack.clear()
-    print("Loaded", sum(len(l) for l in layers), "tiles from", path)
+
+    zones.clear()
+    for z in data.get("zones", []):
+        zones[(z["x"], z["y"])] = (z["type"], z["w"], z["h"])
 
 
 
@@ -621,6 +635,7 @@ def clear_island(name):
             obj_layer.clear()
         undo_stack.clear()
         redo_stack.clear()
+        zones.clear()
         save_map()
     else:
         path = os.path.join(MAPS_DIR, name, "map.json")
@@ -834,6 +849,7 @@ while running:
                     undo_stack.clear()
                     
                     redo_stack.clear()
+                    zones.clear()
                     save_map()
                     rebuild_island_buttons()
                     cam_x = 0
@@ -930,7 +946,7 @@ while running:
             and zone_drag_start is not None
         ):
             end_cell = clamp_cell(event.pos)
-            x0 = min(zone_drag_start[1], end_cell[0])
+            x0 = min(zone_drag_start[0], end_cell[0])
             y0 = min(zone_drag_start[1], end_cell[1])
             w = abs(zone_drag_start[0] - end_cell[0]) + 1
             h = abs(zone_drag_start[1] - end_cell[1]) + 1
