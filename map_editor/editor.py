@@ -285,6 +285,9 @@ object_layers = [{}, {}, {}]
 zones = {}
 teleporter_links = {}
 
+teleporter_link_mode = False
+selected_teleporter = None
+
 ZONE_TYPES = ["dock", "shop", "vendor", "teleporter"]
 ZONE_COLORS = {
     "dock" : (200, 140, 60),
@@ -707,6 +710,7 @@ def clear_island(name):
         redo_stack.clear()
         zones.clear()
         collission.clear()
+        teleporter_links.clear()
         spawns.clear()
         save_map()
     else:
@@ -860,6 +864,14 @@ while running:
                 spawn_mode = False
                 zone_mode = not zone_mode
                 zone_drag_start = None
+            elif event.key == pygame.K_t: #Teleporter linking system
+                teleporter_link_mode = not teleporter_link_mode
+                zone_mode = False
+                collission_mode = False
+                spawn_mode = False
+                zone_drag_start = None
+                print("Teleporter Link Mode:", teleporter_link_mode)
+
             elif event.key == pygame.K_TAB: #Cycle between zone types
                 zone_type_index = (zone_type_index + 1) % len(ZONE_TYPES)
 
@@ -1032,7 +1044,25 @@ while running:
                 redo_stack.clear()
                 set_changes(True)
 
+        # Teleporter selection
+        if (
+            teleporter_link_mode
+            and not view_all
+            and event.type == pygame.MOUSEBUTTONDOWN
+            and event.button == 1
+            and event.pos[0] < VIEW_W
+        ):
+            clicked_cell = clamp_cell(event.pos)
+            zone_key = zone_at(clicked_cell)
 
+            if zone_key is not None and zones[zone_key][0] == "teleporter":
+                selected_teleporter = (
+                    zone_key[0],
+                    zone_key[1]
+                )
+                print("Selected teleporter:", selected_teleporter)
+            else:
+                print("Click on a teleporter zone!")
 
 
         #Zone Drag placing & deletion system
@@ -1245,7 +1275,7 @@ while running:
     draw_grid()
     if not zone_mode:
         draw_obj_hover()
-    if zone_mode or view_all:
+    if zone_mode or view_all or teleporter_link_mode:
         draw_zones()
     if spawn_mode or view_all:
         draw_spawns()
@@ -1309,6 +1339,11 @@ while running:
         label = "SPAWN: left = place, right = remove (P = exit)"
     if collission_mode:
         label = "COLLISSION: left = block, right = clear (C - exit)"
+    if teleporter_link_mode:
+        label = "TELEPORTER LINK: click a teleporter (T = exit)"
+        if selected_teleporter is not None:
+            label += f" | Selected: {selected_teleporter[0]}"
+
     label_pos = (PANEL_X, screen.get_height() - 36)
     pygame.draw.rect(
         screen, 
