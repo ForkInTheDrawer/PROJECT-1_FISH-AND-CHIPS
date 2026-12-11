@@ -294,6 +294,11 @@ zone_mode = False
 zone_drag_start = None
 zone_font = pygame.font.Font(None, 22)
 
+#FOR COLISSION SYSTEM CUH
+
+collission = {}
+collission_mode = False
+
 def clamp_cell(pos):
     col = max(0, min (MAP_COLS - 1, (pos[0] + cam_x) // CELL))
     row = max(0, min(MAP_ROWS - 1, (pos[1] + cam_y) // CELL))
@@ -333,6 +338,13 @@ def draw_zone_box(x, y, w, h, ztype, alpha):
         rect.y + 4)
     )
 
+def draw_collission():
+    tint = pygame.Surface((CELL, CELL), pygame.SRCALPHA)
+    tint.fill((255, 0, 0, 90))
+    for (c, r) in collission:
+        screen.blit(tint, (c * CELL - cam_x, r* CELL - cam_y))
+
+
 
 def draw_zones():
     for (x, y), (ztype, w, h) in zones.items():
@@ -361,6 +373,8 @@ def draw_zones():
 def get_store(store_index):
     if store_index == 6:
         return zones
+    if store_index == 7:
+        return collission
     return layers[store_index] if store_index < 3 else object_layers[store_index - 3]
 
 def glow_pulse (dt):
@@ -552,6 +566,7 @@ def save_map():
 
         data["layers"].append({"name": name, "tiles": tiles, "objects" : objects})
 
+    data["collission"] = [[x, y] for (x,y) in collission]
     data["zones"] = [
         {
             "x": x,
@@ -602,6 +617,9 @@ def load_map():
     redo_stack.clear()
 
     zones.clear()
+    collission.clear()
+    for cx, cy in data.get("collission", []):
+        collission[(cx, cy)] = True
     for z in data.get("zones", []):
         zones[(z["x"], z["y"])] = (z["type"], z["w"], z["h"])
 
@@ -636,6 +654,7 @@ def clear_island(name):
         undo_stack.clear()
         redo_stack.clear()
         zones.clear()
+        collission.clear()
         save_map()
     else:
         path = os.path.join(MAPS_DIR, name, "map.json")
@@ -773,8 +792,13 @@ while running:
             elif event.key == pygame.K_4:
                 view_all = True
 
-            # FOR ZONE
+            # FOR ZONE & COLLISSION
+            elif event.key == pygame.K_c:
+                collission_mode = not collission_mode
+                zone_mode = False
+                zone_drag_start = None
             elif event.key == pygame.K_q:
+                collission_mode = False
                 zone_mode = not zone_mode
                 zone_drag_start = None
             elif event.key == pygame.K_TAB: #Cycle between zone types
@@ -850,6 +874,7 @@ while running:
                     
                     redo_stack.clear()
                     zones.clear()
+                    collission.clear()
                     save_map()
                     rebuild_island_buttons()
                     cam_x = 0
@@ -878,6 +903,7 @@ while running:
             and current_stroke is None 
             and not view_all
             and not zone_mode
+            and not collission_mode
             ):
             w_x = event.pos[0] + cam_x
             w_y = event.pos[1] + cam_y
@@ -893,6 +919,7 @@ while running:
                         store[obj_cell] = selected_obj
                         undo_stack.append({(active_layer + 3, obj_cell): (old_obj, selected_obj)})
                         redo_stack.clear()
+                        set_changes(True)
 
             elif event.button == 3:
                 hit = object_at(store, w_x, w_y)
@@ -907,6 +934,7 @@ while running:
             and event.pos[0] < VIEW_W
             and not view_all
             and not zone_mode
+            and not collission_mode
             ):
             cell = (
                 (event.pos[0] + cam_x) // CELL,
@@ -1015,6 +1043,7 @@ while running:
         and not fill_mode 
         and not view_all
         and not zone_mode
+        and not collission_mode
         and PALETTE_TABS[active_sheet] != "Objects"
         ):   # ignore the palette side
 
@@ -1046,6 +1075,67 @@ while running:
                     else:
                         layers[active_layer][cell] = new_val
                     
+
+
+if collission_mode and mouse_x < VIEW_W and not view_all:
+    hover_cell = (
+        (mouse_x + cam_x) // CELL,
+        (mouse_y + cam_y) // CELL,
+    )
+    painting = False
+    new_val = None
+
+    if 0 <= hover_cell[0] < MAP_COLS and 0 <= hover_cell[1] < MAP_ROWS:
+        if mouse_buttons[0]:  # Left-click: block
+            painting = True
+            new_val = True
+        elif mouse_buttons[2]:  # Right-click: clear
+            painting = True
+
+    if painting:
+        old_val = collission.get(hover_cell)
+        if old_val != new_val:
+            set_changes(True)
+            if current_stroke is None:
+                current_stroke = {}
+            key = (7, hover_cell)
+            if key in current_stroke:
+                old_val = current_stroke[key][0]
+            current_stroke[key] = (old_val, new_val)
+
+            if new_val is None:
+                collission.pop(hover_cell, None)
+            else:
+                collission[hover_cell] = new_val
+
+    #Colission painting Logic
+    if collission_mode and mouse_x < VIEW_W and not view_all:
+        hover_cell = (
+            (mouse_x + cam_x) // CELL,
+            (mouse_y + cam_y) // CELL
+        )
+        if 0 <= hover_cell[0] < MAP_COLS and 0 <= hover_cell[1] < MAP_ROWS:
+            new_val = True
+            painting = True
+        elif mouse_buttons[2]:
+            painting = True
+        if painting:
+            old_val = collission.get(hover_cell)
+            if old_val != new_val:
+                set_changes(True)
+                if current_stroke is None:
+                    current_stroke = {}
+                key = (7, hover_cell)
+                if key in current_stroke:
+                    old_val = current_stroke[key][0]
+                current_stroke[key] = (old_val, new_val)
+                if new_val is None:
+                    collission.pop(hover_cell, None)
+                else:
+                    collission[hover_cell] = True
+
+
+
 
     if current_stroke is not None and not (mouse_buttons[0] or mouse_buttons[2]):
         undo_stack.append(current_stroke)
@@ -1088,12 +1178,15 @@ while running:
                 source
                 )
         draw_objects(layer_index)
-    
+
+
     draw_grid()
     if not zone_mode:
         draw_obj_hover()
     if zone_mode or view_all:
         draw_zones()
+    if collission_mode or view_all:
+        draw_collission()
     screen.set_clip(None)
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
 
@@ -1148,6 +1241,8 @@ while running:
         label += "  [FILL]"
     if zone_mode:
         label = f"ZONE: {ZONE_TYPES[zone_type_index]} (Tab = ZType, Q = Exit)"
+    if collission_mode:
+        label = "COLLISSION: left = block, right = clear (C - exit)"
     label_pos = (PANEL_X, screen.get_height() - 36)
     pygame.draw.rect(
         screen, 
