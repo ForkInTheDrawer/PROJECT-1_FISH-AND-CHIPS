@@ -236,6 +236,8 @@ pygame.init()
 screen = pygame.display.set_mode((1400, 720))
 clock = pygame.time.Clock()
 
+glow_anim = Animation(0.0, 1.0, 0.6, easing.ease_in_out)
+
 #Picker panel
 TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png"]
 sheets_scaled = {}
@@ -279,10 +281,87 @@ sheets_scaled["Objects"] = objects_palette
 
 object_layers = [{}, {}, {}]
 
-def get_store(store_index):
-    return layers[store_index] if store_index < 3 else object_layers[ store_index -3]
+# FOR ZONES!!!!!
+zones = {}
+ZONE_TYPES = ["dock", "shop", "vendor"]
+ZONE_COLORS = {
+    "dock" : (200, 140, 60),
+    "shop" : (800, 200, 120),
+    "vendor" : (240, 210, 70)
+    }
+zone_type_index = 0
+zone_mode = False
+zone_drag_start = None
+zone_font = pygame.font.Font(None, 22)
 
-glow_anim = Animation(0.0 , 1.0, 0.6, easing.ease_in_out)
+def clamp_cell(pos):
+    col = max(0, min (MAP_COLS - 1, (pos[0] + cam_x) // CELL))
+    row = max(0, min(MAP_ROWS - 1, (pos[1] + cam_y) // CELL))
+    return (col, row)
+
+def zone_at(cell):
+    best = None
+    for (x,y), (ztype, w, h) in zones.items():
+        if x <= cell[0] < x + w and y <= cell[1] < y + h:
+            if best is None or w * h < best[1]:
+                best = ((x, y), w * h)
+    return best[0] if best else None
+
+def draw_zone_box(x, y, w, h, ztype, alpha):
+    rect = pygame.Rect(
+        x * CELL - cam_x,
+        y * CELL - cam_y,
+        w * CELL,
+        h * CELL
+    )
+    color = ZONE_COLORS[ztype]
+    fill = pygame.Surface(rect.size, pygame.SRCALPHA)
+    fill.fill((*color, alpha))
+    screen.blit(
+        fill,
+        rect.topleft
+    )
+    pygame.draw.rect(screen, color, rect, 2)
+
+    screen.blit(
+        zone_font.render(
+            ztype,
+            True,
+            (255,255,255)
+        ),
+        (rect.x + 4,
+        rect.y + 4)
+    )
+
+
+def draw_zones():
+    for (x, y), (ztype, w, h) in zones.items():
+        draw_zone_box(x, y, w, h, ztype, 90)
+
+    if zone_mode and zone_drag_start is not None: #Preview while dragging
+        end = clamp_cell(pygame.mouse.get_pos())
+        x0 = min(zone_drag_start[0], end[0])
+        y0 = min(zone_drag_start[1], end[1])
+        w = abs(zone_drag_start[0] - end[0]) + 1
+        h = abs(zone_drag_start[1] - end[1]) + 1
+        draw_zone_box(
+            x0, 
+            y0, 
+            w, 
+            h,
+            ZONE_TYPES[zone_type_index],
+            60
+            )
+
+
+
+
+
+
+def get_store(store_index):
+    if store_index == 6:
+        return zones
+    return layers[store_index] if store_index < 3 else object_layers[store_index - 3]
 
 def glow_pulse (dt):
     global glow_anim
@@ -679,6 +758,14 @@ while running:
             elif event.key == pygame.K_4:
                 view_all = True
 
+            # FOR ZONE
+            elif event.key == pygame.K_q:
+                zone_mode = not zone_mode
+                zone_drag_start = None
+            elif event.key == pygame.K_TAB: #Cycle between zone types
+                zone_type_index = (zone_type_index + 1) % len(ZONE_TYPES)
+
+            # UNDO AND REDO SYSTEM
             elif event.key == pygame.K_z and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and undo_stack:
                     stroke = undo_stack.pop()
@@ -688,7 +775,6 @@ while running:
                         else:
                             get_store(store_index)[cell] = old
                     redo_stack.append(stroke)
-
             elif event.key == pygame.K_y and event.mod & pygame.KMOD_CTRL:
                 if current_stroke is None and redo_stack:
                     stroke = redo_stack.pop()
@@ -699,6 +785,7 @@ while running:
                             get_store(store_index)[cell] = new
                     undo_stack.append(stroke)
 
+            #SAVING AND LOADING SYSTEM
             elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
                 save_map()
                 export_fnc()
@@ -706,6 +793,7 @@ while running:
                 if current_stroke is None:
                     load_map()
 
+            # FILL MODE
             elif event.key == pygame.K_f:
                 fill_mode = not fill_mode
                 print(f"Fill Mode {fill_mode}")
@@ -716,7 +804,6 @@ while running:
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 3:
             for island_name, button in island_buttons:
-
                 if island_name is not None and button.rect.collidepoint(event.pos):
                     if pending_clear == island_name:
                         clear_island(island_name)
@@ -728,6 +815,7 @@ while running:
                         pending_clear = island_name
                         print("Right-click", island_name, "again to clear it.")
                     break
+
 
         for island_name, button in island_buttons:
             if button.is_clicked(event):
@@ -773,6 +861,7 @@ while running:
             and PALETTE_TABS[active_sheet] == "Objects" 
             and current_stroke is None 
             and not view_all
+            and not zone_mode
             ):
             w_x = event.pos[0] + cam_x
             w_y = event.pos[1] + cam_y
@@ -801,6 +890,7 @@ while running:
             and fill_mode 
             and event.pos[0] < VIEW_W
             and not view_all
+            and not zone_mode
             ):
             cell = (
                 (event.pos[0] + cam_x) // CELL,
@@ -813,7 +903,48 @@ while running:
                 if PALETTE_TABS[active_sheet] != "Objects":
                     fill_region(cell, None)
 
+        #Zone Drag placing & deletion system
+        if (
+            zone_mode
+            and not view_all
+            and event.type == pygame.MOUSEBUTTONDOWN
+            and event.pos[0] < VIEW_W
+        ):
+            zone_cell = clamp_cell(event.pos)
+            if event.button == 1:
+                zone_drag_start = zone_cell
+            elif event.button == 3:
+                zone_key = zone_at(zone_cell)
+                if zone_key is not None:
+                    old_zone = zones.pop(zone_key)
+                    undo_stack.append(
+                        {(6, zone_key) : (old_zone, None)}
+                    )
+                    redo_stack.clear()
+                    set_changes(True)
 
+        if (
+            zone_mode
+            and event.type == pygame.MOUSEBUTTONUP
+            and event.button == 1
+            and zone_drag_start is not None
+        ):
+            end_cell = clamp_cell(event.pos)
+            x0 = min(zone_drag_start[1], end_cell[0])
+            y0 = min(zone_drag_start[1], end_cell[1])
+            w = abs(zone_drag_start[0] - end_cell[0]) + 1
+            h = abs(zone_drag_start[1] - end_cell[1]) + 1
+            new_zone = (ZONE_TYPES[zone_type_index], w, h)
+            old_zone = zones.get((x0, y0))
+            zones[(x0, y0)] = new_zone
+            undo_stack.append(
+                {(6, (x0, y0)) : (old_zone, new_zone)},)
+            redo_stack.clear()
+            set_changes(True)
+            zone_drag_start = None
+
+
+        # PANNING SPEED
         if event.type == pygame.MOUSEWHEEL:
             if pygame.mouse.get_pos()[0] < VIEW_W:
                 PAN_SPEED = max(2, min(40, PAN_SPEED + event.y *2))
@@ -822,9 +953,10 @@ while running:
                 max_scroll = max(0, sheet_scaled.get_height() - screen.get_height())
                 palette_scroll = max(0, min(max_scroll, palette_scroll - event.y * CELL))
 
+
+        #Item/road placing system
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mx, my = event.pos
-
             sheet_rect = sheet_scaled.get_rect(topleft=(PANEL_X, PANEL_Y - palette_scroll))
             if sheet_rect.collidepoint(mx, my) and PALETTE_TABS[active_sheet] != "Objects":
                 col = (mx - PANEL_X) // CELL
@@ -853,7 +985,6 @@ while running:
         cam_y += PAN_SPEED
 
     #Keep camera inside the map.
-
     max_cam_x = max(0, MAP_COLS * CELL - VIEW_W)
     max_cam_y = max (0, MAP_ROWS *CELL - screen.get_height())
     cam_x = max(0, min(max_cam_x , cam_x))
@@ -867,6 +998,7 @@ while running:
         mouse_x < VIEW_W 
         and not fill_mode 
         and not view_all
+        and not zone_mode
         and PALETTE_TABS[active_sheet] != "Objects"
         ):   # ignore the palette side
 
@@ -942,7 +1074,10 @@ while running:
         draw_objects(layer_index)
     
     draw_grid()
-    draw_obj_hover()
+    if not zone_mode:
+        draw_obj_hover()
+    if zone_mode or view_all:
+        draw_zones()
     screen.set_clip(None)
     screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
 
@@ -995,6 +1130,8 @@ while running:
     
     if fill_mode:
         label += "  [FILL]"
+    if zone_mode:
+        label = f"ZONE: {ZONE_TYPES[zone_type_index]} (Tab = ZType, Q = Exit)"
     label_pos = (PANEL_X, screen.get_height() - 36)
     pygame.draw.rect(
         screen, 
