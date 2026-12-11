@@ -283,6 +283,8 @@ object_layers = [{}, {}, {}]
 
 # FOR ZONES!!!!!
 zones = {}
+teleporter_links = {}
+
 ZONE_TYPES = ["dock", "shop", "vendor", "teleporter"]
 ZONE_COLORS = {
     "dock" : (200, 140, 60),
@@ -592,6 +594,16 @@ def save_map():
         data["layers"].append({"name": name, "tiles": tiles, "objects" : objects})
 
     data["collission"] = [[x, y] for (x,y) in collission]
+    data["teleporter_links"] = [
+    {
+        "x": x,
+        "y": y,
+        "destination_island": destination[0],
+        "destination_x": destination[1],
+        "destination_y": destination[2]
+    }
+    for (x, y), destination in teleporter_links.items()
+]
 
     data["spawn"] = None
     for (sx, sy) in spawns:
@@ -648,10 +660,17 @@ def load_map():
 
     zones.clear()
     collission.clear()
+    teleporter_links.clear()
     for cx, cy in data.get("collission", []):
         collission[(cx, cy)] = True
     for z in data.get("zones", []):
         zones[(z["x"], z["y"])] = (z["type"], z["w"], z["h"])
+    for link in data.get("teleporter_links", []):
+        teleporter_links[(link["x"], link["y"])] = (
+            link["destination_island"],
+            link["destination_x"],
+            link["destination_y"]
+        )
     spawns.clear()
     if data.get("spawn"):
         spawns[(data["spawn"]["x"], data["spawn"]["y"])] = True

@@ -1,1 +1,1 @@
-{"tile_size": 16, "cols": 80, "rows": 60, "layers": [{"name": "Ground", "tiles": [], "objects": []}, {"name": "Core Buildings", "tiles": [], "objects": []}, {"name": "Cosmetics", "tiles": [], "objects": []}], "collission": [], "spawn": null, "zones": []}
+{"tile_size": 16, "cols": 80, "rows": 60, "layers": [{"name": "Ground", "tiles": [], "objects": []}, {"name": "Core Buildings", "tiles": [], "objects": []}, {"name": "Cosmetics", "tiles": [], "objects": []}], "collission": [], "teleporter_links": [], "spawn": null, "zones": []}
