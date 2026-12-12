@@ -632,7 +632,7 @@ def save_map():
     print("Saved", sum(len(l) for l in layers), "tiles to", path)
 
 
-def sasve_teleporter_link(source, destination):
+def save_teleporter_link(source, destination):
     source_island, source_x, source_y = source
     destination_island, destination_x, destination_y = destination
 
@@ -1113,7 +1113,7 @@ while running:
                 elif clicked_teleporter == selected_teleporter:
                     print(f"Choose a different teleporter as destination")
                 else:
-                    sasve_teleporter_link(
+                    save_teleporter_link(
                         selected_teleporter,
                         clicked_teleporter
                     )

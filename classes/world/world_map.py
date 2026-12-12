@@ -10,6 +10,14 @@ TILE = 16
 SCALE = 2
 CELL = TILE * SCALE
 
+class ZoneGroup:
+    def __init__(self, rects):
+        self.rects = rects
+
+    def colliderect(self, other):
+        return any(rect.colliderect(other) for rect in self.rects)
+
+
 class WorldMap:
     def __init__(self, fnc_path, island = None):
         self.sheets = {}
@@ -30,6 +38,30 @@ class WorldMap:
             self.rows = map_data["rows"]
             self.width = self.cols * CELL #World size in pixels
             self.height = self.rows * CELL
+
+            self.collission = {tuple(cell) for cell in map_data.get("collission", [])}
+            self.zones = [
+                (
+                    pygame.Rect(
+                        z["x"] * CELL,
+                        z["y"] * CELL,
+                        z["w"] * CELL,
+                        z["h"] * CELL
+                        )
+                )
+                for z in map_data.get("zones", [])
+            ]
+
+            spawn = map_data.get("spawn")
+            self.spawn = (spawn["x"], spawn["y"]) if spawn else None
+            self.teleporter_links = {
+                (link["x"], link["y"]) : (
+                    link["destination_island"],
+                    link["destination_x"],
+                    link["destination_y"]
+                )
+                for link in map_data.get("teleporter_links", [])
+            }
 
             for layer_data in map_data["layers"]:
                 tiles = {}
@@ -125,4 +157,23 @@ class WorldMap:
                     continue
                 screen.blit(sprite, (x, y))
 
+    def is_walkable(self, rect):
+        #rect is player hitbox
+        if rect.left < 0 or rect.top < 0 or rect.right > self.width or rect.bottom > self.height:
+            return False
+        for col in range(rect.left // CELL, (rect.right - 1) // CELL + 1):
+            for row in range(rect.top // CELL, (rect.bottom - 1) // CELL + 1):
+                if (col,row) in self.collission:
+                    return False
+        return True
+
+    def zone_group(self, zone_type):
+        return ZoneGroup(
+            [rect for kind, rect in self.zones if kind == zone_type]
+        )
+
+    def spawn_pixel(self):
+        if self.spawn is None:
+            return None
+        return (self.spawn[0] * CELL + CELL // 2, self.spawn[1] * CELL + CELL //2)
 
