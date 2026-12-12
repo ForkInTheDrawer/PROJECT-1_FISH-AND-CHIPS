@@ -2,6 +2,7 @@ import pygame
 import json
 import os
 import sys
+import io
 import zipfile
 
 import shutil
@@ -25,6 +26,29 @@ MAP_COLS = 80
 MAP_ROWS = 60
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+#Demo Mode:
+#Starts a blank map that never saves womp womp
+DEMO = "--demo" in sys.argv
+demo_bundle = None
+if DEMO:
+    demo_bundle = zipfile.ZipFile(
+        os.path.join(getattr(sys, "_MEIPASS", ROOT_DIR), "projects", "MyIsland.fnc")
+    )
+
+def load_image(bundle_path):
+    if DEMO:
+        if demo_bundle is None:
+            raise RuntimeError("Demo bundle could not be opened")
+        data = demo_bundle.read(bundle_path)
+        return pygame.image.load(
+            io.BytesIO(data), bundle_path
+        ).convert_alpha()
+    return pygame.image.load(
+        os.path.join(PROJ_DIR, *bundle_path.split("/"))
+    ).convert_alpha()
+
+
 
 def ask_existing_folder(name):
     choice = {"value" : "cancel"}
@@ -170,7 +194,7 @@ def open_fnc(fnc_path):
     return target
 
 PROJ_DIR = os.path.join(ROOT_DIR, "projects", "MyIsland")
-if len(sys.argv) > 1:
+if len(sys.argv) > 1 and not DEMO:
     opened_dir = open_fnc(os.path.abspath(sys.argv[1]))
     if opened_dir is None:
         sys.exit()
@@ -181,6 +205,8 @@ if len(sys.argv) > 1:
 
 
 def ensure_project_folder():
+    if DEMO:
+        return
     for folder in ("maps", "assets/tilesets", "assets/obj"):
         os.makedirs(os.path.join(PROJ_DIR, folder), exist_ok=True)
 
@@ -199,6 +225,8 @@ ensure_project_folder()
 
 
 def fix_manifest():
+    if DEMO:
+        return
     manifest_path = os.path.join(PROJ_DIR, "manifest.json")
     try:
         with open(manifest_path) as f:
@@ -216,6 +244,8 @@ fix_manifest()
 
 
 def export_fnc():
+    if DEMO:
+        return
     outpath = f"{PROJ_DIR}.fnc"
     temp_path = f"{outpath}.tmp"
 
@@ -243,9 +273,7 @@ TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png"]
 sheets_scaled = {}
 
 for sheet_file in TILESET_FILES:
-    raw = pygame.image.load(
-        os.path.join(PROJ_DIR, "assets", "tilesets", sheet_file)
-    ).convert_alpha()
+    raw = load_image(f"assets/tilesets/{sheet_file}")
     sheets_scaled[sheet_file] = pygame.transform.scale(
         raw,
         (raw.get_width() * SCALE, raw.get_height() * SCALE)
@@ -260,10 +288,17 @@ object_rects = {}
 selected_obj = None
 
 object_files = []
+
+if DEMO and demo_bundle is not None:
+    object_files = sorted(
+        name.split("/")[-1]
+        for name in demo_bundle.namelist()
+        if name.startswith("assets/obj/") and name.lower().endswith(".png")
+    )
 if os.path.isdir(OBJ_DIR):
     object_files = sorted(f for f in os.listdir(OBJ_DIR) if f.lower().endswith(".png"))
 for f in object_files:
-    raw = pygame.image.load(os.path.join(OBJ_DIR, f)).convert_alpha()
+    raw = load_image(f"assets/obj/{f}")
     object_sprites[f] = pygame.transform.scale(
         raw, (raw.get_width() * SCALE, raw.get_height() * SCALE)
     )
@@ -533,6 +568,7 @@ current_stroke = None
 fill_mode = False
 view_all = False
 unsaved_changes = False
+demo_notice_until = 0
 BASE_TITLE = "Fish N' CHIPS: Dev Map Editor "
 
 
@@ -551,7 +587,7 @@ palette_scroll = 0 # For Asset Panel.
 def set_changes(value):
     global unsaved_changes
     unsaved_changes = value
-    status = "Unsaved Changes" if unsaved_changes else "Saved"
+    status = "DEMO - nothing is saved" if DEMO else ("Unsaved Changes" if unsaved_changes else "Saved")
     pygame.display.set_caption(f"{BASE_TITLE} - {status}")
 set_changes(False)
 
@@ -577,6 +613,8 @@ def draw_grid():
 
     # data saving in json/.fnc file
 def save_map():
+    if DEMO:
+        return
     data = {
         "tile_size": TILE,
         "cols": MAP_COLS,
@@ -672,6 +710,8 @@ def save_teleporter_link(source, destination):
 
 
 def load_map():
+    if DEMO:
+        return
     path = os.path.join(MAPS_DIR, current_island, "map.json")
     if not os.path.isfile(path):
         print("No save file found at", path)
@@ -733,7 +773,7 @@ def start_island_from_manifest():
     return "starting_island"
 
 
-current_island = start_island_from_manifest()
+current_island = "demo_island" if DEMO else start_island_from_manifest()
 
 
 island_buttons = []
@@ -817,6 +857,8 @@ def list_islands():
 
 def rebuild_island_buttons():
     island_buttons.clear()
+    if DEMO: 
+        return
     x, y = PANEL_X, 460
     for name in list_islands():
         rect = pygame.Rect(x, y, 70, 36)
@@ -940,9 +982,13 @@ while running:
 
             #SAVING AND LOADING SYSTEM
             elif event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL:
+                if DEMO:
+                    demo_notice_until = pygame.time.get_ticks() + 2500
                 save_map()
                 export_fnc()
             elif event.key == pygame.K_l and event.mod & pygame.KMOD_CTRL:
+                if DEMO:
+                    demo_notice_until = pygame.time.get_ticks() + 2500
                 if current_stroke is None:
                     load_map()
 
@@ -1402,6 +1448,9 @@ while running:
         label = "TELEPORTER LINK: click a teleporter (T = exit)"
         if selected_teleporter is not None:
             label += f" | Selected: {selected_teleporter[0]}"
+
+    if DEMO and pygame.time.get_ticks() < demo_notice_until:
+        label = "DEMO: saving & Loading Disabled."
 
     label_pos = (PANEL_X, screen.get_height() - 36)
     pygame.draw.rect(

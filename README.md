@@ -61,3 +61,31 @@ I struggled thinking of a program/app to make until i stumbled upon the idea of 
 
 "Chips" reminded me of casino chips, so why not make a game with gambling elements since I find unpredictability fun. (plus replayability is better when something is random) 
 
+
+
+## Controls for the Map Editor:
+
+### Editor:
+| Key / Input | Action |
+|---|---|
+| `W A S D` | camera Panning |
+| `Left Click` | Place Tile |
+| `Right Click` | Delete Tile |
+| `1-4` | Layers (4 is view only) |
+| `F` | Fill Tool |
+| `Ctrl + S` | Save |
+| `Ctrl + L` | Load |
+| `Ctrl + Z` | Undo |
+| `Ctrl + Y` | Redo |
+| `Scroll Wheel` | Change Panning speed | 
+
+### Others:
+| Key / Input | Action |
+|---|---|
+| `P` | Spawnpoint | 
+| `C` | Collission Tile | 
+| `Q` | Special Tiles (Vendor, Shop, Dock) | 
+| `TAB` (In Special Tiles  Mode)| Cycle | 
+| `T` | Teleportet Linking Mode (Too Complciated, just dont ad one.) | 
+
+

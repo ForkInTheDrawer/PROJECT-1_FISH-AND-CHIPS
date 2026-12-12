@@ -2,6 +2,8 @@
 #Hi this is the game
 import pygame
 import json
+import os
+import subprocess
 import sys
 
 
@@ -71,8 +73,21 @@ FPS = 60
 clock = pygame.time.Clock()
 
 
+def launch_editor_demo(current_process):
+    if current_process is not None and current_process.poll() is None:
+        return current_process
 
-
+    env = os.environ.copy()
+    if getattr(sys, "frozen", False):
+        command = [sys.executable, "--editor-demo"]
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1" #editor extracts its own copy
+    else:
+        command = [sys.executable, str(Path(__file__).resolve()), "--editor-demo"]
+    try:
+        return subprocess.Popen(command, env=env)
+    except OSError as error:
+        print(f"Error: {error}")
+        return current_process
 
 #BELOW THIS IS LOCAL TO main()
 def main():
@@ -151,6 +166,11 @@ def main():
     player_pos = pygame.Vector2(player.topleft)
 
     debug_mode = False
+
+    #EASTER EGG: press "." 10 times.
+    period_press = 0
+    last_period_time = 0
+    editor_process = None
 
     #NOTE: ISLAND INFORMATION:
     island_size = (800, 900)
@@ -345,6 +365,28 @@ def main():
         #NOTE: Event Handling System
 
         for event in pygame.event.get():
+
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_PERIOD:
+                    now = pygame.time.get_ticks()
+                    if now - last_period_time > 2000:
+                        period_presses = 0
+                    last_period_time = now
+                    period_presses =+ 1
+
+                    if period_presses >= 10:
+                        period_presses = 0
+                        already_open = (
+                            editor_process is not None and editor_process.poll() is None
+                        )
+                        editor_process = launch_editor_demo(editor_process)
+                        if not already_open:
+                            sell_notifications.add_notif(
+                                message = "Opening (Demo) Map Editor...",
+                                border_color = (255, 255, 102)
+                            )
+                    else:
+                        period_presses = 0
 
 
             #NOTE: When Game is quitted
@@ -1472,5 +1514,9 @@ def main():
 
 #eewan ko kung para saan 'to
 if __name__ == "__main__":
-    main()
+    if "--editor-demo" in sys.argv:
+        sys.argv = [sys.argv[0], "--demo"]   # the editor looks for --demo
+        import map_editor.editor             # the editor runs when imported
+    else:
+        main()
             
