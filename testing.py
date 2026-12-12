@@ -77,7 +77,7 @@ while running:
                 2)
     tint = pygame.Surface((CELL, CELL), pygame.SRCALPHA)
     tint.fill((255, 0, 0, 70))
-    for col, row in world.collision:                     # blocked cells
+    for col, row in world.collission:                     # blocked cells
         screen.blit(tint, (col * CELL - cam_x, row * CELL - cam_y))
 
     pygame.draw.rect(screen, (255, 0, 0), world_rect.move(-cam_x, -cam_y))

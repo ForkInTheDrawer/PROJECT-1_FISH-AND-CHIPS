@@ -42,12 +42,13 @@ class WorldMap:
             self.collission = {tuple(cell) for cell in map_data.get("collission", [])}
             self.zones = [
                 (
+                    z["type"],
                     pygame.Rect(
                         z["x"] * CELL,
                         z["y"] * CELL,
                         z["w"] * CELL,
                         z["h"] * CELL
-                        )
+                    )
                 )
                 for z in map_data.get("zones", [])
             ]
