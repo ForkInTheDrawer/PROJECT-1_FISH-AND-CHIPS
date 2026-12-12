@@ -632,6 +632,44 @@ def save_map():
     print("Saved", sum(len(l) for l in layers), "tiles to", path)
 
 
+def sasve_teleporter_link(source, destination):
+    source_island, source_x, source_y = source
+    destination_island, destination_x, destination_y = destination
+
+    if source_island == current_island:
+        teleporter_links[(source_x, source_y)] = (
+            destination_island,
+            destination_x,
+            destination_y
+        )
+        save_map()
+        return
+    path = os.path.join(MAPS_DIR, source_island, "map.json")
+
+    with open(path) as f:
+        data = json.load(f)
+    links = data.get("teleporter_links", [])
+
+    new_link = {
+        "x" : source_x,
+        "y": source_y,
+        "destination_island" : destination_island,
+        "destination_y" : destination_y
+    }
+
+    for link in links:
+        if link["x"] == source_x and link["y"] == source_y:
+            link.update(new_link)
+            break
+    else:
+        links.append(new_link)
+    data["teleporter_links"] = links
+
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+    print(f"Saved teleporter Link: {source} -> {destination}")
+
+
 def load_map():
     path = os.path.join(MAPS_DIR, current_island, "map.json")
     if not os.path.isfile(path):
@@ -866,6 +904,10 @@ while running:
                 zone_drag_start = None
             elif event.key == pygame.K_t: #Teleporter linking system
                 teleporter_link_mode = not teleporter_link_mode
+
+                if not teleporter_link_mode:
+                    selected_teleporter = None
+                    
                 zone_mode = False
                 collission_mode = False
                 spawn_mode = False
@@ -946,6 +988,7 @@ while running:
                     redo_stack.clear()
                     zones.clear()
                     collission.clear()
+                    teleporter_links.clear()
                     spawns.clear()
                     save_map()
                     rebuild_island_buttons()
@@ -977,6 +1020,7 @@ while running:
             and not zone_mode
             and not collission_mode
             and not spawn_mode
+            and not teleporter_link_mode
             ):
             w_x = event.pos[0] + cam_x
             w_y = event.pos[1] + cam_y
@@ -1009,6 +1053,7 @@ while running:
             and not zone_mode
             and not collission_mode
             and not spawn_mode
+            and not teleporter_link_mode
             ):
             cell = (
                 (event.pos[0] + cam_x) // CELL,
@@ -1056,13 +1101,25 @@ while running:
             zone_key = zone_at(clicked_cell)
 
             if zone_key is not None and zones[zone_key][0] == "teleporter":
-                selected_teleporter = (
+                clicked_teleporter = (
+                    current_island,
                     zone_key[0],
                     zone_key[1]
                 )
-                print("Selected teleporter:", selected_teleporter)
+                if selected_teleporter is None:
+                    selected_teleporter = clicked_teleporter
+                    print(f"Selected source: {selected_teleporter}")
+                elif clicked_teleporter == selected_teleporter:
+                    print(f"Choose a different teleporter as destination")
+                else:
+                    sasve_teleporter_link(
+                        selected_teleporter,
+                        clicked_teleporter
+                    )
+                    print(f"Linked: {selected_teleporter} -> {clicked_teleporter}")
+                    selected_teleporter = None
             else:
-                print("Click on a teleporter zone!")
+                print("Click on a Teleporter Zone")
 
 
         #Zone Drag placing & deletion system
@@ -1163,6 +1220,7 @@ while running:
         and not zone_mode
         and not collission_mode
         and not spawn_mode
+        and not teleporter_link_mode
         and PALETTE_TABS[active_sheet] != "Objects"
         ):   # ignore the palette side
 
