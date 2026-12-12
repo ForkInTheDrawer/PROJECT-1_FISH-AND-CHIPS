@@ -35,6 +35,8 @@ from classes.ui_handling.sales.market_panel import MarketPanel
 from classes.ui_handling.sales.sell_confirmation import Sell_Confirmation
 from classes.ui_handling.sales.shop_stock import ShopStock
 
+from classes.world.world_map import WorldMap, CELL
+
 from events import keyboard_events
 from events import mouse_events
 from events import selling_events
@@ -277,9 +279,35 @@ def main():
 
  #-------------------------------------------#
 
+    #NOTE: Map from Editor.
+    world = WorldMap(resource_path("projects/MyIsland.fnc"))
+
+    dock = world.zone_group("dock")
+    vendor_proximity = world.zone_group("vendor")
+    fishing_shop_proximity = world.zone_group("shop")
+
+    world_bounds = pygame.Rect(
+        0,0,
+        world.width,
+        world.height
+    )
+    walkable_area = [world_bounds, world_bounds]
+    obstacles = [
+        pygame.Rect(
+            col * CELL,
+            row * CELL,
+            CELL, CELL
+        )
+        for col, row in world.collission
+        ]
+
+
+
    #NOTE: CAMERA INFORMATION:
-    player.center = fish_island.center
+    spawn_pixel = world.spawn_pixel()
+    player.center = spawn_pixel if spawn_pixel is not None else world_bounds.center
     player_pos = pygame.Vector2(player.topleft)
+
     player_world_rect = pygame.Rect(
         round(player_pos.x),
         round(player_pos.y),
@@ -1125,86 +1153,13 @@ def main():
             player_pos.y + player.height /2 - HEIGHT /2
         )
 
-        #NOTE: ISLAND MOVEMENT (By camera)
-        island_screen_rect = fish_island.move(
-            round(-camera_offset_x),
-            round(-camera_offset_y)
-        )
+        #NOTE: THE NEW MAP (tiles and objects from the editor)
+        world.draw(screen, round(camera_offset_x), round(camera_offset_y))
 
-        #NOTE:ISLAND BACKGROUND
-        island_color = (70, 160, 75)  # RGB color format
-        pygame.draw.rect(screen, island_color, island_screen_rect)
-
-
-
-            #NOTE: TERRAIN:
-        
-
-
-        #NOTE: Vendor Store Formation:
-        vendor_store_screen_rect = vendor_store.move(
-            round(-camera_offset_x) ,
-            round(-camera_offset_y)
-        )
-
-        vendor_base_color = (121, 92, 52)
-        pygame.draw.rect(screen, vendor_base_color, vendor_store_screen_rect)
-
-        #NOTE: Fishing shop FOrmation:
-        fishing_shop_screen_rect = fishing_shop.move(
-            round(-camera_offset_x) ,
-            round(-camera_offset_y)
-        )
-        fishing_shop_color = (156, 133, 100)
-        pygame.draw.rect(screen, fishing_shop_color , fishing_shop_screen_rect)
-
-
-
-
-        #NOTE: Dock Formation:
-        dock_screen_rect = dock.move(
-            round(-camera_offset_x) ,
-            round(-camera_offset_y)
-        )
-        dock_color = (158, 112, 79)
-        pygame.draw.rect(screen, dock_color , dock_screen_rect)
-
-
-
-
-
-
-
-
-
-
-       
         #NOTE: Player center.
         player.center =  (WIDTH //2 , HEIGHT //2)
         player_color = (255, 0, 0)
         pygame.draw.rect(screen, player_color, player)
-
-
-        #NOTE: TREE FORMATION:
-        tree_trunk_screen_rect = tree.move(
-            round(-camera_offset_x),
-            round(-camera_offset_y)
-        )
-        trunk_color = (101, 75, 66)
-        pygame.draw.rect(screen, trunk_color , tree_trunk_screen_rect)
-
-
-        
-        #NOTE: ROCK FORMATION:
-        gray_stone_screen_rect = gray_stone.move(
-            round(-camera_offset_x),
-            round(-camera_offset_y)
-        )
-        stone_color = (110,110,110)
-        pygame.draw.ellipse(screen, stone_color , gray_stone_screen_rect)
-
-
-
 
 
 
