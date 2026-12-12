@@ -654,6 +654,7 @@ def sasve_teleporter_link(source, destination):
         "x" : source_x,
         "y": source_y,
         "destination_island" : destination_island,
+        "destination_x": destination_x,
         "destination_y" : destination_y
     }
 
@@ -907,7 +908,7 @@ while running:
 
                 if not teleporter_link_mode:
                     selected_teleporter = None
-                    
+
                 zone_mode = False
                 collission_mode = False
                 spawn_mode = False
