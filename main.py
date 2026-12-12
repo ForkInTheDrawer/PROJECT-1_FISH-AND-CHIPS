@@ -168,7 +168,7 @@ def main():
     debug_mode = False
 
     #EASTER EGG: press "." 10 times.
-    period_press = 0
+    period_presses = 0
     last_period_time = 0
     editor_process = None
 
@@ -177,8 +177,8 @@ def main():
 
     island_pos = pygame.Vector2(
         (WIDTH - island_size[0]) / 2,
-          (HEIGHT - island_size[1]) / 2
-          )
+        (HEIGHT - island_size[1]) / 2
+        )
     
     fish_island = pygame.Rect(
         island_pos, 
@@ -365,28 +365,29 @@ def main():
         #NOTE: Event Handling System
 
         for event in pygame.event.get():
-
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_PERIOD:
                     now = pygame.time.get_ticks()
+
                     if now - last_period_time > 2000:
                         period_presses = 0
+
                     last_period_time = now
-                    period_presses =+ 1
+                    period_presses += 1
 
                     if period_presses >= 10:
                         period_presses = 0
                         already_open = (
-                            editor_process is not None and editor_process.poll() is None
+                            editor_process is not None
+                            and editor_process.poll() is None
                         )
                         editor_process = launch_editor_demo(editor_process)
+
                         if not already_open:
                             sell_notifications.add_notif(
-                                message = "Opening (Demo) Map Editor...",
-                                border_color = (255, 255, 102)
+                                message="Opening (Demo) Map Editor...",
+                                border_color=(255, 255, 102)
                             )
-                    else:
-                        period_presses = 0
 
 
             #NOTE: When Game is quitted
