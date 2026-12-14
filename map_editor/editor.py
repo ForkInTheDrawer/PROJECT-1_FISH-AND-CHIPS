@@ -567,6 +567,7 @@ redo_stack = []
 current_stroke = None
 fill_mode = False
 view_all = False
+show_all_layers = False
 unsaved_changes = False
 demo_notice_until = 0
 BASE_TITLE = "Fish N' CHIPS: Dev Map Editor "
@@ -918,7 +919,10 @@ while running:
             running = False
 
         if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE and not view_all:
+                show_all_layers = not show_all_layers
             if event.key in (pygame.K_1, pygame.K_2, pygame.K_3):
+                show_all_layers = False
                 view_all = False
             
             if event.key == pygame.K_1:
@@ -1358,7 +1362,7 @@ while running:
         )
     )
 
-    visible_layers = range(len(layers)) if view_all else [active_layer]
+    visible_layers = range(len(layers)) if (view_all or show_all_layers) else [active_layer]
     for layer_index in visible_layers:
         layer = layers[layer_index]
         for (cell_col, cell_row), (sheet_name, tile_col, tile_row) in layer.items():
@@ -1436,6 +1440,8 @@ while running:
         label = "View All (Read only)"
     else:
         label = f"Layer {active_layer + 1}: {LAYER_NAMES[active_layer]} (keys 1-4)"
+    if show_all_layers:
+        label += " [showing all layers.]"
     if fill_mode:
         label += "  [FILL]"
     if zone_mode:

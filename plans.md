@@ -76,22 +76,9 @@ START HERE:
 - Shop Rotation: (DONE)
 - Make "Merchant ring" into a Rare after testing.
 
-
+- Updated Map
 ### Work In Progress:
 
-
-
-
-- Inventory Icon + Inventory Mechanic
-    * Note that we can expand the Item inventory size VIA Buying new Backpacks (will implement scrolling if it happens.)
-    * On a side panel, you can see your characters:
-    NOTE: 1 to 3 are in the bottom of the side panel
-        1. Name
-        2. Gender
-        3. Luck Value
-        4. Hat
-        5. Ring
-        6. Boots
 
 - Map Expansion
 
@@ -139,7 +126,6 @@ START HERE:
 
 - Gears Possible Stats:
     * Randomized Gear Rolls - Same item can have different drawbacks
-    
     | Gear Type | Possible Stats | Possible Debuffs
     | --- | --- | --- |
     | HEAD | Luck, Mutation Bonus, Selling Value, Bite speed (Less wait time) | Walkspeed Debuff, Minus weight Bonus|
@@ -177,7 +163,6 @@ START HERE:
 
 - Fish Randomized Economy:
     * Every 3 minutes, the price for fishes changes (+-40% Max)
-- 
 
 
 - MAP EXPANSION:
@@ -193,8 +178,6 @@ START HERE:
             1. 10% Luck
             2. Artifact (Stones)
             3. Gilded Rod
-
-
 
 
 
