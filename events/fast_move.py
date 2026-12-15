@@ -48,10 +48,7 @@ class InventoryArea:
         player = self.player_data
         if player.is_gear_storage_item(item):
             return player.get_gear_storage_count() < 20
-        return (
-            player.get_regular_inventory_count()
-            < player.get_max_slots()
-        )
+        return player.can_add_to_inventory(item)
 
     def put_item(self, item):
         return self.player_data.add_to_inventory(item)
