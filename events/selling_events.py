@@ -60,6 +60,7 @@ def accept_sell_stone(player_data, item_index):
 
     return{
         "name" : stone["name"],
+        "quantity" : quantity,
         "price" : sale_price,
         "currency" : "Chips"
     }
@@ -134,7 +135,8 @@ def get_sale_value(player_data, item):
     if price is None:
         return None
 
-    return round(apply_selling_value(player_data, price)), currency
+    unit_price = round(apply_selling_value(player_data, price))
+    return unit_price * int(item.get("quantity", 1)), currency
 
 
 #OTHER THINGS
@@ -225,7 +227,7 @@ def sell_selected_items(player_data, selected_indexes):
         if result is None:
             continue
 
-        sold_count += 1
+        sold_count += int(result.get("quantity", 1))
 
         if result["currency"] == "Chips":
             total_chips += result["price"]
@@ -267,7 +269,7 @@ def sell_all_unlocked(player_data):
         else:
             total_coins += sale_price
 
-        sold_count += 1
+        sold_count += int(item.get("quantity", 1))
 
     if sold_count > 0:
         player_data.inventory["plr_inv"] = remaining_items
@@ -305,7 +307,7 @@ def calculate_unlocked_val(player_data):
             total_chips += sale_price
         else:
             total_coins += sale_price
-        item_count += 1
+        item_count += int(item.get("quantity", 1))
 
     return {
         "count" : item_count,
