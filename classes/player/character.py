@@ -17,6 +17,7 @@ default_character = {
 
 
 class player:
+    STACK_LIMIT = 16 #TBA
     def __init__(
                 self, 
                  name_val="john", 
@@ -236,33 +237,58 @@ class player:
             if not self.is_gear_storage_item(item)
         )
 
+
+    def stack_key(self, item):
+        category = str(item.get("category", "")).upper()
+        if category == "STONES":
+            return ("STONES", item.get("name"), item.get("rarity"))
+        if category == "SCRAP":
+            return ("SCRAP", item.get("name"), item.get("mutation"))
+        return None
+
+
+    def find_stack_target(self, item):
+        key = self.stack_key(item)
+        if key is None or item.get("locked", False):
+            return None
+        for existing in self.inventory["plr_inv"]:
+            if(
+                self.stack_key(existing) == key
+                and not existing.get("locked", False)
+                and int(existing.get("quantity", 1)) < self.STACK_LIMIT
+            ):
+                return existing
+        return None
+
     def add_to_inventory(self, item):
         items = self.inventory["plr_inv"]
-        
-        #GEAR STORAGE LIMIT
-        if self.is_gear_storage_item(item):
-            if self.get_gear_storage_count() >= 20:
+        quantity = int(item.get("quantity", 1))
+
+        target = self.find_stack_target(item)
+        room = 0
+        if target is not None:
+            room = self.STACK_LIMIT - int(target.get("quantity", 1))
+        leftover = max(0, quantity - room)
+
+        if leftover > 0:
+            if self.is_gear_storage_item(item):
+                if self.get_gear_storage_count() >= 20:
+                    return False
+            elif self.get_regular_inventory_count() >= self.get_max_slots():
                 return False
-        #REGULAR INVENTORY (uses maximum slots in json)
 
-        else:
-            if self.get_regular_inventory_count() >= self.get_max_slots():
-                return False
+        if target is not None:
+            target["quantity"] = int(target.get("quantity", 1)) + min(room, quantity)
+        if leftover == 0:
+            return True
 
-        item.setdefault("locked", False)
-        item["slot_order"] = max(
-            (i.get("slot_order", -1 ) for i in items),
-            default = -1 + 1
-        )
-
-
-        #New items unlocked by default:
+        item["quantity"] = leftover
         item.setdefault("locked", False)
         item["slot_order"] = max(
             (i.get("slot_order", -1) for i in items), default = -1
         ) + 1
-
         items.append(item)
+        return True
 
 
 

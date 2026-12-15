@@ -45,7 +45,12 @@ class Fishing:
             for sector in available_sectors
         ]
         return random.choices(available_sectors, weights = sector_weights , k = 1)[0]
-    
+
+    def unlock_sector(self, sector_name, weight):
+        pass #For fish sectors, TBA
+
+
+
     def choose_category(self): #Chooses category to get. 
         return random.choices(
             list(Item_Category),
