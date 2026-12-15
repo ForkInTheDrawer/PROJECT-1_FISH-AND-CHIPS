@@ -246,6 +246,7 @@ class InventoryWindow:
                 details = [
                     f"Name: {selected_item.get('name', 'Unknown')}",
                     f"Category: {selected_item.get('category', 'Unknown')}",
+                    f"Quantity: {selected_item.get('quantity', 1)}",
                     f"Rarity: {selected_item.get('rarity', 'Common')}",
                     f"Mutation: {selected_item.get('mutation', 'None')}",
                     f"Weight: {selected_item.get('weight', 'N/A')}",
