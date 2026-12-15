@@ -51,7 +51,6 @@ def accept_sell_stone(player_data, item_index):
         return None
 
     sale_price, currency = get_sale_value(player_data, stone)
-    quantity = int(stone.get("quantity", 1))
     items.pop(item_index)
 
     player_data.chips += sale_price
@@ -61,7 +60,6 @@ def accept_sell_stone(player_data, item_index):
 
     return{
         "name" : stone["name"],
-        "quantity" : quantity,
         "price" : sale_price,
         "currency" : "Chips"
     }
@@ -136,8 +134,7 @@ def get_sale_value(player_data, item):
     if price is None:
         return None
 
-    unit_price = round(apply_selling_value(player_data, price))
-    return unit_price * int(item.get("quantity", 1)), currency
+    return round(apply_selling_value(player_data, price)), currency
 
 
 #OTHER THINGS
@@ -156,7 +153,6 @@ def sell_regular_item(player_data, item, item_index):
     if sale is None:
         return None
     sale_price, currency = sale
-    quantity = int(item.get("quantity", 1))
     items.pop(item_index)
 
     if currency == "Chips":
@@ -166,7 +162,6 @@ def sell_regular_item(player_data, item, item_index):
     player_data.save_inventory()
     return{
         "name" : item["name"],
-        "quantity" : quantity,
         "price" : sale_price,
         "currency" : currency
     }
@@ -230,7 +225,7 @@ def sell_selected_items(player_data, selected_indexes):
         if result is None:
             continue
 
-        sold_count += int(result.get("quantity", 1))
+        sold_count += 1
 
         if result["currency"] == "Chips":
             total_chips += result["price"]
@@ -272,7 +267,7 @@ def sell_all_unlocked(player_data):
         else:
             total_coins += sale_price
 
-        sold_count += int(item.get("quantity", 1))
+        sold_count += 1
 
     if sold_count > 0:
         player_data.inventory["plr_inv"] = remaining_items
@@ -310,7 +305,7 @@ def calculate_unlocked_val(player_data):
             total_chips += sale_price
         else:
             total_coins += sale_price
-        item_count += int(item.get("quantity", 1))
+        item_count += 1
 
     return {
         "count" : item_count,
