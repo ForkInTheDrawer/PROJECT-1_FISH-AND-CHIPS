@@ -51,6 +51,7 @@ def accept_sell_stone(player_data, item_index):
         return None
 
     sale_price, currency = get_sale_value(player_data, stone)
+    quantity = int(stone.get("quantity", 1))
     items.pop(item_index)
 
     player_data.chips += sale_price
@@ -155,6 +156,7 @@ def sell_regular_item(player_data, item, item_index):
     if sale is None:
         return None
     sale_price, currency = sale
+    quantity = int(item.get("quantity", 1))
     items.pop(item_index)
 
     if currency == "Chips":
@@ -164,6 +166,7 @@ def sell_regular_item(player_data, item, item_index):
     player_data.save_inventory()
     return{
         "name" : item["name"],
+        "quantity" : quantity,
         "price" : sale_price,
         "currency" : currency
     }
