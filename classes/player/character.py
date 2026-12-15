@@ -234,13 +234,15 @@ class player:
             return (
                 category,
                 item.get("name"),
-                item.get("rarity", "Honed")
+                item.get("rarity", "Honed"),
+                item.get("locked", False)
             )
         if category == "SCRAP":
             return (
                 category,
                 item.get("name"),
-                item.get("mutation")
+                item.get("mutation"),
+                item.get("locked", False)
             )
         return None
 
