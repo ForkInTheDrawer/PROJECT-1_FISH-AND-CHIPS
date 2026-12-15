@@ -223,7 +223,54 @@ class player:
             if self.is_gear_storage_item(item)
         )
 
+    STACK_SIZE = 16
+
+    def is_stackable_item(self, item):
+        return str(item.get("category", "")).upper() in {"STONES", "SCRAP"}
+
+    def get_stack_key(self, item):
+        category = str(item.get("category", "")).upper()
+        if category == "STONES":
+            return (
+                category,
+                item.get("name"),
+                item.get("rarity", "Honed")
+            )
+        if category == "SCRAP":
+            return (
+                category,
+                item.get("name"),
+                item.get("mutation")
+            )
+        return None
+
+    def can_add_to_inventory(self, item):
+        items = self.inventory["plr_inv"]
+
+        if self.is_gear_storage_item(item):
+            return self.get_gear_storage_count() < 20
+
+        if not self.is_stackable_item(item):
+            return self.get_regular_inventory_count() < self.get_max_slots()
+
+        quantity = max(1, int(item.get("quantity", 1)))
+        stack_key = self.get_stack_key(item)
+        space_in_existing_stacks = sum(
+            self.STACK_SIZE - int(existing.get("quantity", 1))
+            for existing in items
+            if self.is_stackable_item(existing)
+            and self.get_stack_key(existing) == stack_key
+            and int(existing.get("quantity", 1)) < self.STACK_SIZE
+        )
+        remaining = max(0, quantity - space_in_existing_stacks)
+        new_slots_needed = (remaining + self.STACK_SIZE - 1) // self.STACK_SIZE
+        return (
+            self.get_regular_inventory_count() + new_slots_needed
+            <= self.get_max_slots()
+        )
+
     def get_regular_inventory_count(self):
+        # Each dictionary in plr_inv represents one occupied slot.
         return sum(
             1 for item in self.inventory["plr_inv"]
             if not self.is_gear_storage_item(item)
@@ -231,31 +278,50 @@ class player:
 
     def add_to_inventory(self, item):
         items = self.inventory["plr_inv"]
-        
-        #GEAR STORAGE LIMIT
-        if self.is_gear_storage_item(item):
-            if self.get_gear_storage_count() >= 20:
-                return False
-        #REGULAR INVENTORY (uses maximum slots in json)
 
-        else:
-            if self.get_regular_inventory_count() >= self.get_max_slots():
-                return False
+        if not self.can_add_to_inventory(item):
+            return False
 
         item.setdefault("locked", False)
-        item["slot_order"] = max(
-            (i.get("slot_order", -1 ) for i in items),
-            default = -1 + 1
-        )
 
+        # Stack stones and scrap when their identifying properties match.
+        if self.is_stackable_item(item):
+            remaining = max(1, int(item.get("quantity", 1)))
+            stack_key = self.get_stack_key(item)
 
-        #New items unlocked by default:
-        item.setdefault("locked", False)
+            for existing in items:
+                if (
+                    self.is_stackable_item(existing)
+                    and self.get_stack_key(existing) == stack_key
+                ):
+                    current_quantity = int(existing.get("quantity", 1))
+                    space = self.STACK_SIZE - current_quantity
+                    if space > 0:
+                        amount_to_add = min(space, remaining)
+                        existing["quantity"] = current_quantity + amount_to_add
+                        remaining -= amount_to_add
+                    if remaining == 0:
+                        return True
+
+            while remaining > 0:
+                new_stack = item.copy()
+                amount_to_add = min(self.STACK_SIZE, remaining)
+                new_stack["quantity"] = amount_to_add
+                new_stack["slot_order"] = max(
+                    (entry.get("slot_order", -1) for entry in items),
+                    default=-1
+                ) + 1
+                items.append(new_stack)
+                remaining -= amount_to_add
+            return True
+
+        # Non-stackable items keep their existing one-item-per-slot behavior.
         item["slot_order"] = max(
-            (i.get("slot_order", -1) for i in items), default = -1
+            (entry.get("slot_order", -1) for entry in items),
+            default=-1
         ) + 1
-
         items.append(item)
+        return True
 
 
 
