@@ -146,8 +146,8 @@ START HERE:
             - Rod Material (Beginners: Bamboo --> )
             - Line Material(Beginners: )
             - Bait / Hook (Beginners: )
-            - Reel (Beginners: Rusty --> Plastic --> Aluminim --> Carbonfibre --> Gold)
-            - Handle (Beginners: Wooden --> Bamboo --> Fibreglass --> Carbonfibre)
+            - Reel (Beginners: Rusty --> Plastic --> Iron --> Golden --> Diamond)
+            - Handle (Beginners: Wooden --> Iron --> Golden --> Diamond)
         * Stats:
             - Weight (Higher Weight chance)
             - Durability (Higher Weight chance)
@@ -161,8 +161,6 @@ START HERE:
         - Reel (+Speed)
         - Handle (+Durability)
 
-- Fish Randomized Economy:
-    * Every 3 minutes, the price for fishes changes (+-40% Max)
 
 
 - MAP EXPANSION:
@@ -202,15 +200,7 @@ NTS:
 
 
 
-### PLANS:
-Fish n Chips
-FISHING GAME (Inspired by gimkit's Fishing game)
-
--Cast your rod, wait for it to catch a fish.
--Sell raw fishes to gain Coins
--Sell Cooked Fishes to gain CHIPS
--Use the coins to upgrade your rod
--Use CHIPS to buy 
+### PLAN:
 
 -NOTE: Upgrades are as follows:
 -Rod material (+ durability & Weight)

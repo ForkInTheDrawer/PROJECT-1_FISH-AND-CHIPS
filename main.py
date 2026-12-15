@@ -301,6 +301,9 @@ def main():
 
     #NOTE: Map from Editor.
     world = WorldMap(resource_path("projects/MyIsland.fnc"))
+    # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_1")
+
+
 
     dock = world.zone_group("dock")
     vendor_proximity = world.zone_group("vendor")

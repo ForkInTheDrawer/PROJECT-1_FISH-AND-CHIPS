@@ -88,6 +88,10 @@ class player:
 
         for position, item in enumerate(inventory_dict["plr_inv"]):
             item.setdefault("slot_order", position)
+        # Currencies
+
+        self.cash = inventory_dict.setdefault("cash", cash_val)
+        self.chips = inventory_dict.setdefault("chips", chips_val)
         self.inventory = inventory_dict
 
     #----------------
@@ -98,6 +102,9 @@ class player:
 
         inventory_path = save_folder / "inventory_storage.json"
 
+        self.inventory["cash"] = self.cash
+        self.inventory["chips"] = self.chips
+        
         with inventory_path.open("w", encoding="utf-8") as file:
             json.dump(self.inventory, file, indent=4)
 
