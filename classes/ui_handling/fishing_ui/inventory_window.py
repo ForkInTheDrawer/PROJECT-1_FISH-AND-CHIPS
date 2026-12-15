@@ -438,6 +438,18 @@ class InventoryWindow:
                         center = (slot_rect.centerx, slot_rect.y + 65)
                     ))
 
+                    quantity = int(item.get("quantity", 1))
+                    if quantity > 1:
+                        quantity_text = detail_font.render(
+                            f"x{quantity}", True, (255, 230, 130)
+                        )
+                        screen.blit(
+                            quantity_text,
+                            quantity_text.get_rect(
+                                bottomright=(slot_rect.right - 5, slot_rect.bottom - 4)
+                            )
+                        )
+
                     if is_locked:
                         lock_text = self.info_font.render(
                             "LOCKED" , True, (255,190,70)
