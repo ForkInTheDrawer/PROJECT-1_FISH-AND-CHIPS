@@ -268,8 +268,10 @@ clock = pygame.time.Clock()
 
 glow_anim = Animation(0.0, 1.0, 0.6, easing.ease_in_out)
 
-#Picker panel
-TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png"]
+#Tile Picker panel
+TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png", "Tileset_RockSlope_Simple.png"]
+TAB_LABELS = {"Tileset_RockSlope_Simple.png" : "Slopes"}
+
 sheets_scaled = {}
 
 for sheet_file in TILESET_FILES:
@@ -891,13 +893,13 @@ rebuild_island_buttons()
 sheet_buttons = []
 for tab_index, sheet_file in enumerate(PALETTE_TABS):
     rect = pygame.Rect(
-        PANEL_X + tab_index * 96,
+        PANEL_X + tab_index * 84,
         504,
-        90,
+        80,
         30
     )
     tab = Button (
-        sheet_file.replace("Tileset_", "").replace(".png", ""),
+        TAB_LABELS.get(sheet_file, sheet_file.replace("Tileset_", "")).replace(".png", ""),
         (255,255,255),
         rect,
         (50,50,50),

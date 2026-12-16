@@ -66,7 +66,7 @@ from pathlib import Path
 #Screen Dimensions + update version Number when you release a new version
 WIDTH = 1200
 HEIGHT = 800
-GAME_VERSION = "1.0.8 ALPHA"
+GAME_VERSION = "1.0.9 ALPHA"
 
 
 FPS = 60
@@ -1393,11 +1393,11 @@ def main():
                 )
                 tooltip_box = tooltip_rect.inflate(12,8)
                 pygame.draw.rect(screen,
-                                 (16,43, 58),
-                                 tooltip_box,
-                                 border_radius=5
-                                 
-                                 )
+                                (16,43, 58),
+                                tooltip_box,
+                                border_radius=5
+                                
+                                )
                 pygame.draw.rect(screen,
                 (155,226, 208),
                 tooltip_rect.inflate(12, 8),
@@ -1414,13 +1414,13 @@ def main():
             active_effects = player_data.inventory["active_effects"]
 
             for index, effect in enumerate(active_effects):
+                row, col = divmod(index, 5)
                 effect_icon_rect = pygame.Rect(
-                    20,
-                    HEIGHT // 2+index*44,
+                    20 + col * 44,
+                    HEIGHT - 60 - row * 44,
                     40,
                     40
                 )
-
                 pygame.draw.rect(
                     screen,
                     (55, 72, 76),

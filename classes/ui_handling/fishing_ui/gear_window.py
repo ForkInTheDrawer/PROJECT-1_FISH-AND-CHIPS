@@ -343,6 +343,8 @@ class GearWindow:
             if "quantity" in selected_item:
                 details.append(("Quantity: ", selected_item["quantity"]))
 
+            if str(selected_item.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}:
+                details.append(("Uses left:" , selected_item.get("amount", 1)))
             # Wrap text
             wrapped_lines = []
 
