@@ -400,8 +400,12 @@ class InventoryWindow:
                     item = items[slot_index]
 
                     item_name = item.get("name", "Unknown")
-                    item_rarity = item.get("rarity", "No Rarity")
                     item_category = item.get("category", "FISH")
+                    if str(item_category).upper() == "SCRAP":
+                        item_rarity = f"{item.get('mutation')}"
+                    else:
+                        item_rarity = item.get("rarity", "No Rarity")
+
                     is_locked = item.get("locked", False)
 
                     name_font = pygame.font.Font(None, 19)
@@ -445,7 +449,7 @@ class InventoryWindow:
                             f"x{quantity}", True,
                             (255, 210, 90)
                         )
-                        screen.lit(
+                        screen.blit(
                             quantity_text, 
                             quantity_text.get_rect(
                                 topright = (slot_rect.right - 5,

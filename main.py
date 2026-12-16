@@ -297,9 +297,10 @@ def main():
         gray_stone
     ]
 
- #-------------------------------------------#
+#-------------------------------------------#
 
     #NOTE: Map from Editor.
+    # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
     world = WorldMap(resource_path("projects/MyIsland.fnc"))
     # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_1")
 

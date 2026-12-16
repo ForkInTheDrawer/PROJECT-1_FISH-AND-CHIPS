@@ -244,6 +244,12 @@ class player:
             return ("STONES", item.get("name"), item.get("rarity"))
         if category == "SCRAP":
             return ("SCRAP", item.get("name"), item.get("mutation"))
+        if category in {"CONSUMABLE", "CONSUMABLES"}:
+            return (
+                "CONSUMABLES",
+                item.get("name"),
+                int(item.get("max_amount", item.get("amount", 1))),
+            )
         return None
 
 
@@ -263,12 +269,15 @@ class player:
     def add_to_inventory(self, item):
         items = self.inventory["plr_inv"]
         quantity = int(item.get("quantity", 1))
+        if str(item.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}:
+            item.setdefault("max_amount", int(item.get("amount", 1)))
 
         target = self.find_stack_target(item)
         room = 0
         if target is not None:
             room = self.STACK_LIMIT - int(target.get("quantity", 1))
         leftover = max(0, quantity - room)
+        print("STACK DEBUG:", self.stack_key(item), "| limit:", self.STACK_LIMIT, "| target qty:", None if target is None else target.get("quantity", 1))
 
         if leftover > 0:
             if self.is_gear_storage_item(item):
