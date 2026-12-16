@@ -73,6 +73,22 @@ FPS = 60
 clock = pygame.time.Clock()
 
 
+def format_short(value):
+    value = float(value)
+    sign = "-" if value < 0 else ""
+    value = abs(value)
+    for limit, suffix in (
+        (1_000_000_000_000, "T"),
+        (1_000_000_000, "B"),
+        (1_000_000, "M"),
+        (1_000, "K"),
+    ):
+        if value >= limit:
+            return sign + f"{value / limit:.1f}".removesuffix(".0") + suffix
+    return f"{sign}{value:,.0f}"
+
+
+
 def launch_editor_demo(current_process):
     if current_process is not None and current_process.poll() is None:
         return current_process
@@ -1304,39 +1320,103 @@ def main():
         #--------HUD BACKGROUND:
 
         if not shop_open:
-            hud_rect = pygame.Rect(20, HEIGHT - 170, 340, 150)
+            hud_rect = pygame.Rect(WIDTH-360,20, 340, 150)
 
-            # PANEL
-            pygame.draw.rect(screen, (16, 43, 58), hud_rect)
-
-            # BORDER
-            pygame.draw.rect(screen, (115, 226, 208), hud_rect, 3)
-
+            # (no panel, text is drawn directly on the screen)
             # HUD TITLE
             title_text = hud_font.render(
                 f"FISH N' CHIPS V{GAME_VERSION}", True, (244, 231, 197)
             )
-            screen.blit(title_text, (35, HEIGHT - 160))
 
-            # CASH
+
+
+            title_rect = title_text.get_rect(topleft=(20,20))
+            pygame.draw.rect(screen, (16, 43, 58), title_rect.inflate(20,16), border_radius=8)
+            pygame.draw.rect(screen, (115, 226, 208), title_rect.inflate(20,26), 3, border_radius=8)
+            screen.blit(title_text, title_rect)
+
+            #CASH + CHIPS -Improved by Jay LINE 1338-1408
+
             cash_text = hud_font.render(
-                f'CASH: ${player_data.cash:,.0f}', True, (244, 213, 141)
+                f"CASH: {format_short(player_data.cash)}",
+                True,
+                (255,213,141)
             )
-            screen.blit(cash_text, (35, HEIGHT - 120))
 
-            # CHIPS
             chips_text = hud_font.render(
-                f'CHIPS: {player_data.chips:,.0f}', True, (244, 213, 141)
+                f"CHIPS: {format_short(player_data.chips)}",
+                True,
+                (255,213, 141)
             )
-            screen.blit(chips_text, (35, HEIGHT - 80))
+
+            chips_rect = chips_text.get_rect(topright=(WIDTH - 20, 20))
+            cash_rect = cash_text.get_rect(
+                topright =( chips_rect.left - 20, 20)
+            )
+
+            stats_background = cash_rect.union(chips_rect).inflate(24, 16)
+            pygame.draw.rect(
+                screen,
+                (16,43, 58),
+                stats_background,
+                border_radius=8
+            )
+
+            pygame.draw.rect(
+                screen,
+                (115, 226, 208),
+                stats_background,
+                3,
+                border_radius=8
+            )
+
+            screen.blit(cash_text, cash_rect)
+            screen.blit(chips_text, chips_rect)
+
+            mouse_pos = pygame.mouse.get_pos()
+
+            tooltip_val = None
+
+            if cash_rect.inflate(24,16).collidepoint(mouse_pos):
+                tooltip_val = f"CASH: {player_data.cash:,}"
+            elif chips_rect.inflate(24,16).collidepoint(mouse_pos):
+                tooltip_val = f"CHIPS: {player_data.chips:,}"
+
+            if tooltip_val is not None:
+                tooltip_text = hud_small_font.render(
+                    tooltip_val,
+                    True,
+                    (255,255,255)
+                )
+                tooltip_rect = tooltip_text.get_rect(
+                    topleft=(mouse_pos[0] + 12, mouse_pos[1]+ 12)
+                )
+                tooltip_box = tooltip_rect.inflate(12,8)
+                pygame.draw.rect(screen,
+                                 (16,43, 58),
+                                 tooltip_box,
+                                 border_radius=5
+                                 
+                                 )
+                pygame.draw.rect(screen,
+                (155,226, 208),
+                tooltip_rect.inflate(12, 8),
+                2,
+                border_radius=5                 
+                )
+
+                screen.blit(tooltip_text, tooltip_rect)
+
+
+
 
             #ACTIVE EFFECT INDICATOR
             active_effects = player_data.inventory["active_effects"]
 
             for index, effect in enumerate(active_effects):
                 effect_icon_rect = pygame.Rect(
-                    hud_rect.left + index * 44,
-                    hud_rect.top - 44,
+                    20,
+                    HEIGHT // 2+index*44,
                     40,
                     40
                 )

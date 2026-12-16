@@ -241,6 +241,20 @@ class GearWindow:
                     )
                 )
 
+                quantity = int(item.get("quantity", 1))
+                if quantity > 1:
+                    quantity_text = detail_font.render(
+                        f"x {quantity}", True,
+                        (255, 210, 90)
+                    )
+                    screen.blit(
+                        quantity_text,
+                        quantity_text.get_rect(
+                            topright = (slot_rect.right - 5,
+                                        slot_rect.y + 4)
+                        )
+                    )
+
                 if item.get("locked", False):
                     lock_text = pygame.font.Font(None, 19).render(
                         "LOCKED",

@@ -157,6 +157,27 @@ class Toolbar:
                     )
                     screen.blit(amount_text, amount_rect)
 
+                quantity = int(item.get("quantity", 1))
+                if (
+                    quantity > 1
+                    and str(item.get("category", "")).upper() in {
+                        "CONSUMABLE",
+                        "CONSUMABLES"
+                    }
+                ):
+                    quantity_text = self.item_font.render(
+                        f"x{quantity}",
+                        True,
+                        (255, 210, 90)
+                    )
+                    screen.blit(
+                        quantity_text,
+                        quantity_text.get_rect(
+                            topright = (draw_rect.right - 5,
+                                        draw_rect.y + 4))
+                    )
+
+
     def get_slot_index_at_pos(self, mouse_pos):
         for index, slot_text in enumerate(self.slot_rects):
             if slot_text.collidepoint(mouse_pos):

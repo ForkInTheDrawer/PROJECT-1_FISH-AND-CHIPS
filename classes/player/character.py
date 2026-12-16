@@ -89,6 +89,8 @@ class player:
 
         for position, item in enumerate(inventory_dict["plr_inv"]):
             item.setdefault("slot_order", position)
+            if str(item.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}:
+                item.setdefault("max_amount", int(item.get("amount", 1)))
         # Currencies
 
         self.cash = inventory_dict.setdefault("cash", cash_val)
