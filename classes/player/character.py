@@ -143,9 +143,14 @@ class player:
                     "value" : stat_value,
                     "remaining" : duration
                 })
+
         item["amount"] -= 1
         if item["amount"] <= 0:
-            toolbar_slots[toolbar_index] = None
+            item["quantity"] = int(item.get("quantity", 1)) - 1
+            if item["quantity"] <= 0:
+                toolbar_slots[toolbar_index] = None
+            else:
+                item["amount"] = int(item.get("max_amount", amount))
         self.save_inventory()
         return True
 
