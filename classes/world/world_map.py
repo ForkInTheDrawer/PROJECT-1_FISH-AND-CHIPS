@@ -10,6 +10,15 @@ TILE = 16
 SCALE = 2
 CELL = TILE * SCALE
 
+# Objects drawn Above the player
+
+OVER_PLAYER_PREFIX = (
+    "Tree_", "Chopped_Tree_", "Bush_", "Plant_", "Above_"
+)
+
+def is_over_player(name):
+    return name.startswith(OVER_PLAYER_PREFIX)
+
 class ZoneGroup:
     def __init__(self, rects):
         self.rects = rects
@@ -124,7 +133,8 @@ class WorldMap:
 
     def draw(self, screen, cam_x, cam_y):
         self.draw_tiles(screen, cam_x, cam_y)
-        self.draw_objects(screen, cam_x, cam_y)
+        self.draw_objects(screen, cam_x, cam_y, over_player=False)
+        self.draw_objects(screen, cam_x, cam_y, over_player=True)
 
 
     def draw_tiles(self, screen, cam_x, cam_y):
@@ -153,12 +163,17 @@ class WorldMap:
                         )
                     )
 
-    def draw_objects(self, screen, cam_x, cam_y):
+    def draw_objects(self, screen, cam_x, cam_y, over_player = True):
         view_x, view_y = screen.get_size()
 
         for objects in self.object_layers:
             for col, row, name in objects:
+                if is_over_player(name) != over_player:
+                    continue
                 sprite = self.sprites[name]
+
+
+                
                 x = col * CELL - cam_x
                 y = (row + 1) * CELL - sprite.get_height() - cam_y
                 if x + sprite.get_width() < 0 or x > view_x:

@@ -1217,14 +1217,26 @@ def main():
         )
 
         #NOTE: THE NEW MAP (tiles and objects from the editor)
-        world.draw_tiles(screen, round(camera_offset_x), round(camera_offset_y))
+        world.draw_tiles(
+            screen, round(camera_offset_x), 
+            round(camera_offset_y))
+        world.draw_objects(
+            screen,
+            round(camera_offset_x),
+            round(camera_offset_y),
+            over_player = False
+            )
 
         #NOTE: Player center.
         player.center =  (WIDTH //2 , HEIGHT //2)
         player_color = (255, 0, 0)
         pygame.draw.rect(screen, player_color, player)
 
-        world.draw_objects(screen, round(camera_offset_x), round(camera_offset_y))
+        world.draw_objects(
+            screen, 
+            round(camera_offset_x), 
+            round(camera_offset_y),
+            over_player = True)
 
 
         #--------------------------------------#

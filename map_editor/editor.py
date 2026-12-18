@@ -293,7 +293,7 @@ active_sheet = 0
 
 OBJ_DIR = os.path.join(PROJ_DIR, "assets", "obj")
 OBJECT_TABS = ["Trees", "Houses", "Objects"]
-PALETTE_TABS = TILESET_FILES + ["Objects"]
+PALETTE_TABS = TILESET_FILES + OBJECT_TABS
 object_sprites = {}
 object_rects = {}
 
