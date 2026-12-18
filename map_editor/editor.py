@@ -216,7 +216,7 @@ def ensure_project_folder():
             "format": "FNC",
             "version": 1,
             "kind": "project",
-            "start_map": "maps/starting_island/map.json",
+            "start_map": "maps/starting_island/map.json", #NOTE: CHANGE THIS TO CHANGE THE START MAP.
         }
         with open(manifest_path, "w") as f:
             json.dump(manifest,f, indent=2)
