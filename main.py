@@ -316,8 +316,8 @@ def main():
 #-------------------------------------------#
 
     #NOTE: Map from Editor.
-    # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
-    world = WorldMap(resource_path("projects/MyIsland.fnc"))
+    world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
+    # world = WorldMap(resource_path("projects/MyIsland.fnc"))
     # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_1")
 
 
@@ -1206,7 +1206,7 @@ def main():
         #NOTE: WATER BACKGROUND
         screen.fill(MENU_BACKGROUND_COLOR) 
         
-       
+
         #NOTE: CAMERA OFFSET
         camera_offset_x = (
             player_pos.x + player.width /2 - WIDTH / 2
@@ -1217,19 +1217,20 @@ def main():
         )
 
         #NOTE: THE NEW MAP (tiles and objects from the editor)
-        world.draw(screen, round(camera_offset_x), round(camera_offset_y))
+        world.draw_tiles(screen, round(camera_offset_x), round(camera_offset_y))
 
         #NOTE: Player center.
         player.center =  (WIDTH //2 , HEIGHT //2)
         player_color = (255, 0, 0)
         pygame.draw.rect(screen, player_color, player)
 
+        world.draw_objects(screen, round(camera_offset_x), round(camera_offset_y))
 
 
         #--------------------------------------#
         #NOTE: GUIS
 
-       #Casting Minigame
+        #Casting Minigame
         if casting_minigame is not None:
             casting_minigame.draw(screen)
         fishing_system.draw(screen)
@@ -1249,7 +1250,7 @@ def main():
             fishing_prompt_delay_start = None
 
 
-             # FISHING PROMPT:
+            # FISHING PROMPT:
         fishing_prompt_conditions = (
             dock.colliderect(player_world_rect)
             and not fishing_system.is_casting

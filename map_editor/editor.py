@@ -269,8 +269,17 @@ clock = pygame.time.Clock()
 glow_anim = Animation(0.0, 1.0, 0.6, easing.ease_in_out)
 
 #Tile Picker panel
-TILESET_FILES = ["Tileset_Ground.png", "Tileset_Water.png", "Tileset_Road.png", "Tileset_RockSlope_Simple.png"]
-TAB_LABELS = {"Tileset_RockSlope_Simple.png" : "Slopes"}
+TILESET_FILES = [
+    "Tileset_Ground.png",
+    "Tileset_Water.png",
+    "Tileset_Road.png",
+    "Tileset_RockSlope.png",
+    "Tileset_RockSlope_Simple.png",
+]
+TAB_LABELS = {
+            "Tileset_RockSlope.png": "Slopes",
+            "Tileset_RockSlope_Simple.png" : "Simple Slopes"
+            }
 
 sheets_scaled = {}
 
@@ -283,6 +292,7 @@ for sheet_file in TILESET_FILES:
 active_sheet = 0
 
 OBJ_DIR = os.path.join(PROJ_DIR, "assets", "obj")
+OBJECT_TABS = ["Trees", "Houses", "Objects"]
 PALETTE_TABS = TILESET_FILES + ["Objects"]
 object_sprites = {}
 object_rects = {}
@@ -306,18 +316,35 @@ for f in object_files:
     )
 
 PAD=8
-total_h = sum(s.get_height() + PAD for s in object_sprites.values()) + PAD
-objects_palette = pygame.Surface((384, max(total_h, 1)), pygame.SRCALPHA)
-y = PAD
-for f, s in object_sprites.items():
-    objects_palette.blit(s, (PAD,y))
-    object_rects[f] = pygame.Rect(PAD, y, s.get_width(), s.get_height())
+def object_tab_for(filename): #Prefixes that automatically goes to this Tab
+    if filename.startswith(("Tree_", "Chopped_Tree_", "Bush_", "Plant_")):
+        return "Trees"
+    if filename.startswith(("House_",)):
+        return "Houses"
+    return "Objects"
 
-    y+=s.get_height() + PAD
-sheets_scaled["Objects"] = objects_palette
-
-object_layers = [{}, {}, {}]
-
+object_rects = {tab : {} for tab in OBJECT_TABS}
+for tab in OBJECT_TABS:
+    files = [f for f in object_files if object_tab_for(f) == tab]
+    total_height = sum(object_sprites[f].get_height() + PAD for f in files) + PAD
+    palette = pygame.Surface(
+        (384,
+        max(total_height, 1)),
+        pygame.SRCALPHA
+    )
+    y = PAD
+    for f in files:
+        s = object_sprites[f]
+        palette.blit( s, (PAD, y))
+        object_rects[tab][f] = pygame.Rect(
+            PAD,
+            y,
+            s.get_width(),
+            s.get_height()
+        )
+        y += s.get_height() + PAD
+    sheets_scaled[tab] = palette
+    
 # FOR ZONES!!!!!
 zones = {}
 teleporter_links = {}
@@ -563,6 +590,7 @@ PANEL_Y = 0
 selected_tile = None
 LAYER_NAMES = ["Ground", "Core Buildings", "Cosmetics"] #Bottom to Top btw
 layers = [{}, {}, {}]
+object_layers = [{}, {}, {}]
 active_layer = 0
 undo_stack = []
 redo_stack = []
@@ -585,6 +613,7 @@ PAN_SPEED = 8
 VIEW_W = 960  #Width of map area.
 
 palette_scroll = 0 # For Asset Panel.
+palette_scroll_x = 0 #Horizontal Scroll
 
 #FUNCTION MAKING
 def set_changes(value):
@@ -893,9 +922,9 @@ rebuild_island_buttons()
 sheet_buttons = []
 for tab_index, sheet_file in enumerate(PALETTE_TABS):
     rect = pygame.Rect(
-        PANEL_X + tab_index * 84,
-        504,
-        80,
+        PANEL_X + (tab_index % 6) * 70,
+        504 + (tab_index // 6) * 35,
+        66,
         30
     )
     tab = Button (
@@ -1063,11 +1092,14 @@ while running:
                 active_sheet = tab_index
                 sheet_scaled = sheets_scaled[PALETTE_TABS[tab_index]]
                 palette_scroll = 0
+                palette_scroll_x = 0
+                selected_obj = None
+                selected_tile = None
 
         if (
             event.type == pygame.MOUSEBUTTONDOWN 
             and event.pos[0] < VIEW_W 
-            and PALETTE_TABS[active_sheet] == "Objects" 
+            and PALETTE_TABS[active_sheet] in OBJECT_TABS
             and current_stroke is None 
             and not view_all
             and not zone_mode
@@ -1113,10 +1145,10 @@ while running:
                 (event.pos[1] + cam_y) // CELL
             )
             if event.button == 1 and selected_tile is not None:
-                if PALETTE_TABS[active_sheet] != "Objects":
+                if PALETTE_TABS[active_sheet] not in OBJECT_TABS:
                     fill_region(cell, selected_tile)
             elif event.button == 3:
-                if PALETTE_TABS[active_sheet] != "Objects":
+                if PALETTE_TABS[active_sheet] not in OBJECT_TABS:
                     fill_region(cell, None)
 
         #Spawnpoint placing System
@@ -1222,28 +1254,35 @@ while running:
                 PAN_SPEED = max(2, min(40, PAN_SPEED + event.y *2))
                 print(f"Pan Speed: {PAN_SPEED}")
             else:
-                max_scroll = max(0, sheet_scaled.get_height() - screen.get_height())
-                palette_scroll = max(0, min(max_scroll, palette_scroll - event.y * CELL))
+                if pygame.key.get_mods() & pygame.KMOD_SHIFT:
+                    max_scroll_x = max(0, sheet_scaled.get_width()-420)
+                    palette_scroll_x = max(0, min(max_scroll_x, palette_scroll_x - event.y * CELL))
+                elif event.x !=0:
+                    max_scroll_x = max(0,sheet_scaled.get_width()-420)
+                    palette_scroll_x = max(0,  min(max_scroll_x, palette_scroll_x + event.x * CELL))
+                else:
+                    max_scroll = max(0,sheet_scaled.get_height()-screen.get_height())    
+                    palette_scroll = max(0, min(max_scroll, palette_scroll -event.y * CELL))                
 
 
         #Item/road placing system
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mx, my = event.pos
             sheet_rect = sheet_scaled.get_rect(topleft=(PANEL_X, PANEL_Y - palette_scroll))
-            if sheet_rect.collidepoint(mx, my) and PALETTE_TABS[active_sheet] != "Objects":
-                col = (mx - PANEL_X) // CELL
+            if sheet_rect.collidepoint(mx, my) and PALETTE_TABS[active_sheet] not in OBJECT_TABS:
+                col = (mx - PANEL_X + palette_scroll_x ) // CELL
                 row = (my - PANEL_Y + palette_scroll) // CELL
                 selected_tile = (TILESET_FILES[active_sheet], col, row)
                 selected_obj = None
                 print("Selected Tile:", selected_tile)
 
-            if sheet_rect.collidepoint(mx,my) and PALETTE_TABS[active_sheet] == "Objects":
+            if sheet_rect.collidepoint(mx,my) and PALETTE_TABS[active_sheet] in OBJECT_TABS:
                 local = (mx - PANEL_X, my - PANEL_Y + palette_scroll)
-                for obj_name, rect in object_rects.items():
-                    if rect.collidepoint(local):
-                        selected_obj = obj_name
-                        selected_tile = None
-                        print("Selected obj: ", obj_name)
+                for obj_name, rect in object_rects[PALETTE_TABS[active_sheet]].items():
+                        if rect.collidepoint(local):
+                            selected_obj = obj_name
+                            selected_tile = None
+                            print("Selected obj: ", obj_name)
 
     #Camera panning System:
     keys = pygame.key.get_pressed()
@@ -1274,7 +1313,7 @@ while running:
         and not collission_mode
         and not spawn_mode
         and not teleporter_link_mode
-        and PALETTE_TABS[active_sheet] != "Objects"
+        and PALETTE_TABS[active_sheet] not in OBJECT_TABS
         ):   # ignore the palette side
 
 
@@ -1393,12 +1432,21 @@ while running:
     if collission_mode or view_all:
         draw_collission()
     screen.set_clip(None)
-    screen.blit(sheet_scaled, (PANEL_X, PANEL_Y - palette_scroll))
+    screen.blit(
+        sheet_scaled,
+        (PANEL_X, PANEL_Y),
+        pygame.Rect(
+            palette_scroll_x,
+            palette_scroll,
+            420,
+            screen.get_height()
+        )
+    )
 
 
     if selected_tile is not None and selected_tile[0] == PALETTE_TABS[active_sheet]:
         box = pygame.Rect(
-            PANEL_X + selected_tile[1] * CELL,
+            PANEL_X + selected_tile[1] * CELL - palette_scroll_x,
             PANEL_Y - palette_scroll + selected_tile[2] * CELL,
             CELL,
             CELL
@@ -1424,8 +1472,8 @@ while running:
                 2
             )
 
-    if selected_obj is not None and PALETTE_TABS[active_sheet] == "Objects":
-        r = object_rects[selected_obj]
+    if selected_obj is not None and PALETTE_TABS[active_sheet] in OBJECT_TABS:
+        r = object_rects[PALETTE_TABS[active_sheet]][selected_obj]
         pygame.draw.rect(
             screen, (255, 220, 0),
             pygame.Rect(PANEL_X + r.x - 2, PANEL_Y  - palette_scroll + r.y - 2, r.w+4, r.h+4),

@@ -121,22 +121,26 @@ class WorldMap:
         )
         return True
 
+
     def draw(self, screen, cam_x, cam_y):
+        self.draw_tiles(screen, cam_x, cam_y)
+        self.draw_objects(screen, cam_x, cam_y)
 
-        view_w, view_h = screen.get_size()
+
+    def draw_tiles(self, screen, cam_x, cam_y):
+        view_x, view_y = screen.get_size()
         first_col = max(0, cam_x // CELL)
-        last_col = min(self.cols - 1, (cam_x + view_w) // CELL)
+        last_col = min(self.cols -1 , (cam_x + view_x) // CELL)
         first_row = max(0, cam_y // CELL)
-        last_row = min(self.rows - 1, (cam_y + view_h) // CELL)
+        last_row = min(self.rows - 1, (cam_y + view_y)// CELL)
 
-        for tiles, objects in zip(self.tile_layers, self.object_layers):
+        for tiles in self.tile_layers:
             for row in range(first_row, last_row + 1):
-                for col in range(first_col, last_col +1):
+                for col in range(first_col, last_col + 1):
                     tile = tiles.get((col, row))
                     if tile is None:
                         continue
                     sheet, tx, ty = tile
-
                     screen.blit(
                         self.sheets[sheet],
                         (col * CELL - cam_x,
@@ -145,18 +149,26 @@ class WorldMap:
                         pygame.Rect(
                             tx * CELL,
                             ty * CELL,
-                            CELL , CELL
+                            CELL, CELL
                         )
                     )
+
+    def draw_objects(self, screen, cam_x, cam_y):
+        view_x, view_y = screen.get_size()
+
+        for objects in self.object_layers:
             for col, row, name in objects:
                 sprite = self.sprites[name]
                 x = col * CELL - cam_x
                 y = (row + 1) * CELL - sprite.get_height() - cam_y
-                if x + sprite.get_width() < 0 or x > view_w:
+                if x + sprite.get_width() < 0 or x > view_x:
                     continue
-                if y +sprite.get_height() < 0 or y > view_h:
+                if y + sprite.get_height() < 0 or y > view_y:
                     continue
                 screen.blit(sprite, (x, y))
+
+
+
 
     def is_walkable(self, rect):
         #rect is player hitbox
