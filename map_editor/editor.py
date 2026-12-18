@@ -836,6 +836,30 @@ def clear_island(name):
             json.dump(data, f)
     print("Cleared", name)
 
+# Import Mechanism
+def confirmation_import(title, message):
+    root = tk.Tk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    answer = messagebox.askyesno(title, message, parent = root)
+    root.destroy()
+    return answer
+
+def import_island(source):
+    if DEMO:
+        return False
+    if not confirmation_import(
+        "Import Island",
+        f"Replaces EVERYTHING in {current_island} w/ the contents of {source}? \n\n"
+        f"'{source}' stays as it is. This CANT be UNDONE!!!"
+    ):
+        return False
+    source_path = os.path.join(MAPS_DIR, source, "map.json")
+    target_path = os.path.join(MAPS_DIR, current_island, "map.json")
+    shutil.copyfile(source_path, target_path)
+    load_map()
+    print(f"Imported {source} ---> {current_island}!")
+    return True
 
 def fill_region(start, new_val):
     if not (0 <= start[0] < MAP_COLS and 0 <= start[1] < MAP_ROWS):
@@ -1078,7 +1102,15 @@ while running:
                     cam_y = 0
                     break
 
-                    
+                elif (
+                    island_name != current_island
+                    and current_stroke is None
+                    and pygame.key.get_mods() & pygame.KMOD_SHIFT
+                ):
+                    if import_island(island_name):
+                        cam_x = 0
+                        cam_y = 0
+
                 elif island_name != current_island and current_stroke is None:
                     save_map()
                     current_island = island_name
