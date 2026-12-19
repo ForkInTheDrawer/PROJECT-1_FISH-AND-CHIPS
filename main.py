@@ -293,8 +293,8 @@ def main():
 #-------------------------------------------#
 
     #NOTE: Map from Editor.
-    # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
-    world = WorldMap(resource_path("projects/MyIsland.fnc"))
+    world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
+    # world = WorldMap(resource_path("projects/MyIsland.fnc"))
     # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_1")
 
 
@@ -357,8 +357,8 @@ def main():
             or fishing_system.is_fishing
         ):
             return
-        if not dock.colliderect(
-            player_world_rect
+        if not (
+            dock.colliderect(player_world_rect)
             or world.is_near_water(player_world_rect)
             ):
             sell_notifications.add_notif(
@@ -1282,7 +1282,10 @@ def main():
 
             # FISHING PROMPT:
         fishing_prompt_conditions = (
-            dock.colliderect(player_world_rect)
+            (
+                dock.colliderect(player_world_rect)
+                or world.is_near_water(player_world_rect)
+            )
             and not fishing_system.is_casting
             and not fishing_system.is_fishing
             and fish_popup is None
