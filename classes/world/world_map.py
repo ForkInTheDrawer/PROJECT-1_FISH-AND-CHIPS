@@ -226,11 +226,29 @@ class WorldMap:
                     return True
         return False
 
+    def blocked_by_object(self, world_x, world_y):
+        for objects in self.object_layers:
+            for col, row, name in objects:
+                sprite = self.sprites[name]
+                left = col * CELL
+                top = (row + 1) * CELL - sprite.get_height()
+                local_x = int(world_x - left)
+                local_y = int(world_y - top)
+
+                if (
+                    0 <= local_x < sprite.get_width()
+                    and 0 <= local_y < sprite.get_height()
+                    and sprite.get_at((local_x, local_y)).a > 0
+                ):
+                    return True
+        return False
+
 
     def zone_group(self, zone_type):
         return ZoneGroup(
             [rect for kind, rect in self.zones if kind == zone_type]
         )
+
 
     def spawn_pixel(self):
         if self.spawn is None:

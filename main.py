@@ -1035,7 +1035,10 @@ def main():
                     pass
                 
 
-                elif world.is_water(click_world_x, click_world_y):
+                elif (
+                world.is_water(click_world_x, click_world_y)
+                and not world.blocked_by_object(click_world_x, click_world_y)
+                ):
                     try_start_casting((click_world_x, click_world_y))
                 else:
                     sell_notifications.add_notif(
