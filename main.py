@@ -4,6 +4,7 @@ import pygame
 import json
 import os
 import subprocess
+import math
 import sys
 
 
@@ -1102,9 +1103,6 @@ def main():
                     toolbar.select_slot(event.key - pygame.K_1)
                 # NOTE: CASTING MINIGAME SYSTEM
             
-                elif(event.key == pygame.K_e):
-                    try_start_casting()
-
 
 
                 fish_popup = keyboard_events.popup_skip_key(event, fish_popup)
@@ -1266,7 +1264,7 @@ def main():
         #NOTE: CASTING SYSTEM (The one where u toss the hook) + will put this in fishing.py later
 
         if cast_target is not None and(
-            fishing_system.is_casting or fishing_system.is_casting
+            fishing_system.is_casting or fishing_system.is_fishing
         ):
             land_x = cast_target[0] - round(camera_offset_x)
             land_y = cast_target[1] - round(camera_offset_y)
@@ -1279,9 +1277,8 @@ def main():
             arc_height = 60 * 4 * time * (1 - time)
             bob_x = start_x + (land_x - start_x) * time
             bob_y = start_y + (land_y - start_y) * time - arc_height
-            arc_height = 60 * 4 * time * (1 - time)
-            bob_x = start_x + (land_x - start_x) * time
-            bob_y = start_y + (land_y - start_y) * time - arc_height
+            if time >= 1.0:
+                bob_y += math.sin(pygame.time.get_ticks() / 250) * 4
 
             pygame.draw.circle(
                 screen, (255, 80, 80), (round(bob_x), round(bob_y)), 6
