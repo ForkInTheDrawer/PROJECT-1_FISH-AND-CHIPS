@@ -1127,6 +1127,7 @@ while running:
                     cam_y = 0
                     break
 
+
                 elif (
                     island_name != current_island
                     and current_stroke is None
