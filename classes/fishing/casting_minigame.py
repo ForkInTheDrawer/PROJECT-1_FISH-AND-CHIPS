@@ -74,16 +74,16 @@ class CastingMinigame:
 
     def handle_event(self, event):
 
-        if event.type != pygame.KEYDOWN or self.finished:
+        if self.finished:
             return
 
 
-        if event.key == pygame.K_ESCAPE:
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.cancelled = True
             self.finished = True
 
 
-        elif event.key == pygame.K_e:
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             self.stop_indicator()
 
     def stop_indicator(self):
@@ -170,7 +170,7 @@ class CastingMinigame:
         #Tips:
 
         instructions = self.font.render(
-            "Press E to stop | ESC to Cancel.",
+            "Click to stop | ESC to Cancel.",
             True,
             (255,255,255)
         )

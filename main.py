@@ -347,11 +347,31 @@ def main():
     #NOTE: CASTING SYSTEM
     cast_target = None
     toss_start_time = 0
+    ROD_LINE_LENGTH = 400
+    last_line_warning = -10000 #Equals to 10 seconds
     camera_offset_x = 0
     camera_offset_y = 0
 
+    def line_warning():
+        nonlocal last_line_warning
+        now = pygame.time.get_ticks()
+        if now - last_line_warning >= 10000:
+            last_line_warning = now
+            sell_notifications.add_notif(
+                message = "This line can't go that far...",
+                border_color = (255, 70, 70),
+                shake = True
+            )
+
     def try_start_casting(target = None):
         nonlocal casting_minigame, cast_target
+
+        if target is not None:
+            dx = target[0] - player_world_rect.centerx
+            dy = target[1] - player_world_rect.centery
+            if (dx * dx + dy * dy) ** 0.5 > ROD_LINE_LENGTH:
+                line_warning()
+                return
 
         if (
             fish_popup is not None
@@ -1002,6 +1022,21 @@ def main():
                     sell_confirmation_action = None
                 continue
 
+            if casting_minigame is not None and (
+                event.type == pygame.KEYDOWN
+                or (event.type == pygame.MOUSEBUTTONDOWN and event.button == 1)
+            ):
+                casting_minigame.handle_event(event)
+                if casting_minigame.finished:
+                    if not casting_minigame.cancelled:
+                        casting_result = casting_minigame.result
+                        fishing_system.start()
+                        toss_start_time = pygame.time.get_ticks()
+                    else:
+                        casting_result = 1.0
+                    casting_minigame = None
+                continue
+
             #USE SELECTED CONSUMABLE:
             if (
                 event.type == pygame.MOUSEBUTTONDOWN
@@ -1082,18 +1117,6 @@ def main():
             elif event.type == pygame.KEYDOWN: #Key pressed events
 
                 #NOTE: When Escape key is pressed
-                if casting_minigame is not None:
-                    casting_minigame.handle_event(event)
-                    if casting_minigame.finished:
-                        if not casting_minigame.cancelled:
-                            casting_result = casting_minigame.result
-                            fishing_system.start()
-                            toss_start_time = pygame.time.get_ticks()
-                        else:
-                            casting_result = 1.0
-                        casting_minigame = None
-                    continue
-
 
                 if keyboard_events.quit_game_key(event):
                     game_running = False
@@ -1185,7 +1208,9 @@ def main():
             1 + player_data.get_total_stat("Walkspeed") / 100
         )
         player_speed = new_walkspeed
-        
+
+        pos_before_movement = pygame.Vector2(player_pos)
+
         #NOTE: Horizontal Movement Checker:
         old_x = player_pos.x #note that old_x is just the current x position of the player pos, along with the old_y but for y axis 
         player_pos.x += direction.x * player_speed *dt
@@ -1207,6 +1232,19 @@ def main():
             round(player_pos.x ),
             round(player_pos.y)
         )
+
+        #ROD LINE LIMIT (cant walk further.)
+
+        if (fishing_system.is_casting or fishing_system.is_fishing) and cast_target is not None:
+            dx = cast_target[0] - player_world_rect.centerx
+            dy = cast_target[1] - player_world_rect.centery
+            if (dx * dx + dy * dy) ** 0.5 > ROD_LINE_LENGTH:
+                player_pos.update(pos_before_movement)
+                player_world_rect.topleft = (
+                    round(player_pos.x),
+                    round(player_pos.y)
+                )
+                line_warning()
 
         #shop closes when you go away
         if shop_open and not fishing_shop_proximity.colliderect(player_world_rect):
