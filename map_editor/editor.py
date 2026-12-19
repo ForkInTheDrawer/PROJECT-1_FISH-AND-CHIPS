@@ -1070,6 +1070,21 @@ while running:
                     demo_notice_until = pygame.time.get_ticks() + 2500
                 save_map()
                 export_fnc()
+
+            elif event.key == pygame.K_DELETE and event.mod & pygame.KMOD_CTRL:
+                if not DEMO and current_stroke is None:
+                    if confirmation_ui(
+                        "Clear Island",
+                        f"Clear EVERYTHING in '{current_island}'?"
+                    ) and confirmation_ui(
+                        "Are you REALLY sure?",
+                        f"Seriously, this will delete EVERYTHING"
+                    ):
+                        clear_island(current_island)
+                        cam_x = 0
+                        cam_y = 0
+
+
             elif event.key == pygame.K_l and event.mod & pygame.KMOD_CTRL:
                 if DEMO:
                     demo_notice_until = pygame.time.get_ticks() + 2500
@@ -1131,7 +1146,7 @@ while running:
                 elif (
                     island_name != current_island
                     and current_stroke is None
-                    and pygame.key.get_pressed()[pygame.K_RETURN]
+                    and pygame.key.get_mods() & pygame.KMOD_ALT
                 ):
                     if swap_island(island_name):
                         cam_x = 0
@@ -1144,6 +1159,7 @@ while running:
                     and pygame.key.get_mods() & pygame.KMOD_SHIFT
                 ):
                     export_island(island_name)
+
 
                 elif island_name != current_island and current_stroke is None:
                     save_map()
