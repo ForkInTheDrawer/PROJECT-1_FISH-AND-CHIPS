@@ -345,6 +345,7 @@ def main():
 
     #NOTE: CASTING SYSTEM
     cast_target = None
+    toss_start_time = 0
     camera_offset_x = 0
     camera_offset_y = 0
 
@@ -1086,6 +1087,7 @@ def main():
                         if not casting_minigame.cancelled:
                             casting_result = casting_minigame.result
                             fishing_system.start()
+                            toss_start_time = pygame.time.get_ticks()
                         else:
                             casting_result = 1.0
                         casting_minigame = None
@@ -1261,6 +1263,43 @@ def main():
 
 
         #--------------------------------------#
+        #NOTE: CASTING SYSTEM (The one where u toss the hook) + will put this in fishing.py later
+
+        if cast_target is not None and(
+            fishing_system.is_casting or fishing_system.is_casting
+        ):
+            land_x = cast_target[0] - round(camera_offset_x)
+            land_y = cast_target[1] - round(camera_offset_y)
+            start_x, start_y = player.center
+
+            #Randomized
+            time = min(1.0, (pygame.time.get_ticks() - toss_start_time) / 400)
+
+                #Arc (for toss)
+            arc_height = 60 * 4 * time * (1 - time)
+            bob_x = start_x + (land_x - start_x) * time
+            bob_y = start_y + (land_y - start_y) * time - arc_height
+            arc_height = 60 * 4 * time * (1 - time)
+            bob_x = start_x + (land_x - start_x) * time
+            bob_y = start_y + (land_y - start_y) * time - arc_height
+
+            pygame.draw.circle(
+                screen, (255, 80, 80), (round(bob_x), round(bob_y)), 6
+            )
+
+            arc_points = []
+            steps = 20
+
+            for interval in range(steps + 1):
+                progress = time * interval / steps
+                x = start_x + (land_x - start_x) * progress
+                y = start_y + (land_y - start_y) * progress - 240 * progress * (1 - progress)
+                arc_points.append((round(x), round(y)))
+
+            pygame.draw.lines(screen, (230, 230, 230), False, arc_points, 2)
+            pygame.draw.circle(screen, (255, 80, 80), (round(bob_x), round(bob_y)), 6)
+
+
         #NOTE: GUIS
 
         #Casting Minigame
