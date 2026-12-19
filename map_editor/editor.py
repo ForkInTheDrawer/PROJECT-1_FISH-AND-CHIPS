@@ -837,7 +837,7 @@ def clear_island(name):
     print("Cleared", name)
 
 # Import Mechanism
-def confirmation_import(title, message):
+def confirmation_ui(title, message):
     root = tk.Tk()
     root.withdraw()
     root.attributes("-topmost", True)
@@ -845,21 +845,46 @@ def confirmation_import(title, message):
     root.destroy()
     return answer
 
-def import_island(source):
+def swap_island(target):
     if DEMO:
         return False
-    if not confirmation_import(
-        "Import Island",
-        f"Replaces EVERYTHING in {current_island} w/ the contents of {source}? \n\n"
-        f"'{source}' stays as it is. This CANT be UNDONE!!!"
+    if not confirmation_ui(
+        "Swap Island Contents",
+        f"Swaps the Contents of {current_island} and {target}\n \n "
+        f"Unsaved Edits in {current_island} will be lost"
     ):
         return False
-    source_path = os.path.join(MAPS_DIR, source, "map.json")
-    target_path = os.path.join(MAPS_DIR, current_island, "map.json")
-    shutil.copyfile(source_path, target_path)
+    a_path = os.path.join(MAPS_DIR, current_island, "map.json")
+    b_path = os.path.join(MAPS_DIR, target, "map.json")
+    temp_path = a_path + ".swap"
+
+    shutil.copyfile(a_path, temp_path)
+    shutil.copyfile(b_path, a_path)
+    os.replace(temp_path, b_path)
+
     load_map()
-    print(f"Imported {source} ---> {current_island}!")
+    print(f"Swapped {current_island} <-> {target}")
     return True
+    
+
+
+
+def export_island(target):
+    if DEMO:
+        return False
+    if not confirmation_ui(
+        "Copy island",
+        f"Replace EVERYTHING in '{target}' with the contents of '{current_island}'?\n\n"
+        f"'{current_island}' stays as it is. This can't be undone."
+    ):
+        return False
+
+    source_path = os.path.join(MAPS_DIR, current_island, "map.json")
+    target_path = os.path.join(MAPS_DIR, target, "map.json")
+    shutil.copyfile(source_path, target_path)
+    print(f"Copied {current_island} -> {target}")
+    return True
+
 
 def fill_region(start, new_val):
     if not (0 <= start[0] < MAP_COLS and 0 <= start[1] < MAP_ROWS):
@@ -1105,11 +1130,19 @@ while running:
                 elif (
                     island_name != current_island
                     and current_stroke is None
-                    and pygame.key.get_mods() & pygame.KMOD_SHIFT
+                    and pygame.key.get_pressed()[pygame.K_RETURN]
                 ):
-                    if import_island(island_name):
+                    if swap_island(island_name):
                         cam_x = 0
                         cam_y = 0
+
+
+                elif (
+                    island_name != current_island
+                    and current_stroke is None
+                    and pygame.key.get_mods() & pygame.KMOD_SHIFT
+                ):
+                    export_island(island_name)
 
                 elif island_name != current_island and current_stroke is None:
                     save_map()
