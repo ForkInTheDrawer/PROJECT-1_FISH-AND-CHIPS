@@ -75,12 +75,15 @@ START HERE:
 - Shop Generation: (DONE)
 - Shop Rotation: (DONE)
 - Make "Merchant ring" into a Rare after testing.
-
+- Show "Waiting for fish..." During the waiting phase.
 - Updated Map
+- Map Expansion
+
+
 ### Work In Progress:
 
 
-- Map Expansion
+
 
 
 - Shop Contains this:
@@ -99,13 +102,18 @@ START HERE:
     | "Large Backpack" | +15 slots| $900 |
     | "Ice Box" | +20 slots | $ 2500 |
 
+- Catch Fish Minigame 
+    - Phase 1: Casting
+        * Replace "Press E to fish!" With "Click on the water to fish!"
+            * After that happens, your fishing rod's hook and bob will get toss into the water, before settling in the clicked spot.
 
-### Future Task:
+    - Phase 2: Waiting
+        * "Waiting for fish" prompt, while the rod's hook and bobber bobs in the water
 
-- Catch Fish Minigame
+    - Phase 3: Minigame
     * I need ideas on what the minigame is.
     * PHASE:
-        1. Character gets startled (the line bobs)
+        1. Character gets startled (showing an "!" sign ontop of the character + Camera zooms in slightly)
         2. Minigame starts (No minigame idea yet.)
             a. if Catched:
                 I. Fishing system Determines rarity
@@ -118,12 +126,14 @@ START HERE:
             b. Cutscene Plays (Nothing yet in mind)
 
 
+
+### Future Task:
+
+
 #### Rod Roadmap:
     -Rod Info:
         * Rod Customization: You can change the parts in the rod.
         *
-- Show "Waiting for fish..." During the waiting phase.
-
 - Gears Possible Stats:
     * Randomized Gear Rolls - Same item can have different drawbacks
     | Gear Type | Possible Stats | Possible Debuffs
