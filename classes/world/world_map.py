@@ -205,7 +205,20 @@ class WorldMap:
         )
         return not has_land
 
-        
+
+    def is_near_water (self, rect, reach = 2):
+        first_col = rect.left // CELL - reach
+        last_col = (rect.right - 1) // CELL + reach
+        first_row = rect.top // CELL - reach
+        last_row = (rect.bottom - 1) // CELL + reach
+
+        for col in range (first_col , last_col + 1):
+            for row in range(first_row, last_row + 1):
+                if self.is_water(col*CELL, row*CELL):
+                    return
+        return False
+
+
     def zone_group(self, zone_type):
         return ZoneGroup(
             [rect for kind, rect in self.zones if kind == zone_type]

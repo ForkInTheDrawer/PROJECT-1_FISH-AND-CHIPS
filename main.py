@@ -354,12 +354,15 @@ def main():
         if (
             fish_popup is not None
             or fishing_system.is_casting
-            or fishing_system.is_casting
+            or fishing_system.is_fishing
         ):
             return
-        if not dock.colliderect(player_world_rect):
+        if not dock.colliderect(
+            player_world_rect
+            or world.is_near_water(player_world_rect)
+            ):
             sell_notifications.add_notif(
-                message = "Stand on the dock to Fish!",
+                message = "Stand on the dock or near water to Fish!",
                 border_color = (255, 70, 70),
                 shake = True
             )
@@ -1022,7 +1025,17 @@ def main():
                 click_world_x = event.pos[0] + round(camera_offset_x)
                 click_world_y = event.pos[1] + round(camera_offset_y)
 
-                if world.is_water(click_world_x, click_world_y):
+                held_item = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
+                held_consumable = (
+                    held_item is not None
+                    and str(held_item.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}
+                )
+
+                if held_consumable:
+                    pass
+                
+
+                elif world.is_water(click_world_x, click_world_y):
                     try_start_casting((click_world_x, click_world_y))
                 else:
                     sell_notifications.add_notif(
