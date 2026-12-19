@@ -195,6 +195,17 @@ class WorldMap:
                     return False
         return True
 
+    def is_water(self, world_x, world_y):
+        #No tile = WATER!!!!!
+        col = int(world_x // CELL)
+        row = int(world_y // CELL)
+        has_land = any(
+            (col, row) in tiles and tiles[(col, row)][0] != "Tileset_Water.png"
+            for tiles in self.tile_layers
+        )
+        return not has_land
+
+        
     def zone_group(self, zone_type):
         return ZoneGroup(
             [rect for kind, rect in self.zones if kind == zone_type]

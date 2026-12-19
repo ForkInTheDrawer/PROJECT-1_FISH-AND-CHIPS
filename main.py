@@ -188,7 +188,7 @@ def main():
     last_period_time = 0
     editor_process = None
 
-    #NOTE: ISLAND INFORMATION:
+    #NOTE: ISLAND INFORMATION: (Will delete later)
     island_size = (800, 900)
 
     island_pos = pygame.Vector2(
@@ -209,14 +209,6 @@ def main():
         fish_island.bottom - 150,
         100 ,
         80
-    )
-
-    #NOTE: Tree
-    tree = pygame.Rect(
-        fish_island.right - 70 ,
-        fish_island.bottom  - 300 ,
-        40,
-        250
     )
 
     #NOTE: Store Info + Location + Proximity:
@@ -260,6 +252,7 @@ def main():
     #NOTE: Prompt information:
 
     fishing_prompt = gui.GUI.proximity_prompt("fish!", key=pygame.K_e)
+    fishing_prompt.label = "Click on the water to fish!"
     fishing_prompt_was_visible =  False
     sell_prompt = gui.GUI.proximity_prompt("sell!" , key=pygame.K_q)
     sell_prompt_was_visible = False
@@ -296,22 +289,6 @@ def main():
         fast_move.EquipmentArea(player_data),
         ["inventory"]
     )
-
-#--------------------------------------------
-
-
-
-    #NOTE: LOCATIONS AND INFO (for collisions)
-
-    walkable_area = [ #NOTE: Only place where u can move
-        fish_island,
-        dock
-    ]
-    obstacles = [ #NOTE: These are the walls / hitbox of objects
-        fishing_shop,
-        vendor_store ,
-        gray_stone
-    ]
 
 #-------------------------------------------#
 
@@ -365,6 +342,62 @@ def main():
         ):
         player_pos.update(fish_island.topleft)
         player.center = fish_island.center
+
+    #NOTE: CASTING SYSTEM
+    cast_target = None
+    camera_offset_x = 0
+    camera_offset_y = 0
+
+    def try_start_casting(target = None):
+        nonlocal casting_minigame, cast_target
+
+        if (
+            fish_popup is not None
+            or fishing_system.is_casting
+            or fishing_system.is_casting
+        ):
+            return
+        if not dock.colliderect(player_world_rect):
+            sell_notifications.add_notif(
+                message = "Stand on the dock to Fish!",
+                border_color = (255, 70, 70),
+                shake = True
+            )
+            return
+
+        toolbar_slots = player_data.inventory["toolbar_slots"]
+        inventory_items = player_data.inventory["plr_inv"]
+
+        rod_in_inv = any(
+            str(item.get("category", "")).upper() == "FISHING ROD"
+            for item in inventory_items
+        )
+        rod_in_toolbar = any(
+            item is not None
+            and str(item.get("category", "")).upper() == "FISHING ROD"
+            for item in toolbar_slots
+        )
+        has_rod = rod_in_inv or rod_in_toolbar
+
+        rod_equipped = (
+            toolbar_slots[0] is not None
+            and str(toolbar_slots[0].get("category", "")).upper() == "FISHING ROD"
+            and toolbar.selected_slot == 0
+        )
+
+        if not has_rod or not rod_equipped:
+            sell_notifications.add_notif(
+                message = "Equip a Rod to fish!",
+                border_color = (255, 70, 70),
+                shake = True
+            )
+        elif (
+            player_data.get_regular_inventory_count() < player_data.get_max_slots()
+        ):
+            casting_minigame = CastingMinigame(WIDTH, HEIGHT)
+            cast_target = target
+            print(f"Cast target: {cast_target}")
+
 
 
 #-----------------------------------
@@ -975,6 +1008,29 @@ def main():
                 and casting_minigame is None
             ):
                 player_data.use_consumable(toolbar.selected_slot)
+
+            #CLICK TO CAST:
+            if (
+                event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 1
+                and not inventory_open
+                and not shop_open
+                and not sell_menu_open
+                and not sell_confirmation
+                and casting_minigame is None
+            ):
+                click_world_x = event.pos[0] + round(camera_offset_x)
+                click_world_y = event.pos[1] + round(camera_offset_y)
+
+                if world.is_water(click_world_x, click_world_y):
+                    try_start_casting((click_world_x, click_world_y))
+                else:
+                    sell_notifications.add_notif(
+                        message = "Click on the water to fish!",
+                        border_color = (255, 70, 70),
+                        shake = True
+                    )
+
             
             
             #SHOP MECHANIC:
@@ -1028,59 +1084,8 @@ def main():
                     toolbar.select_slot(event.key - pygame.K_1)
                 # NOTE: CASTING MINIGAME SYSTEM
             
-                elif(
-                    event.key == pygame.K_e
-                    and fish_popup is None
-                    and not fishing_system.is_casting
-                    and not fishing_system.is_fishing
-                ):
-                    #checks if player stands on dock
-
-                    if not dock.colliderect(player_world_rect):
-                        sell_notifications.add_notif(
-                            message = "Stand on the dock to fish!",
-                            border_color = (255, 70,70),
-                            shake = True
-                        )
-
-                    else:
-
-                        toolbar_slots = player_data.inventory["toolbar_slots"]
-                        inventory_items = player_data.inventory["plr_inv"]
-                        # Check whether player owns a fishing rod
-                        rod_in_inv = any(
-                            str(item.get("category", "")).upper() == "FISHING ROD"
-                            for item in inventory_items
-                        )
-
-                        rod_in_toolbar = any(
-                            item is not None
-                            and str(item.get("category", "")).upper() == "FISHING ROD"
-                            for item in toolbar_slots
-                        )
-
-                        has_rod = rod_in_inv or rod_in_toolbar
-
-                        # Check if fishing rod is equipped in toolbar slot 1
-                        rod_equipped = (
-                            toolbar_slots[0] is not None
-                            and str(toolbar_slots[0].get("category", "")).upper()
-                            == "FISHING ROD"
-                            and toolbar.selected_slot == 0
-                        )
-
-                        if not has_rod or not rod_equipped:
-                            sell_notifications.add_notif(
-                                message="Equip a Rod to fish!",
-                                border_color=(255, 70, 70),
-                                shake=True
-                            )
-
-                        elif (
-                            player_data.get_regular_inventory_count()
-                            < player_data.get_max_slots()
-                        ):
-                            casting_minigame = CastingMinigame(WIDTH, HEIGHT)
+                elif(event.key == pygame.K_e):
+                    try_start_casting()
 
 
 
