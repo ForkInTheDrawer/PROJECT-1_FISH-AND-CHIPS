@@ -199,11 +199,19 @@ class WorldMap:
         #No tile = WATER!!!!!
         col = int(world_x // CELL)
         row = int(world_y // CELL)
-        has_land = any(
-            (col, row) in tiles and tiles[(col, row)][0] != "Tileset_Water.png"
-            for tiles in self.tile_layers
-        )
-        return not has_land
+        has_water = False
+        has_land = False
+
+        for tiles in self.tile_layers:
+            tile = tiles.get((col, row))
+            if tile is None:
+                continue
+            if tile[0] == "Tileset_Water.png":
+                has_water = True
+            else:
+                has_land = True
+                
+        return not has_land or has_water
 
 
     def is_near_water (self, rect, reach = 2):
@@ -215,7 +223,7 @@ class WorldMap:
         for col in range (first_col , last_col + 1):
             for row in range(first_row, last_row + 1):
                 if self.is_water(col*CELL, row*CELL):
-                    return
+                    return True
         return False
 
 
