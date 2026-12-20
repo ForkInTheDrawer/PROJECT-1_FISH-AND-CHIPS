@@ -22,6 +22,7 @@ from classes.fishing.casting_minigame import CastingMinigame
 from classes.fishing import fish_market
 
 from classes.ui_handling import inventory_sorting
+from classes.ui_handling.hud import HUD
 
 
 from classes.ui_handling.fishing_ui.inventory_full import InventoryFull
@@ -130,6 +131,7 @@ def main():
     
     hud_font = pygame.font.SysFont("consolas", 20, bold=True)
     hud_small_font = pygame.font.SysFont("consolas",16)
+    hud = HUD(hud_font, hud_small_font, GAME_VERSION)
 
 
 
@@ -1342,156 +1344,12 @@ def main():
         #--------HUD BACKGROUND:
 
         if not shop_open:
-
-            # (no panel, text is drawn directly on the screen)
-            # HUD TITLE
-            title_text = hud_font.render(
-                f"FISH N' CHIPS V{GAME_VERSION}", True, (244, 231, 197)
-            )
-
-
-
-            title_rect = title_text.get_rect(topleft=(20,20))
-            pygame.draw.rect(screen, (16, 43, 58), title_rect.inflate(20,16), border_radius=8)
-            pygame.draw.rect(screen, (115, 226, 208), title_rect.inflate(20,26), 3, border_radius=8)
-            screen.blit(title_text, title_rect)
-
-            #CASH + CHIPS -Improved by Jay LINE 1338-1408
-
-            cash_text = hud_font.render(
-                f"CASH: {format_short(player_data.cash)}",
-                True,
-                (255,213,141)
-            )
-
-            chips_text = hud_font.render(
-                f"CHIPS: {format_short(player_data.chips)}",
-                True,
-                (255,213, 141)
-            )
-
-            chips_rect = chips_text.get_rect(topright=(WIDTH - 20, 20))
-            cash_rect = cash_text.get_rect(
-                topright =( chips_rect.left - 20, 20)
-            )
-
-            stats_background = cash_rect.union(chips_rect).inflate(24, 16)
-            pygame.draw.rect(
+            hud.draw(
                 screen,
-                (16,43, 58),
-                stats_background,
-                border_radius=8
+                player_data,
+                WIDTH,
+                HEIGHT
             )
-
-            pygame.draw.rect(
-                screen,
-                (115, 226, 208),
-                stats_background,
-                3,
-                border_radius=8
-            )
-
-            screen.blit(cash_text, cash_rect)
-            screen.blit(chips_text, chips_rect)
-
-            mouse_pos = pygame.mouse.get_pos()
-
-            tooltip_val = None
-
-            if cash_rect.inflate(24,16).collidepoint(mouse_pos):
-                tooltip_val = f"CASH: {player_data.cash:,}"
-            elif chips_rect.inflate(24,16).collidepoint(mouse_pos):
-                tooltip_val = f"CHIPS: {player_data.chips:,}"
-
-            if tooltip_val is not None:
-                tooltip_text = hud_small_font.render(
-                    tooltip_val,
-                    True,
-                    (255,255,255)
-                )
-                tooltip_rect = tooltip_text.get_rect(
-                    topleft=(mouse_pos[0] + 12, mouse_pos[1]+ 12)
-                )
-                tooltip_box = tooltip_rect.inflate(12,8)
-                pygame.draw.rect(screen,
-                                (16,43, 58),
-                                tooltip_box,
-                                border_radius=5
-                                
-                                )
-                pygame.draw.rect(screen,
-                (155,226, 208),
-                tooltip_rect.inflate(12, 8),
-                2,
-                border_radius=5                 
-                )
-
-                screen.blit(tooltip_text, tooltip_rect)
-
-
-
-
-            #ACTIVE EFFECT INDICATOR
-            active_effects = player_data.inventory["active_effects"]
-
-            for index, effect in enumerate(active_effects):
-                row, col = divmod(index, 5)
-                effect_icon_rect = pygame.Rect(
-                    20 + col * 44,
-                    HEIGHT - 60 - row * 44,
-                    40,
-                    40
-                )
-                pygame.draw.rect(
-                    screen,
-                    (55, 72, 76),
-                    effect_icon_rect,
-                    border_radius = 8
-                )
-                pygame.draw.rect(
-                    screen,
-                    (180, 177, 201),
-                    effect_icon_rect,
-                    2,
-                    border_radius = 6
-                )
-                timer_text = hud_small_font.render(
-                    f"{round(effect['remaining'])}",
-                    True,
-                    (255,255,255)
-                )
-                timer_rect = timer_text.get_rect(
-                    midbottom = (
-                        effect_icon_rect.centerx,
-                        effect_icon_rect.bottom - 2
-                    )
-                )
-                screen.blit(timer_text, timer_rect)
-
-                #EFFECT INFO UPON HOVER.
-
-                if effect_icon_rect.collidepoint(pygame.mouse.get_pos()):
-                    effect_name = effect.get("stat", "Unknown")
-                    effect_value = effect.get("value", 0)
-                    tooltip_text = hud_small_font.render(
-                        f"{effect_name} + {effect_value}",
-                        True,
-                        (255,255,255)
-                    )
-                    
-                    mouse_x, mouse_y = pygame.mouse.get_pos()
-                    tooltip_rect = tooltip_text.get_rect(
-                        topleft = (mouse_x + 12, mouse_y + 12)
-                    )
-
-                    pygame.draw.rect(
-                        screen,
-                        (16,43,58),
-                        tooltip_rect.inflate(12, 8),
-                        border_radius = 5
-                    )
-                    screen.blit(tooltip_text, tooltip_rect)
-
 
         #SHOP BEING OPEN PRIORITY
 
