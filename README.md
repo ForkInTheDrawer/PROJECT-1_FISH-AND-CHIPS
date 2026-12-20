@@ -32,7 +32,7 @@ https://medal.tv/games/screen-capture/clips/o7cVEn4CBkY3PGF22?invite=cr-MSxyVVks
 | `Left Click (In Inventory)` |Select Item  |
 | `Right Click (In Inventory)` | Lock/Unlock Item |
 | `Q` | Sell |
-| `E` | Fish |
+| `Click (Near Water/ On Dock)` | Fish |
 | `F ` | Open Shop |
 ### Others:
 | Key / Input | Action |

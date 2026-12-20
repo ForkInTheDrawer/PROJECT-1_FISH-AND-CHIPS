@@ -47,21 +47,7 @@ from events import fast_move
 
 from pathlib import Path
 
-def resource_path(relative_path):
-    meipass = getattr(sys, '_MEIPASS', None)
-    if meipass:
-        base_path = Path(meipass)
-    else:
-        base_path = Path(__file__).resolve().parent
-
-    return base_path / relative_path
-
-
-
-
-#NOTE: JSON THING
-from pathlib import Path
-
+from utility_manager import resource_path, format_short
 
 
 #Screen Dimensions + update version Number when you release a new version
@@ -72,23 +58,6 @@ GAME_VERSION = "1.0.9 ALPHA"
 
 FPS = 60
 clock = pygame.time.Clock()
-
-
-def format_short(value):
-    value = float(value)
-    sign = "-" if value < 0 else ""
-    value = abs(value)
-    for limit, suffix in (
-        (1_000_000_000_000, "T"),
-        (1_000_000_000, "B"),
-        (1_000_000, "M"),
-        (1_000, "K"),
-    ):
-        if value >= limit:
-            return sign + f"{value / limit:.1f}".removesuffix(".0") + suffix
-    return f"{sign}{value:,.0f}"
-
-
 
 def launch_editor_demo(current_process):
     if current_process is not None and current_process.poll() is None:
@@ -161,7 +130,6 @@ def main():
     
     hud_font = pygame.font.SysFont("consolas", 20, bold=True)
     hud_small_font = pygame.font.SysFont("consolas",16)
-    hud_title_font = pygame.font.SysFont("consolas", 26, bold=True)
 
 
 
@@ -189,67 +157,8 @@ def main():
     last_period_time = 0
     editor_process = None
 
-    #NOTE: ISLAND INFORMATION: (Will delete later)
-    island_size = (800, 900)
-
-    island_pos = pygame.Vector2(
-        (WIDTH - island_size[0]) / 2,
-        (HEIGHT - island_size[1]) / 2
-        )
-    
-    fish_island = pygame.Rect(
-        island_pos, 
-        island_size
-        ) 
-
-        #NOTE: ISLAND TERRAIN:
-
-    #NOTE: ROCK FORMATION + LOCATION:
-    gray_stone = pygame.Rect(
-        fish_island.left + 70,
-        fish_island.bottom - 150,
-        100 ,
-        80
-    )
-
-    #NOTE: Store Info + Location + Proximity:
-            # vendor store is where you Sell
-    vendor_store = pygame.Rect(
-        fish_island.centerx - 100, 
-        fish_island.top + 20,
-        180 ,
-        100
-    )
-    vendor_proximity = vendor_store.inflate(10, 50)
-
-            #Fishing supplies Shop is where you Buy
-    
-    fishing_shop = pygame.Rect(
-        fish_island.left  + 30 ,
-        fish_island.top + 200 ,
-        100 ,
-        180
-    )
-    fishing_shop_proximity = fishing_shop.inflate(130,40)
-
-
-
-
-    #NOTE: Dock Location + Size 
-    dock = pygame.Rect(
-        fish_island.right ,
-        fish_island.top + 100 ,
-        400,
-        150
-    )
-
-    #NOTE: Interact Detector:
-
 
         #FISHING STATE:
-
-
-
     #NOTE: Prompt information:
 
     fishing_prompt = gui.GUI.proximity_prompt("fish!", key=pygame.K_e)
@@ -294,8 +203,8 @@ def main():
 #-------------------------------------------#
 
     #NOTE: Map from Editor.
-    world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
-    # world = WorldMap(resource_path("projects/MyIsland.fnc"))
+    world = WorldMap(resource_path("projects/MyIsland.fnc"))
+    # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_4")
     # world = WorldMap(resource_path("projects/MyIsland.fnc"), island="island_1")
 
 
@@ -341,8 +250,8 @@ def main():
         walkable_area ,
         obstacles
         ):
-        player_pos.update(fish_island.topleft)
-        player.center = fish_island.center
+        player.center = world_bounds.center
+        player_pos.update(player.topleft)
 
     #NOTE: CASTING SYSTEM
     cast_target = None
@@ -752,7 +661,7 @@ def main():
 
                     if shift_source is not None:
                         if quick_transfer.transfer_item(shift_source, shift_index):
-                            player_data.save_inventory
+                            player_data.save_inventory()
                         elif (
                             shift_source == "equipment"
                             and not player_data.valid_change_equipment(shift_index)
@@ -1431,7 +1340,6 @@ def main():
         #--------HUD BACKGROUND:
 
         if not shop_open:
-            hud_rect = pygame.Rect(WIDTH-360,20, 340, 150)
 
             # (no panel, text is drawn directly on the screen)
             # HUD TITLE
