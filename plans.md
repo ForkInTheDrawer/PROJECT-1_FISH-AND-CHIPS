@@ -128,8 +128,17 @@ START HERE:
 
 
 ### Future Task:
+- Zoom In Zoom out via scroll wheel (MAX: 50% closer, 50% further.)
 
+- Cursor/aim offset when rod is equipped (Place cursor further out to activate. limit is 300 pixels away from your character.)
 
+- Add a Main Menu
+
+- Add Icons on the screen
+    * UI:
+        1. Inventory
+        2. Caught fish Index
+        3. Settings 
 #### Rod Roadmap:
     -Rod Info:
         * Rod Customization: You can change the parts in the rod.

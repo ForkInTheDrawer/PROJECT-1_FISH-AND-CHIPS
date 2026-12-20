@@ -261,6 +261,15 @@ def main():
     camera_offset_x = 0
     camera_offset_y = 0
 
+    def has_equipped_rod():
+        rod = player_data.inventory["toolbar_slots"][0]
+        return (
+            rod is not None
+            and str(rod.get("category", "")).upper() == "FISHING ROD"
+            and toolbar.selected_slot == 0
+        )
+
+
     def line_warning():
         nonlocal last_line_warning
         now = pygame.time.get_ticks()
@@ -274,13 +283,6 @@ def main():
 
     def try_start_casting(target = None):
         nonlocal casting_minigame, cast_target
-
-        if target is not None:
-            dx = target[0] - player_world_rect.centerx
-            dy = target[1] - player_world_rect.centery
-            if (dx * dx + dy * dy) ** 0.5 > ROD_LINE_LENGTH:
-                line_warning()
-                return
 
         if (
             fish_popup is not None
@@ -299,36 +301,28 @@ def main():
             )
             return
 
-        toolbar_slots = player_data.inventory["toolbar_slots"]
-        inventory_items = player_data.inventory["plr_inv"]
-
-        rod_in_inv = any(
-            str(item.get("category", "")).upper() == "FISHING ROD"
-            for item in inventory_items
-        )
-        rod_in_toolbar = any(
-            item is not None
-            and str(item.get("category", "")).upper() == "FISHING ROD"
-            for item in toolbar_slots
-        )
-        has_rod = rod_in_inv or rod_in_toolbar
-
-        rod_equipped = (
-            toolbar_slots[0] is not None
-            and str(toolbar_slots[0].get("category", "")).upper() == "FISHING ROD"
-            and toolbar.selected_slot == 0
-        )
-
-        if not has_rod or not rod_equipped:
+        if not has_equipped_rod():
             sell_notifications.add_notif(
                 message = "Equip a Rod to fish!",
                 border_color = (255, 70, 70),
                 shake = True
             )
-        elif (
+            return
+
+        if target is not None:
+            dx = target[0] - player_world_rect.centerx
+            dy = target[1] - player_world_rect.centery
+            if (
+                dx * dx + dy * dy
+            ) ** 0.5 > ROD_LINE_LENGTH:
+                line_warning()
+                return
+
+        if (
             player_data.get_regular_inventory_count() < player_data.get_max_slots()
         ):
             casting_minigame = CastingMinigame(WIDTH, HEIGHT)
+
             cast_target = target
             print(f"Cast target: {cast_target}")
 
@@ -986,6 +980,14 @@ def main():
                 and not world.blocked_by_object(click_world_x, click_world_y)
                 ):
                     try_start_casting((click_world_x, click_world_y))
+                
+                elif not has_equipped_rod():
+                    sell_notifications.add_notif(
+                        message = "Equip a Rod to fish!",
+                        border_color = (255, 70, 70),
+                        shake = True
+                    )
+                
                 else:
                     sell_notifications.add_notif(
                         message = "Click on the water to fish!",
