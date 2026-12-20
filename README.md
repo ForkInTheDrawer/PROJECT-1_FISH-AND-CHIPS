@@ -9,13 +9,12 @@ Buy upgrades, or gamble it for more. The choice is yours to catch!
     * Fish, and get rich!!!
     * Gamble chips for Overpowered gears or  lose it all...
 
-New updates Showcase (1.0.8 ALPHA)
+New updates Showcase (1.0.9 ALPHA)
 
-https://medal.tv/games/screen-capture/clips/o7cVEn4CBkY3PGF22?invite=cr-MSxyVVksNTI0NzE5MzEy
+https://medal.tv/games/screen-capture/clips/1BN96ZCUMBfx8EWbOqo?invite=cr-MSw1WlUsNTI0NzE5MzEy 
 
 
 ### NOTE TO PLAYERS: 
-- Cash Saving doesnt work yet, only the Inventory does.
 - Map isn't Final.
 
 
@@ -29,7 +28,7 @@ https://medal.tv/games/screen-capture/clips/o7cVEn4CBkY3PGF22?invite=cr-MSxyVVks
 |---|---|
 | `W A S D` | Move |
 | `TAB` | Open/Close Inventory |
-| `Left Click (In Inventory)` |Select Item  |
+| `Left Click (In Inventory)` | Select Item  |
 | `Right Click (In Inventory)` | Lock/Unlock Item |
 | `Q` | Sell |
 | `Click (Near Water/ On Dock)` | Fish |
