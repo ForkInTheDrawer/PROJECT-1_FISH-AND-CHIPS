@@ -257,6 +257,7 @@ def main():
     #NOTE: CASTING SYSTEM
     cast_target = None
     toss_start_time = 0
+    last_inv_save = 0
     ROD_LINE_LENGTH = 350
     last_line_warning = -10000 #Equals to 10 seconds
     camera_offset_x = 0
@@ -1437,6 +1438,15 @@ def main():
 
         
         pygame.display.flip()
+        #Saving system (Save at most per second)
+
+        now = pygame.time.get_ticks()
+        if now - last_inv_save >= 1000:
+            player_data.save_inventory()
+            last_inv_save = now
+
+
+
         player_data.save_inventory()
     pygame.quit()
 
