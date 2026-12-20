@@ -258,7 +258,7 @@ def main():
     #NOTE: CASTING SYSTEM
     cast_target = None
     toss_start_time = 0
-    ROD_LINE_LENGTH = 400
+    ROD_LINE_LENGTH = 350
     last_line_warning = -10000 #Equals to 10 seconds
     camera_offset_x = 0
     camera_offset_y = 0

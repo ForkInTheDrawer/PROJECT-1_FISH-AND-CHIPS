@@ -24,7 +24,7 @@ class HUD:
             True,
             (244, 231, 197)
         )
-        title_rect = title_text.get_rect(top_left = (20, 20))
+        title_rect = title_text.get_rect(topleft = (20, 20))
 
         pygame.draw.rect(
             screen,
@@ -37,6 +37,7 @@ class HUD:
             screen,
             PANEL_BORDER,
             title_rect.inflate(20, 26),
+            3,
             border_radius = 8
         )
 
@@ -59,7 +60,7 @@ class HUD:
         chips_rect = chips_text.get_rect(
             topright = (width - 20, 20)
         )
-        cash_rect = cash_text.get_Rect(
+        cash_rect = cash_text.get_rect(
             topright = (chips_rect.left - 20, 20)
         )
 
@@ -111,7 +112,7 @@ class HUD:
             pygame.draw.rect(
                 screen,
                 (155, 226, 208),
-                tooltip_rect.infate(12, 8),
+                tooltip_rect.inflate(12, 8),
                 2,
                 border_radius= 5
             )
@@ -146,7 +147,7 @@ class HUD:
             )
 
             timer_text = self.small_font.render(
-                f"{round(effect['remaianing'])}",
+                f"{round(effect['remaining'])}",
                 True,
                 (255, 255,255)
             )

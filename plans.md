@@ -134,6 +134,17 @@ START HERE:
 
 - Add a Main Menu
 
+
+- Add Limited Stocks (on shops)
+    Consumables:
+    * Common - 5 to 10 stocks
+    * Rare - 3-5 stocks
+    * Epic - 3-5 stocks
+    * Legendary- 1 stock
+
+
+
+
 - Add Icons on the screen
     * UI:
         1. Inventory
