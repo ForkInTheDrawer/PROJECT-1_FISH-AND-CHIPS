@@ -1413,7 +1413,7 @@ def main():
 
 
 
-        player_data.save_inventory()
+    player_data.save_inventory()
     pygame.quit()
 
 
