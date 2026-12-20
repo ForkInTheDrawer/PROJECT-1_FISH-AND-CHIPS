@@ -1,5 +1,6 @@
 import random
 import pygame
+import math
 from . import fish_prices
 from . import scrap_mutations
 from .fish_sectors import FISH_SECTORS
@@ -27,6 +28,7 @@ class Fishing:
         self.start_time = 0
         self.duration = 0
         self.cast_time_prompt = 0
+        self.toss_start_time = 0
 
         self.waiting_font = pygame.font.Font(None, 32)
 
@@ -259,6 +261,58 @@ class Fishing:
         return caught_fish
 
 
+    def draw_bobber(self, screen, player_center, cast_target, camera_offset):
+        #Arc
+
+        if cast_target is None or not (self.is_casting or self.is_fishing):
+            return
+
+        cam_x, cam_y = camera_offset
+        land_x = cast_target[0] - cam_x
+        land_y = cast_target[1] - cam_y
+        start_x, start_y = player_center
+
+        #0 to 1 over 0.4 seconds
+
+        elapsed = min(
+            1.0,
+            (pygame.time.get_ticks() - self.toss_start_time) / 400
+        )
+
+        arc_height = 60 * 4 * elapsed * (1 - elapsed)
+        bob_x = start_x + (land_x - start_x) * elapsed
+        bob_y = start_y + (land_y - start_y) * elapsed - arc_height
+
+        if elapsed >= 1.0:
+            bob_y += math.sin(pygame.time.get_ticks() / 250) * 4
+
+        arc_points = []
+        steps = 20
+
+        for interval in range(steps + 1):
+            progress = elapsed * interval / steps
+            x = start_x + (land_x - start_x) * progress
+            y = start_y + (land_y - start_y) * progress - 240 * progress * (1-progress)
+            
+            arc_points.append((round(x), round(y)))
+
+        pygame.draw.lines(
+            screen,
+            (230,230,230),
+            False,
+            arc_points,
+            2
+        )
+        pygame.draw.circle(
+            screen, 
+            (255, 80, 80), 
+            (round(bob_x),
+            round(bob_y)), 
+            6
+        )
+
+
+
     def draw(self, screen):
         if not self.is_fishing:
             return
@@ -299,6 +353,7 @@ class Fishing:
 
         
         self.is_casting = True
+        self.toss_start_time = pygame.time.get_ticks()
         self.cast_time_prompt = pygame.time.get_ticks() + 200
         
     def update(self):

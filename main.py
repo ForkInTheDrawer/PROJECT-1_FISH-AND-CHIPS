@@ -4,7 +4,6 @@ import pygame
 import json
 import os
 import subprocess
-import math
 import sys
 
 
@@ -1212,41 +1211,13 @@ def main():
 
 
         #--------------------------------------#
-        #NOTE: CASTING SYSTEM (The one where u toss the hook) + will put this in fishing.py later
-
-        if cast_target is not None and(
-            fishing_system.is_casting or fishing_system.is_fishing
-        ):
-            land_x = cast_target[0] - round(camera_offset_x)
-            land_y = cast_target[1] - round(camera_offset_y)
-            start_x, start_y = player.center
-
-            #Randomized
-            time = min(1.0, (pygame.time.get_ticks() - toss_start_time) / 400)
-
-                #Arc (for toss)
-            arc_height = 60 * 4 * time * (1 - time)
-            bob_x = start_x + (land_x - start_x) * time
-            bob_y = start_y + (land_y - start_y) * time - arc_height
-            if time >= 1.0:
-                bob_y += math.sin(pygame.time.get_ticks() / 250) * 4
-
-            pygame.draw.circle(
-                screen, (255, 80, 80), (round(bob_x), round(bob_y)), 6
-            )
-
-            arc_points = []
-            steps = 20
-
-            for interval in range(steps + 1):
-                progress = time * interval / steps
-                x = start_x + (land_x - start_x) * progress
-                y = start_y + (land_y - start_y) * progress - 240 * progress * (1 - progress)
-                arc_points.append((round(x), round(y)))
-
-            pygame.draw.lines(screen, (230, 230, 230), False, arc_points, 2)
-            pygame.draw.circle(screen, (255, 80, 80), (round(bob_x), round(bob_y)), 6)
-
+        #NOTE: BOBBER (drawn from fishing.py)
+        fishing_system.draw_bobber(
+            screen,
+            player.center,
+            cast_target,
+            (round(camera_offset_x), round(camera_offset_y))
+        )
 
         #NOTE: GUIS
 
