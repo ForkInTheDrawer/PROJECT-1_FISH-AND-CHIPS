@@ -391,31 +391,14 @@ def main():
             ):
             #DRAGGING EQUIPMENT SLOT:
                 if dragging_equipment_slot is not None:
-                    window_rect = pygame.Rect(
-                        0,0,
-                        inventory_window.width,
-                        inventory_window.height
+                    inventory_events.handle_equipment_release(
+                        event,
+                        inventory_window,
+                        player_data,
+                        screen,
+                        dragging_equipment_slot,
+                        sell_notifications
                     )
-                    window_rect.center = screen.get_rect().center
-                    target_slot = inventory_window.gear_window.get_slot_index_at_pos(
-                        event.pos,
-                        window_rect
-                    )
-                    if (
-                        target_slot is not None
-                        and not player_data.valid_change_equipment(dragging_equipment_slot)
-                    ):
-                        sell_notifications.add_notif(
-                            message = "Free Up Backpack Slots First!",
-                            border_color = (255, 70, 70),
-                            shake = True
-                        )
-                    else:
-                        inventory_window.gear_window.unequip_item(
-                            player_data,
-                            dragging_equipment_slot,
-                            target_slot
-                        )
                     dragging_equipment_slot = None
 
 

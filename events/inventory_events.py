@@ -29,3 +29,40 @@ def handle_lock_click(event, inventory_window, player_data, screen):
         player_data.save_inventory()
 
 
+def handle_equipment_release(
+        event,
+        inv_window,
+        player_data,
+        screen,
+        equipment_slot,
+        sell_notifications
+):
+    window_rect = pygame.Rect(
+        0,0,
+        inv_window.width,
+        inv_window.height
+    )
+
+    window_rect.center = screen.get_rect().center
+    target_slot = inv_window.gear_window.get_slot_index_at_pos(
+        event.pos,
+        window_rect
+    )
+
+    if (
+        target_slot is not None
+        and not player_data.valid_change_equipment(equipment_slot)
+
+    ):
+        sell_notifications.add_notif(
+            message = "My Backpack is Full...",
+            border_color = (255, 70,70),
+            shake = True
+        )
+        
+    else:
+        inv_window.gear_window.unequip_item(
+            player_data,
+            equipment_slot,
+            target_slot
+        )
