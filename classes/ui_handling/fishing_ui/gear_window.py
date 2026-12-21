@@ -330,6 +330,17 @@ class GearWindow:
             details_font = pygame.font.Font(None, 20)
             text_x = panel_rect.x + 12
             text_y = panel_rect.y + 55
+            detail_icon = get_item_icon(str(selected_item.get("name", "")), 2)
+
+            if detail_icon is not None:
+                screen.blit(
+                    detail_icon,
+                    detail_icon.get_rect(
+                        midtop = (panel_rect.centerx, panel_rect.y + 35)
+                    )
+                )
+                text_y = panel_rect.y + 105
+
             max_width = panel_rect.width - 24
             line_height = 23
 

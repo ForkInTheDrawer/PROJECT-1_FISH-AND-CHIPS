@@ -9,6 +9,7 @@ a = Analysis(
     ('data/fishies.json', 'data'),
     ('data/gear_items.json', 'data'),
     ('projects/MyIsland.fnc', 'projects'),
+    ('assets/icons', 'assets/icons'),
 ],
     hiddenimports=[],
     hookspath=[],

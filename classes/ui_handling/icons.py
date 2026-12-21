@@ -1,4 +1,8 @@
+#Acts as an Icon loader.
+
 import pygame
+
+from utility_manager import resource_path
 
 ITEM_ICON_PATHS = {
     "Starter Rod" : "assets/icons/starter_rod_icon.png"
@@ -18,7 +22,9 @@ def get_item_icon(item_name, scale = 1.5):
 
     if path is not None:
         try:
-            icon = pygame.image.load(path).convert_alpha()
+            icon = pygame.image.load(
+                str(resource_path(path))
+                ).convert_alpha()
             if scale != 1:
                 icon = pygame.transform.scale(
                     icon,
