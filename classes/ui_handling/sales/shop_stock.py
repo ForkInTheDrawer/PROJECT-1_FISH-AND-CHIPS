@@ -23,6 +23,20 @@ def roll_in_stock(rarity):
     chance = RARITY_STOCK_CHANCE.get(str(rarity).upper(), 0)
     return random.uniform(0,100) < chance
 
+CONSUMABLE_STOCK_RANGE = {
+    "COMMON" : (2, 5),
+    "RARE" : (1, 5),
+    "EPIC": (1, 3),
+    "LEGENDARY" : (1, 1) 
+}
+
+def roll_consumable_stock(rarity):
+    low, high = CONSUMABLE_STOCK_RANGE.get(
+        str(rarity).upper(), (1,1)
+    )
+    return random.randint(low, high)
+
+
 
 class ShopStock:
     def __init__(self):
@@ -100,7 +114,8 @@ class ShopStock:
             "amount": template.get("Amount", 1),
             "duration" : template.get("Duration", 0),
             "price": template.get("Price", 0),
-            "quantity": 1            
+            "quantity": 1,
+            "stock_left" : roll_consumable_stock(template.get("Rarity", "Common"))
             }
 
     def generate_stock(self):
