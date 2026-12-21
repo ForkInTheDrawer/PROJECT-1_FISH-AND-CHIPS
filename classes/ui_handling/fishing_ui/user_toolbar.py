@@ -137,12 +137,22 @@ class Toolbar:
                     True,
                     self.text_color
                 )
-                screen.blit(
-                    item_text,
-                    item_text.get_rect(
-                        center = draw_rect.center
+
+                if item_name == "Starter Rod":
+                    screen.blit(
+                        self.starter_rod_icon,
+                        self.starter_rod_icon.get_rect(
+                            center = draw_rect.center
+                        )
                     )
-                )
+
+                else:
+                    screen.blit(
+                        item_text,
+                        item_text.get_rect(
+                            center = draw_rect.center
+                        )
+                    )
 
                 if str(item.get("category", "")).upper() in {
                     "CONSUMABLE",

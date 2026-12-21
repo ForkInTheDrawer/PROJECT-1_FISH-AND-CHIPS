@@ -1,6 +1,7 @@
 # Gear system from inventory system (done to make gear system clearer + easier to maintain)
 
 import pygame
+from classes.ui_handling.icons import get_item_icon
 
 class GearWindow:
     def draw(self, screen, window_rect, 
@@ -221,25 +222,34 @@ class GearWindow:
                 name_text = fit_text(item_name, name_font, slot_width - 10)
                 category_text = fit_text(item_category, detail_font, slot_width - 10)
 
-                screen.blit(
-                    name_text,
-                    name_text.get_rect(
-                        center = (
-                            slot_rect.centerx,
-                            slot_rect.y + 25
-                        )
-                    )
-                )
 
-                screen.blit(
-                    category_text,
-                    category_text.get_rect(
-                        center = (
-                            slot_rect.centerx,
-                            slot_rect.y + 50
+                item_icon = get_item_icon(item_name, 2)
+
+                if item_icon is not None:
+                    screen.blit(
+                        item_icon,
+                        item_icon.get_rect(center = slot_rect.center)
+                    )
+                else:
+                    screen.blit(
+                        name_text,
+                        name_text.get_rect(
+                            center = (
+                                slot_rect.centerx,
+                                slot_rect.y + 25
+                            )
                         )
                     )
-                )
+
+                    screen.blit(
+                        category_text,
+                        category_text.get_rect(
+                            center = (
+                                slot_rect.centerx,
+                                slot_rect.y + 50
+                            )
+                        )
+                    )
 
                 quantity = int(item.get("quantity", 1))
                 if quantity > 1:
@@ -393,42 +403,37 @@ class GearWindow:
             return
 
         mouse_x, mouse_y = pygame.mouse.get_pos()
+        drag_icon = get_item_icon(str(dragged_item.get("name", "")))
 
-        # The position where the floating card is in + its size
-        card_rect = pygame.Rect(
-            mouse_x + 12,
-            mouse_y + 12,
-            115,
-            54
+        if drag_icon is None:
+            drag_font = pygame.font.Font(None, 16)
+            drag_contents = drag_font.render(
+                str(dragged_item.get("name", "Unknown")),
+                True,
+                text_color
+            )
+        else:
+            drag_contents = drag_icon
+
+        card_rect = drag_contents.get_rect(
+            topleft = (mouse_x + 12, mouse_y +12)
         )
 
         pygame.draw.rect(
             screen,
             (25, 62, 76),
             card_rect,
-            border_radius= 7
+            border_radius = 7
         )
+        screen.blit(drag_contents, card_rect)
 
         pygame.draw.rect(
             screen,
             (61, 151, 225),
             card_rect,
             2,
-            border_radius= 7
+            border_radius=7
         )
-
-        drag_font = pygame.font.Font(None, 15)
-        item_name = str(dragged_item.get("name", "Unknown"))
-
-        while item_name and drag_font.size(item_name)[0] > card_rect.width - 12:
-            item_name += "..."
-        drag_text = drag_font.render(item_name, True, text_color)
-
-        screen.blit(
-            drag_text,
-            drag_text.get_rect(center = card_rect.center)
-        )
-
 
     def get_slot_index_at_pos(self, mouse_pos, window_rect):
         slot_width = 76
