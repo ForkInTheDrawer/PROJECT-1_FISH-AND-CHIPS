@@ -79,6 +79,13 @@ START HERE:
 - Updated Map
 - Map Expansion
 
+- Catch Fish Minigame 
+    - Phase 1: Casting
+        * Replace "Press E to fish!" With "Click on the water to fish!"
+            * After that happens, your fishing rod's hook and bob will get toss into the water, before settling in the clicked spot.
+    - Phase 2: Waiting
+        * "Waiting for fish" prompt, while the rod's hook and bobber bobs in the water
+
 
 ### Work In Progress:
 
@@ -103,12 +110,6 @@ START HERE:
     | "Ice Box" | +20 slots | $ 2500 |
 
 - Catch Fish Minigame 
-    - Phase 1: Casting
-        * Replace "Press E to fish!" With "Click on the water to fish!"
-            * After that happens, your fishing rod's hook and bob will get toss into the water, before settling in the clicked spot.
-
-    - Phase 2: Waiting
-        * "Waiting for fish" prompt, while the rod's hook and bobber bobs in the water
 
     - Phase 3: Minigame
     * I need ideas on what the minigame is.
@@ -125,15 +126,11 @@ START HERE:
 
             b. Cutscene Plays (Nothing yet in mind)
 
-
-
-### Future Task:
 - Zoom In Zoom out via scroll wheel (MAX: 50% closer, 50% further.)
 
 - Cursor/aim offset when rod is equipped (Place cursor further out to activate. limit is 300 pixels away from your character.)
 
 - Add a Main Menu
-
 
 - Add Limited Stocks (on shops)
     Consumables:
@@ -142,10 +139,16 @@ START HERE:
     * Epic - 3-5 stocks
     * Legendary- 1 stock
 
+### Future Task:
 
 
 
-- Add Icons on the screen
+
+
+
+
+
+- Add Clickable Icons on the screen
     * UI:
         1. Inventory
         2. Caught fish Index
