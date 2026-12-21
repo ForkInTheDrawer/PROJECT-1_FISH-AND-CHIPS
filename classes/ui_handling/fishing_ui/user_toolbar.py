@@ -27,6 +27,16 @@ class Toolbar:
         self.font = pygame.font.Font(None, 22)
         self.item_font = pygame.font.Font(None, 18)
 
+        #NOTE: STARTER ROD TESTING ICON.
+
+        rod_icon = pygame.image.load(
+            "assets/icons/starter_rod_icon.png"
+        ).convert_alpha()
+        self.starter_rod_icon = pygame.transform.scale(
+            rod_icon,
+            (rod_icon.get_width() * 2, rod_icon.get_height() * 2)
+        )
+
     def select_slot(self, index):
         if not 0 <= index < 5:
             return
