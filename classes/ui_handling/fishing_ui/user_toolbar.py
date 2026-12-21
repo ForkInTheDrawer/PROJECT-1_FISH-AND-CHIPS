@@ -4,6 +4,7 @@ import pygame
 
 from classes.animations import easing
 from classes.animations.animation import Animation
+from classes.ui_handling.icons import get_item_icon
 
 class Toolbar:
     def __init__(self, slot_size = 68, slot_gap = 8):
@@ -27,15 +28,7 @@ class Toolbar:
         self.font = pygame.font.Font(None, 22)
         self.item_font = pygame.font.Font(None, 18)
 
-        #NOTE: STARTER ROD TESTING ICON.
 
-        rod_icon = pygame.image.load(
-            "assets/icons/starter_rod_icon.png"
-        ).convert_alpha()
-        self.starter_rod_icon = pygame.transform.scale(
-            rod_icon,
-            (rod_icon.get_width() * 2, rod_icon.get_height() * 2)
-        )
 
     def select_slot(self, index):
         if not 0 <= index < 5:
@@ -138,10 +131,11 @@ class Toolbar:
                     self.text_color
                 )
 
-                if item_name == "Starter Rod":
+                toolbar_icon = get_item_icon(item_name, 2)
+                if toolbar_icon is not None:
                     screen.blit(
-                        self.starter_rod_icon,
-                        self.starter_rod_icon.get_rect(
+                        toolbar_icon,
+                        toolbar_icon.get_rect(
                             center = draw_rect.center
                         )
                     )

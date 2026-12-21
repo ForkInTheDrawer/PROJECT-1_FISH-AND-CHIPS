@@ -405,35 +405,62 @@ class GearWindow:
         mouse_x, mouse_y = pygame.mouse.get_pos()
         drag_icon = get_item_icon(str(dragged_item.get("name", "")))
 
-        if drag_icon is None:
-            drag_font = pygame.font.Font(None, 16)
+        if drag_icon is not None:
+            card_rect = pygame.Rect(
+                mouse_x + 12,
+                mouse_y + 12,
+                drag_icon.get_width() + 4,
+                drag_icon.get_height() + 4
+            )
+            drag_contents = drag_icon
+            contents_rect = drag_icon.get_rect(
+                center = card_rect.center
+            )
+
+
+
+        else:
+            card_rect = pygame.Rect(
+                mouse_x + 12,
+                mouse_y + 12,
+                115,
+                54
+            )
+
+            drag_font = pygame.font.Font(None, 15)
+            item_name = str(dragged_item.get("name", "Unknown"))
+
+            while item_name and drag_font.size(item_name + "...")[0] > card_rect.width - 12:
+                item_name = item_name [:-1]
+
+            if item_name != str(dragged_item.get("name", "Unknown")):
+                item_name += "..."
+
             drag_contents = drag_font.render(
-                str(dragged_item.get("name", "Unknown")),
+                item_name,
                 True,
                 text_color
             )
-        else:
-            drag_contents = drag_icon
-
-        card_rect = drag_contents.get_rect(
-            topleft = (mouse_x + 12, mouse_y +12)
-        )
-
+            contents_rect = drag_contents.get_rect(
+                center = card_rect.center
+            )
         pygame.draw.rect(
             screen,
             (25, 62, 76),
             card_rect,
             border_radius = 7
         )
-        screen.blit(drag_contents, card_rect)
+
+        screen.blit(drag_contents, contents_rect)
 
         pygame.draw.rect(
             screen,
             (61, 151, 225),
             card_rect,
             2,
-            border_radius=7
+            border_radius= 7
         )
+
 
     def get_slot_index_at_pos(self, mouse_pos, window_rect):
         slot_width = 76
