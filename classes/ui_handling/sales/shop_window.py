@@ -82,7 +82,10 @@ class ShopWindow:
 
         for index, item_rect in self.scroll_list.get_visible_rows():
             item = self.stock[index]
-            in_stock = item.get("in_stock", True)
+            in_stock = (
+                item.get("in_stock", True)
+                and item.get("stock_left", 1) > 0
+            )
 
             #Available/Unavailable items formatting:
             if in_stock:
@@ -128,6 +131,22 @@ class ShopWindow:
             )
 
             screen.blit(name, (item_rect.x + 12, item_rect.y + 10))
+            #STOCK COUNTER!!!
+
+            if "stock_left" in item:
+                stock_text = self.small_font.render(
+                    f"Stock:{item['stock_left']}",
+                    True,
+                    name_color
+                )
+                screen.blit(
+                    stock_text,
+                    stock_text.get_rect(
+                        topright = (item_rect.right - 15, item_rect.y + 10)
+                    )
+                )
+
+
             screen.blit(rarity, (item_rect.x + 12, item_rect.y + 36))
             screen.blit(stats, (item_rect.x + 12, item_rect.y + 62))
             screen.blit(
@@ -183,11 +202,13 @@ class ShopWindow:
             if index is not None:
                 item = self.stock[index]
 
-                if item.get("in_stock", True):
+                sold_out = item.get("stock_left", 1 ) <= 0
+
+                if item.get("in_stock", True) and not sold_out:
                     return {
                         key: value
                         for key, value in item.items()
-                        if key != "in_stock"
+                        if key not in  ("in_stock", "stock_left")
                     }
         return None
 

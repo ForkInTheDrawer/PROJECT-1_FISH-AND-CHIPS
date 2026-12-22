@@ -99,7 +99,8 @@ class ShopStock:
             "description": template.get("Description", ""),
             "stats": rolled_stats,
             "price": template.get("Price", 0),
-            "quantity": 1            
+            "quantity": 1,
+            "stock_left" : 1
         }
 
     def generate_consumable(self, item_name):

@@ -822,6 +822,18 @@ def main():
                             elif player_data.add_to_inventory(item_to_buy) is not False:
                                 player_data.cash -= item_to_buy["price"]
                                 player_data.save_inventory()
+
+                                for shop_item in shop_stock.stock:
+                                    if (
+                                        shop_item["name"] == item_to_buy["name"]
+                                        and shop_item.get("category") == item_to_buy.get("category")
+                                        and "stock_left" in shop_item
+                                    ):
+                                        shop_item["stock_left"] -= 1
+                                        break
+                                shop_stock.save_state()
+
+
                                 sell_notifications.add_notif(
                                     message=f"Purchased {item_to_buy['name']}!",
                                     border_color=(70, 200, 120)
