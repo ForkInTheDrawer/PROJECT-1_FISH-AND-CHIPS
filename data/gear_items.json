@@ -75,7 +75,7 @@
             }
         },
 
-        "BACKPACKS" : {
+        "BACKPACK" : {
                 "Satchel" : {
                     "Rarity" : "Common",
                     "Description" : "A small bag with a few Extra Pockets.",

@@ -204,6 +204,7 @@ class InventoryWindow:
                 "BOOTS",
                 "GEAR",
                 "FISHING ROD",
+                "BACKPACK",
                 "CONSUMABLE",
                 "CONSUMABLES"
             }
