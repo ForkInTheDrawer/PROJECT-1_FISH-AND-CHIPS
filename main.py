@@ -266,6 +266,7 @@ def main():
     manual_zoom = 1.0 #Set by scroll Wheel
     camera_offset_x = 0
     camera_offset_y = 0
+    aim_offset = pygame.Vector2(0,0) #Camera Aiming Kinda like in Project Zomboid
 
     def has_equipped_rod():
         rod = player_data.inventory["toolbar_slots"][0]
@@ -1189,6 +1190,29 @@ def main():
             player_pos.y + player.height /2 - view_height /2
         )
 
+        #NOTE: AIM OFFSET
+        target_aim = pygame.Vector2(0,0)
+        menu_open = inventory_open or shop_open or sell_menu_open or sell_confirmation
+
+        if has_equipped_rod() and not menu_open:
+            from_center = (
+                pygame.Vector2(pygame.mouse.get_pos())
+                - pygame.Vector2(WIDTH/2, HEIGHT/2)
+            )
+            distance = from_center.length()
+
+            if distance > 350: #Dead zone AKA wont be affected
+                from_center.scale_to_length(
+                    min(300,
+                    (distance - 350) * 0.2)
+                )
+                target_aim = from_center
+
+        aim_offset += (target_aim - aim_offset) * min(1.0, dt * 2.5)
+        camera_offset_x += aim_offset.x
+        camera_offset_y += aim_offset.y
+
+
         #NOTE: THE NEW MAP (tiles and objects from the editor)
         world.draw_tiles(
             world_surface, round(camera_offset_x), 
@@ -1202,7 +1226,10 @@ def main():
             )
 
         #NOTE: Player center.
-        player.center =  (view_width // 2, view_height // 2)
+        player.center =  (
+            view_width // 2 - round(aim_offset.x),
+            view_height // 2 - round(aim_offset.y)
+        )
         player_color = (255, 0, 0)
         pygame.draw.rect(world_surface, player_color, player)
 
