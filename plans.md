@@ -78,14 +78,13 @@ START HERE:
 - Show "Waiting for fish..." During the waiting phase.
 - Updated Map
 - Map Expansion
-
 - Catch Fish Minigame 
     - Phase 1: Casting
         * Replace "Press E to fish!" With "Click on the water to fish!"
             * After that happens, your fishing rod's hook and bob will get toss into the water, before settling in the clicked spot.
     - Phase 2: Waiting
         * "Waiting for fish" prompt, while the rod's hook and bobber bobs in the water
-
+- Add Limited Stocks (on shops)
 
 ### Work In Progress:
 
@@ -132,21 +131,12 @@ START HERE:
 
 - Add a Main Menu
 
-- Add Limited Stocks (on shops)
-    Consumables:
-    * Common - 5 to 10 stocks
-    * Rare - 3-5 stocks
-    * Epic - 3-5 stocks
-    * Legendary- 1 stock
+
+
+
+
 
 ### Future Task:
-
-
-
-
-
-
-
 
 - Add Clickable Icons on the screen
     * UI:

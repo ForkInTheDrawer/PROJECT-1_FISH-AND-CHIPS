@@ -7,6 +7,9 @@ from .fish_sectors import FISH_SECTORS
 from enum import Enum
 
 
+from classes.animations import easing
+
+
 class Item_Category(Enum):
     FISH = "FISH"
     SCRAP = "SCRAP"
@@ -29,6 +32,8 @@ class Fishing:
         self.duration = 0
         self.cast_time_prompt = 0
         self.toss_start_time = 0
+        self.bite_time = None
+        self.bite_font = pygame.font.Font(None, 72)
 
         self.waiting_font = pygame.font.Font(None, 32)
 
@@ -311,6 +316,34 @@ class Fishing:
             6
         )
 
+        # "!" Signal
+
+        if self.bite_time is not None:
+            elapsed = max(
+                0,
+                (pygame.time.get_ticks() - self.bite_time) / 300
+            )
+            progress = min(elapsed, 1.0)
+
+            eased = easing.ease_out_back(progress)
+            scale = 0.35 + 0.65 * (eased + 2 * max(0, eased - 1))
+            rise = 20 * easing.ease_out(progress)
+
+            mark = self.bite_font.render("!", True, (255, 220, 60))
+            scaled_size = (
+                max(1, round(mark.get_width() * scale)),
+                max(1, round(mark.get_height() * scale))
+            )
+
+            mark = pygame.transform.smoothscale(mark, scaled_size)
+            mark_rect = mark.get_rect(
+                midbottom = (
+                    start_x,
+                    start_y - 30 - round(rise)
+                )
+            )
+            screen.blit(mark, mark_rect)
+
 
 
     def draw(self, screen):
@@ -353,6 +386,7 @@ class Fishing:
 
         
         self.is_casting = True
+        self.bite_time = None
         self.toss_start_time = pygame.time.get_ticks()
         self.cast_time_prompt = pygame.time.get_ticks() + 200
         
@@ -399,9 +433,15 @@ class Fishing:
         elif self.is_fishing:
             elapsed_time = (current_time -self.start_time) / 1000
 
-            if elapsed_time >= self.duration:
+            if self.bite_time is None:
+                if elapsed_time >= self.duration:
+                    self.bite_time = current_time
+
+            elif current_time - self.bite_time >= 800:
+                self.bite_time = None
                 self.is_fishing = False
                 return True
+            
 
 
         return False
