@@ -347,7 +347,7 @@ class Fishing:
 
 
     def draw(self, screen):
-        if not self.is_fishing:
+        if not self.is_fishing or self.bite_time is not None:
             return
 
         pill_rect = pygame.Rect(

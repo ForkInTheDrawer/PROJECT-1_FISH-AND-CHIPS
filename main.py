@@ -261,6 +261,9 @@ def main():
     last_inv_save = 0
     ROD_LINE_LENGTH = 350
     last_line_warning = -10000 #Equals to 10 seconds
+    
+    camera_zoom = 1.0 #1 is normal, higher = zoomed in
+    manual_zoom = 1.0 #Set by scroll Wheel
     camera_offset_x = 0
     camera_offset_y = 0
 
@@ -342,6 +345,11 @@ def main():
         
         fish_market.market.update()
 
+        #CAMERA ZOOM ANIMATION
+        bite_zoom = 1.1 if fishing_system.bite_time is not None else 1.0
+        target_zoom = min(1.5, manual_zoom * bite_zoom)
+        camera_zoom += (target_zoom - camera_zoom) * min(1.0, dt * 8)
+
         if casting_minigame is not None:
             casting_minigame.update(dt)
 
@@ -378,6 +386,12 @@ def main():
 
             if event.type == pygame.QUIT:
                 game_running = False
+
+            elif(
+                event.type == pygame.MOUSEWHEEL
+                and not (inventory_open or shop_open or sell_menu_open or sell_confirmation)
+            ):
+                manual_zoom = min(1.5, max(0.8, manual_zoom + event.y * 0.1))
 
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:
                 if not manual_sell_mode:
@@ -942,8 +956,8 @@ def main():
                 and not sell_confirmation
                 and casting_minigame is None
             ):
-                click_world_x = event.pos[0] + round(camera_offset_x)
-                click_world_y = event.pos[1] + round(camera_offset_y)
+                click_world_x = round(event.pos[0] / camera_zoom + camera_offset_x)
+                click_world_y = round(event.pos[1] / camera_zoom + camera_offset_y)
 
                 held_item = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
                 held_consumable = (
@@ -1155,35 +1169,46 @@ def main():
 
         #NOTE: WATER BACKGROUND
         screen.fill(MENU_BACKGROUND_COLOR) 
+
+
         
+        #NOTE: WORLD SURFACE (for zooming in and out)
+        view_width = round(WIDTH/camera_zoom)
+        view_height = round(HEIGHT/camera_zoom)
+        world_surface = pygame.Surface((view_width, view_height))
+        world_surface.fill(MENU_BACKGROUND_COLOR)
+
+
 
         #NOTE: CAMERA OFFSET
         camera_offset_x = (
-            player_pos.x + player.width /2 - WIDTH / 2
+            player_pos.x + player.width /2 - view_width / 2
         )
 
         camera_offset_y = (
-            player_pos.y + player.height /2 - HEIGHT /2
+            player_pos.y + player.height /2 - view_height /2
         )
 
         #NOTE: THE NEW MAP (tiles and objects from the editor)
         world.draw_tiles(
-            screen, round(camera_offset_x), 
+            world_surface, round(camera_offset_x), 
             round(camera_offset_y))
+        
         world.draw_objects(
-            screen,
+            world_surface,
             round(camera_offset_x),
             round(camera_offset_y),
             over_player = False
             )
 
         #NOTE: Player center.
-        player.center =  (WIDTH //2 , HEIGHT //2)
+        player.center =  (view_width // 2, view_height // 2)
         player_color = (255, 0, 0)
-        pygame.draw.rect(screen, player_color, player)
+        pygame.draw.rect(world_surface, player_color, player)
+
 
         world.draw_objects(
-            screen, 
+            world_surface, 
             round(camera_offset_x), 
             round(camera_offset_y),
             over_player = True)
@@ -1192,11 +1217,19 @@ def main():
         #--------------------------------------#
         #NOTE: BOBBER (drawn from fishing.py)
         fishing_system.draw_bobber(
-            screen,
+            world_surface,
             player.center,
             cast_target,
             (round(camera_offset_x), round(camera_offset_y))
         )
+
+        if camera_zoom == 1.0:
+            screen.blit(world_surface, (0,0))
+        else:
+            screen.blit(
+                pygame.transform.scale(world_surface, (WIDTH, HEIGHT)),
+                (0,0)
+            )
 
         #NOTE: GUIS
 
