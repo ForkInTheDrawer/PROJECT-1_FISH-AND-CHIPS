@@ -72,6 +72,10 @@ class player:
             "Boots": None        
             })
 
+        #Older items before new update That doesnt have a backpack slot yet
+
+        inventory_dict["equipped_gear"].setdefault("Backpack", None)
+
         inventory_dict.setdefault("toolbar_slots", [
             {
                 "name" : "Starter Rod",
@@ -227,6 +231,7 @@ class player:
             "BOOTS",
             "GEAR",
             "FISHING ROD",
+            "BACKPACK",
             "CONSUMABLE",
             "CONSUMABLES"
         }

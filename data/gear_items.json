@@ -50,7 +50,7 @@
         "RING" : {
             "Merchant Ring" : {
                 "Description" : "A Luxurious steel-alloy ring. Buyers pay more to see it.",
-                "Rarity" : "Epic",
+                "Rarity" : "Rare",
                 "Stats" : {
                     "Selling Value" : {
                         "Randomized" : true,
@@ -74,6 +74,43 @@
                 "Price" : 100
             }
         },
+
+        "BACKPACKS" : {
+                "Satchel" : {
+                    "Rarity" : "Common",
+                    "Description" : "A small bag with a few Extra Pockets.",
+                    "Stats" : {
+                        "Slot Increase" : "+5"
+                    },
+                    "Price" : 100
+                },
+                "Medium Backpack" : {
+                    "Rarity" : "Rare",
+                    "Description" : "A sturdy pack with room for a ",
+                    "Stats" : {
+                        "Slot Increase" : "+10"
+                    },
+                    "Price" : 500
+                },
+                "Large Backpack" : {
+                    "Rarity" : "Rare",
+                    "Description" : "A bigger pack enough to hide a 3 bowling balls!",
+                    "Stats" : {
+                        "Slot Increase" : "+12"
+                    } ,
+                    "Price" : 750
+                },
+                "Ice Box" : {
+                    "Rarity" : "Legendary",
+                    "Description" : "Keeps your catch fresh and delicious!",
+                    "Stats" : {
+                        "Slot Increase" : "+15"
+                    },
+                    "Price" : 2500
+                }
+        },
+
+
         "BOOTS" : {
             "Study Boots" : {
                 "Rarity" : "Common",
