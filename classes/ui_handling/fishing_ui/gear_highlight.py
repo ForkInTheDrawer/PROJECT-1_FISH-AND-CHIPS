@@ -64,7 +64,8 @@ class GearHighlight:
             "HEAD" : 0,
             "BODY" : 1,
             "RING" : 2,
-            "BOOTS" : 3
+            "BOOTS" : 3,
+            "BACKPACK" : 4
         }
         
         #Matching valid slot system

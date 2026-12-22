@@ -86,7 +86,7 @@
                 },
                 "Medium Backpack" : {
                     "Rarity" : "Rare",
-                    "Description" : "A sturdy pack with room for a ",
+                    "Description" : "A sturdy pack with room for 10 more fishes!",
                     "Stats" : {
                         "Slot Increase" : "+10"
                     },
@@ -94,7 +94,7 @@
                 },
                 "Large Backpack" : {
                     "Rarity" : "Rare",
-                    "Description" : "A bigger pack enough to hide a 3 bowling balls!",
+                    "Description" : "A bigger pack enough to hide 12 fishes!",
                     "Stats" : {
                         "Slot Increase" : "+12"
                     } ,
@@ -102,7 +102,7 @@
                 },
                 "Ice Box" : {
                     "Rarity" : "Legendary",
-                    "Description" : "Keeps your catch fresh and delicious!",
+                    "Description" : "Keeps your catch fresh and delicious! It's heavy though.",
                     "Stats" : {
                         "Slot Increase" : "+15"
                     },

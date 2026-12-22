@@ -641,14 +641,14 @@ class GearWindow:
         )
 
         slot_width = 68
-        slot_height = 65
-        slot_gap = 8
+        slot_height = 56
+        slot_gap = 6
 
         slot_start_y = panel_rect.centery - (
-            (4 * slot_height + 3 * slot_gap) // 2
+            (5 * slot_height + 4 * slot_gap) // 2
         )
 
-        equipment_slots = ["Head", "Body", "Ring", "Boots"]
+        equipment_slots = ["Head", "Body", "Ring", "Boots", "Backpack"]
 
         for index, slot_name in enumerate(equipment_slots):
             slot_rect = pygame.Rect(
