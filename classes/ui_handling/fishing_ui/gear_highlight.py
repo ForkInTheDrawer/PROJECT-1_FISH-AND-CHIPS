@@ -88,11 +88,11 @@ class GearHighlight:
                 350
             )
             slot_width = 68
-            slot_height = 65
-            slot_gap = 8
+            slot_height = 56
+            slot_gap = 6
 
             slot_start_y = panel_rect.centery - (
-                (4 * slot_height + 3 * slot_gap) // 2
+                (5 * slot_height +43 * slot_gap) // 2
             )
 
             slot_index = equipment_slots[category]
