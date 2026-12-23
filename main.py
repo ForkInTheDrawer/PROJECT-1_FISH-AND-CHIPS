@@ -828,7 +828,25 @@ def main():
                     if sell_confirmation_action == "buy":
                         if pending_purchase is not None:
                             item_to_buy = dict(pending_purchase)
-                            if player_data.cash < item_to_buy["price"]:
+
+                            #Placeable Limits
+                            owned_count = sum(
+                                int(item.get("quantity", 1))
+                                for item in player_data.inventory["plr_inv"]
+                                if item.get("name") == item_to_buy["name"]
+                            )
+                            max_owned = (
+                                shop_stock.item_data.get("PLACEABLES", {}).get(item_to_buy["name"], {}).get("Max Owned")
+                            )
+
+                            if max_owned is not None and owned_count >= max_owned:
+                                sell_notifications.add_notif(
+                                    message = f"You can only own {max_owned} {item_to_buy['name']}s!",
+                                    border_color = (255, 70, 70),
+                                    shake = True
+                                )
+
+                            elif player_data.cash < item_to_buy["price"]:
                                 sell_notifications.add_notif(
                                     message="Not enough cash!",
                                     border_color=(255, 70, 70),
