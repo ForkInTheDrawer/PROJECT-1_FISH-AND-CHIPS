@@ -23,7 +23,7 @@ class ShopWindow:
                 self.rect.width - 100,
                 self.rect.height - 200
             ),
-            row_height = 90
+            row_height = 110
         )
         self.scroll_list.set_row_count(len(self.stock))
 
@@ -149,6 +149,26 @@ class ShopWindow:
 
             screen.blit(rarity, (item_rect.x + 12, item_rect.y + 36))
             screen.blit(stats, (item_rect.x + 12, item_rect.y + 62))
+
+            #Description
+
+            description = str(item.get("description", ""))
+            max_width = item_rect.width - 30
+
+            if description:
+                if self.small_font.size(description)[0] > max_width:
+                    shown = description
+                    while shown and self.small_font.size(shown + "...")[0]:
+                        shown = shown[:-1]
+                        description = shown + "..."
+
+                description_y = item_rect.y + (80 if item.get("stats") else 62)
+                description_text = self.small_font.render(
+                    description, True, stats_color
+                )
+
+                screen.blit(description_text, (item_rect.x + 12, description_y))
+
             screen.blit(
                 price,
                 price.get_rect(

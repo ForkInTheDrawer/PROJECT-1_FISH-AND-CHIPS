@@ -57,7 +57,7 @@ class ShopStock:
         #SHOP ROTATION (rotates every 2 mins)
             #NOTE: CHANGE THIS TO CHANGE TIMER COUNT.
         self.restock_seconds = 120
-        self.reroll_cost = 40
+        self.reroll_cost = 10
         self.stock = []
         self.next_restock = 0
 
