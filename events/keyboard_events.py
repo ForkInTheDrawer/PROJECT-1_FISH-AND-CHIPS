@@ -31,7 +31,7 @@ def fishing_key (event, dock, player_world_rect, fish_popup, player_data, fishin
         event.key == pygame.K_e
         and dock.colliderect(player_world_rect)
         and fish_popup is None
-        and len(player_data.inventory["plr_inv"]) < player_data.inventory["maximum_slots"]  
+        and player_data.get_regular_inventory_count() < player_data.get_max_slots()
     ):
         fishing_system.start()
 
