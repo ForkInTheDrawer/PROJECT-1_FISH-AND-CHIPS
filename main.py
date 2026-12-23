@@ -277,6 +277,56 @@ def main():
         )
 
 
+    PLACEMENT_REACH = 250
+
+    def place_held_item(world_x, world_y):
+        held = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
+        if held is None:
+            return
+
+        dx = world_x - player_world_rect.centerx
+        dy = world_y - player_world_rect.centery
+        if (dx * dx + dy * dy) ** 0.5 > PLACEMENT_REACH:
+            sell_notifications.add_notif(
+                message = "Too far to place!",
+                border_color= (255, 70, 70),
+                shake = True
+            )
+            return
+        
+        off_island = not(
+            0 < world_x < world.width and 0 <= world_y < world.height
+        )
+        if (
+            off_island
+            or world.is_water(world_x, world_y)
+            or world.blocked_by_object(world_x, world_y)
+        ):
+            sell_notifications.add_notif(
+                message = "Can't Place that there.",
+                border_color = (255, 70, 70),
+                shake = True
+            )
+            return
+
+        
+        placed_items = player_data.inventory.setdefault("placed_item", [])
+        placed_items.append({
+            "name" : held.get("name"),
+            "category" : held.get("category"),
+            "x" : world_x,
+            "y" : world_y
+        })
+
+        player_data.inventory["toolbar_slots"][toolbar.selected_slot] = None
+        player_data.save_inventory()
+
+        sell_notifications.add_notif(
+            message = f"{held.get('name')} has been placed!",
+            border_color = (70, 200, 120)
+        )
+
+
     def line_warning():
         nonlocal last_line_warning
         now = pygame.time.get_ticks()
@@ -493,6 +543,7 @@ def main():
                                     "RING",
                                     "BOOTS",
                                     "GEAR",
+                                    "PLACEABLE",
                                     "CONSUMABLE",
                                     "CONSUMABLES"
                                 }
@@ -984,9 +1035,18 @@ def main():
                     and str(held_item.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}
                 )
 
-                if held_consumable:
-                    pass
-                
+                held_placable = (
+                    held_item is not None
+                    and str(held_item.get("category", "")).upper() == "PLACEABLE"
+                )
+
+                if held_placable:
+                    place_held_item(click_world_x, click_world_y)
+
+                elif held_consumable:
+                    pass #NOTE: DONT REMOVE THIS PASS CRO
+
+
 
                 elif (
                 world.is_water(click_world_x, click_world_y)

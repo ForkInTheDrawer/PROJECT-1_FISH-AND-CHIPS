@@ -218,6 +218,7 @@ class Toolbar:
                 "RING",
                 "BOOTS",
                 "GEAR",
+                "PLACEABLE",
                 "CONSUMABLE",
                 "CONSUMABLES"
             }
