@@ -361,7 +361,7 @@ class InventoryWindow:
                 pygame.mouse.get_pos(), screen
             )
 
-            for slot_index in range(min(columns*rows, self.slot_count)):
+            for slot_index in range(self.slot_count):
                 column = slot_index % columns
                 row = slot_index // columns
 
