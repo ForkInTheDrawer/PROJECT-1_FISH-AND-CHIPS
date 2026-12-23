@@ -525,7 +525,8 @@ class GearWindow:
             "BOOTS",
             "GEAR",
             "FISHING ROD",
-            "BACKPACK"
+            "BACKPACK",
+            "PLACEABLE"
         }
 
         consumable_categories = {

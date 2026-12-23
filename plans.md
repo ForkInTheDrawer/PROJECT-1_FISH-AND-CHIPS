@@ -95,7 +95,7 @@ START HERE:
     | Consumable Name | Description | Price |
     | --- | --- | --- |
     | "Fish Net" |  Place near the dock. Automatically catches Fishes for you. MAX: 5 fishes | $600 |
-    | "Fish Basket" | A Basket where you can store 5 Fishes. (Placable. Saves upon leaving the game. Acts as chest) | $ 100 |
+    | "Fish Basket" | A Basket where you can store 5 Fishes. (Placeable. Saves upon leaving the game. Acts as chest) | $ 100 |
 
 
     | Backpack Name | Utility | Price |

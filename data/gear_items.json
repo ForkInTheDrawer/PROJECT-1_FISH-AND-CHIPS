@@ -153,7 +153,7 @@
 
         }
     },
-    "PLACABLES" : {
+    "PLACEABLES" : {
         "Fish Basket" : {
             "Rarity" : "Rare",
             "Description" : "Holds 5 Fishes. Left click to Place, E to open, Right click to pick up.",

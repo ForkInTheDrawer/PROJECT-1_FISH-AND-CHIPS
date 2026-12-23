@@ -166,8 +166,9 @@ class InventoryWindow:
             pygame.draw.rect(screen,color,tab_rect, border_radius = 10)
             pygame.draw.rect(screen,self.background_color, tab_rect, 2, border_radius = 10)
 
+            tab_label = "Catches" if tab_name == "Items" else tab_name
             tab_text = self.tab_font.render(
-                tab_name, True, self.text_color
+                tab_label, True, self.text_color
             )
 
             screen.blit(
@@ -205,6 +206,7 @@ class InventoryWindow:
                 "GEAR",
                 "FISHING ROD",
                 "BACKPACK",
+                "PLACEABLE",
                 "CONSUMABLE",
                 "CONSUMABLES"
             }

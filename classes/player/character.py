@@ -232,6 +232,7 @@ class player:
             "GEAR",
             "FISHING ROD",
             "BACKPACK",
+            "PLACEABLE",
             "CONSUMABLE",
             "CONSUMABLES"
         }
