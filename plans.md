@@ -89,9 +89,6 @@ START HERE:
 ### Work In Progress:
 
 
-
-
-
 - Shop Contains this:
     * BEGINNER ISLAND
     
@@ -107,6 +104,13 @@ START HERE:
     | "Medium Backpack" | +10 slots| $ 500 |
     | "Large Backpack" | +15 slots| $900 |
     | "Ice Box" | +20 slots | $ 2500 |
+
+- Add A new tab on the shop
+    TABS:
+    1. Wearables
+    2. Baits
+    3. Utility 
+
 
 - Catch Fish Minigame 
 

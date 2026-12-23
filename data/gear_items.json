@@ -153,5 +153,17 @@
 
         }
     },
-    "SPECIALS" : {}
+    "PLACABLES" : {
+        "Fish Basket" : {
+            "Rarity" : "Rare",
+            "Description" : "Holds 5 Fishes. Left click to Place, E to open, Right click to pick up.",
+            "Capacity" : 5,
+            "Max Owned" : 2,
+            "Price" : 100
+        }
+    },
+
+    "SPECIALS" : {
+
+    }
 }

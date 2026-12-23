@@ -135,6 +135,18 @@ class ShopStock:
             consumable = self.generate_consumable(item_name)
             stock.append(consumable)
 
+        for item_name, template in self.item_data.get("PLACABLES", {}).items():
+            stock.append({
+                "name": item_name,
+                "category" : "PLACABLE",
+                "rarity" : template.get("Rarity", "Common"),
+                "description" : template.get("Description", ""),
+                "stats" : {},
+                "price" : template.get("Price", 0),
+                "quantity" : 1
+            })
+
+
         for item in stock:
             item["in_stock"] = roll_in_stock(item["rarity"])
         return stock
