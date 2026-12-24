@@ -30,6 +30,7 @@ from classes.ui_handling.fishing_ui.fish_popup import FishPopUp
 from classes.ui_handling.fishing_ui.user_toolbar import Toolbar
 
 from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
+from classes.ui_handling.icons import get_item_icon
 
 from classes.ui_handling.sales.shop_window import ShopWindow
 from classes.ui_handling.sales.sell_notif import Sell_Notification
@@ -131,6 +132,7 @@ def main():
     
     hud_font = pygame.font.SysFont("consolas", 20, bold=True)
     hud_small_font = pygame.font.SysFont("consolas",16)
+    placed_font = pygame.font.Font(None, 18)
     hud = HUD(hud_font, hud_small_font, GAME_VERSION)
 
 
@@ -295,7 +297,7 @@ def main():
             return
         
         off_island = not(
-            0 < world_x < world.width and 0 <= world_y < world.height
+            0 <= world_x < world.width and 0 <= world_y < world.height
         )
         if (
             off_island
@@ -311,12 +313,7 @@ def main():
 
         
         placed_items = player_data.inventory.setdefault("placed_item", [])
-        placed_items.append({
-            "name" : held.get("name"),
-            "category" : held.get("category"),
-            "x" : world_x,
-            "y" : world_y
-        })
+        placed_items.append({**held, "x" : world_x, "y" : world_y})
 
         player_data.inventory["toolbar_slots"][toolbar.selected_slot] = None
         player_data.save_inventory()
@@ -325,6 +322,16 @@ def main():
             message = f"{held.get('name')} has been placed!",
             border_color = (70, 200, 120)
         )
+
+    def find_placed_item_at(world_x, world_y):
+        #Done Reversed since its supposed to be ontop
+        for placed in reversed(player_data.inventory.get("placed_item", [])):
+            icon = get_item_icon(str(placed.get("name", "")), 2)
+            area = icon.get_rect() if icon is None else pygame.Rect(0, 0, 40, 40)
+            area.midbottom = (placed["x"], placed["y"])
+            if area.collidepoint(world_x, world_y):
+                return placed
+
 
 
     def line_warning():
@@ -885,7 +892,16 @@ def main():
                                 int(item.get("quantity", 1))
                                 for item in player_data.inventory["plr_inv"]
                                 if item.get("name") == item_to_buy["name"]
+                            ) + sum(
+                                1
+                                for item in player_data.inventory["toolbar_slots"]
+                                if item is not None and item.get("name") == item_to_buy["name"]
+                            ) + sum(
+                                1
+                                for item in player_data.inventory.get("placed_item", [])
+                                if item.get("name") == item_to_buy["name"]
                             )
+
                             max_owned = (
                                 shop_stock.item_data.get("PLACEABLES", {}).get(item_to_buy["name"], {}).get("Max Owned")
                             )
@@ -948,6 +964,30 @@ def main():
                                 message="There are no unlocked items to sell.",
                                 border_color=(255, 70, 70)
                             )
+
+                    elif sell_confirmation_action == "pickup":
+                        item = {
+                            key: value
+                            for key, value in pending_pickup.items()
+                            if key not in ("x", "y", "gear_slot")
+                        }
+
+                        if player_data.add_to_inventory(item) is not False:
+                            player_data.inventory["placed_item"].remove(pending_pickup)
+                            player_data.save_inventory()
+                            sell_notifications.add_notif(
+                                message = f"Picked up {item['name']}.",
+                                border_color = (70, 200, 100)
+                            )
+                        else:
+                            sell_notifications.add_notif(
+                                message = "No Room to pick that up!",
+                                border_color = (255, 70,70),
+                                shake = True
+                            )
+                        pending_pickup = None
+
+
 
                     elif sell_confirmation_action == "manual":
                         sale_info = selling_events.sell_selected_items(
@@ -1015,6 +1055,37 @@ def main():
                 and casting_minigame is None
             ):
                 player_data.use_consumable(toolbar.selected_slot)
+
+            # RIGHT CLICK TO PICK UP
+            if (
+                event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 3
+                and not inventory_open
+                and not shop_open
+                and not sell_menu_open
+                and not sell_confirmation
+                and casting_minigame is None
+            ):
+                placed = find_placed_item_at(
+                    event.pos[0] / camera_zoom + camera_offset_x,
+                    event.pos[1] / camera_zoom + camera_offset_y
+                )
+
+                if placed is not None:
+                    dx = placed["x"] - player_world_rect.centerx
+                    dy = placed["y"] - player_world_rect.centery
+
+                    if (dx * dx + dy *dy) ** 0.5 > PLACEMENT_REACH:
+                        sell_notifications.add_notif(
+                            message = "Too far to pick up!",
+                            border_color = (255, 70, 70),
+                            shake = True
+                        )
+                    else:
+                        pending_pickup = placed
+                        sell_confirmation = Sell_Confirmation(f"Pick up {placed['name']}?")
+                        sell_confirmation_action = "pickup"
+
 
             #CLICK TO CAST:
             if (
@@ -1303,6 +1374,9 @@ def main():
             over_player = False
             )
 
+
+
+
         #NOTE: Player center.
         player.center =  (
             view_width // 2 - round(aim_offset.x),
@@ -1310,6 +1384,49 @@ def main():
         )
         player_color = (255, 0, 0)
         pygame.draw.rect(world_surface, player_color, player)
+
+
+        #NOTE: PLACED ITEMS (Drawn in the world.)
+        for placed in  player_data.inventory.get("placed_item", []):
+            placed_name = str(placed.get("name", ""))
+            placed_icon = get_item_icon(
+                str(placed.get("name", "")),2
+            )
+            placed_pos = (
+                round(placed["x"] - camera_offset_x),
+                round(placed["y"] - camera_offset_y)
+            )
+
+            if placed_icon is not None:
+                world_surface.blit(
+                    placed_icon,
+                    placed_icon.get_rect(
+                        midbottom = placed_pos
+                    )
+                )
+            else:
+                #Fallback (for icons w/o an icon yet)
+                name_label = placed_font.render(placed_name, True, (255,255,255))
+                fallback = pygame.Rect(
+                    0,0,
+                    max(40, name_label.get_width() + 8),
+                    40
+                    )
+                fallback.midbottom = placed_pos
+                pygame.draw.rect(
+                    world_surface,
+                    (204, 193, 182),
+                    fallback
+                )
+                pygame.draw.rect(
+                    world_surface, (0,0,0), fallback, 2
+                )
+                world_surface.blit(
+                    name_label,
+                    name_label.get_rect(center = fallback.center)
+                )
+
+
 
 
         world.draw_objects(
