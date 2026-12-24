@@ -55,7 +55,7 @@ from utility_manager import resource_path, format_short
 #Screen Dimensions + update version Number when you release a new version
 WIDTH = 1200
 HEIGHT = 800
-GAME_VERSION = "1.0.9 ALPHA"
+GAME_VERSION = "1.0.10 ALPHA"
 
 
 FPS = 60
@@ -327,7 +327,7 @@ def main():
         #Done Reversed since its supposed to be ontop
         for placed in reversed(player_data.inventory.get("placed_item", [])):
             icon = get_item_icon(str(placed.get("name", "")), 2)
-            area = icon.get_rect() if icon is None else pygame.Rect(0, 0, 40, 40)
+            area = icon.get_rect() if icon is not None else pygame.Rect(0, 0, 40, 40)
             area.midbottom = (placed["x"], placed["y"])
             if area.collidepoint(world_x, world_y):
                 return placed
