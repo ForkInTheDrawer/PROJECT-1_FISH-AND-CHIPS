@@ -127,7 +127,7 @@ class PlaceableManager:
 
             if capacity <= 0 or self.closest_point(placed,player_rect) > reach:
                 continue
-            contents = placed.set_Default("contents", [])
+            contents = placed.setdefault("contents", [])
             if len(contents) < capacity:
                 contents.append(catch)
                 self.player_data.save_inventory()
