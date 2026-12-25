@@ -121,6 +121,7 @@ def main():
 
     casting_minigame = None
     casting_result = 1.0
+    cast_basket = None
 
     #NOTE: Windows + Game version
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -305,7 +306,7 @@ def main():
             )
 
     def try_start_casting(target = None):
-        nonlocal casting_minigame, cast_target
+        nonlocal casting_minigame, cast_target, cast_basket
 
         if (
             fish_popup is not None
@@ -343,7 +344,9 @@ def main():
 
         if (
             player_data.get_regular_inventory_count() < player_data.get_max_slots()
+            or placeables.find_open_basket(player_world_rect) is not None
         ):
+            cast_basket = placeables.find_open_basket(player_world_rect)
             casting_minigame = CastingMinigame(WIDTH, HEIGHT)
 
             cast_target = target
@@ -1187,8 +1190,11 @@ def main():
                 mutation_bonus = mutation_bonus
             )
             casting_result = 1.0
+            locked_basket = cast_basket
+            cast_basket = None
 
-            if not placeables.add_catch_to_basket(caught_fish, player_world_rect):
+
+            if not placeables.add_catch_to_basket(caught_fish, locked_basket):
                 if not player_data.add_to_inventory(caught_fish):
                     print("Inventory Full.")
 
@@ -1420,7 +1426,10 @@ def main():
             and casting_minigame is None
         ) 
         if fishing_prompt_conditions:
-            if player_data.get_regular_inventory_count() >= player_data.get_max_slots():
+            if (
+                player_data.get_regular_inventory_count() >= player_data.get_max_slots()
+                and placeables.find_open_basket(player_world_rect) is None
+                ):
                 inventory_full_prompt.draw(screen)
                 fishing_prompt_was_visible = False
 

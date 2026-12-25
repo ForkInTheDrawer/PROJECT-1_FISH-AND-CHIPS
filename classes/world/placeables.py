@@ -119,24 +119,35 @@ class PlaceableManager:
 
     #BASKETS
 
-    def add_catch_to_basket(self, catch, player_rect):
+    def find_open_basket(self, player_rect):
         for placed in self.placed_list():
             data = self.data_for(placed.get("name"))
             capacity = data.get("Capacity", 0)
             reach = data.get("Range", 0)
 
-            if capacity <= 0 or self.closest_point(placed,player_rect) > reach:
+            if capacity <= 0 or self.closest_point(placed, player_rect) > reach:
                 continue
-            contents = placed.setdefault("contents", [])
-            if len(contents) < capacity:
-                contents.append(catch)
-                self.player_data.save_inventory()
-                self.notify(
-                    f"{catch.get('name', 'Catch')} went into the basket"
-                    f"({len(contents)} / {capacity})"
-                )
-                return True
-        return False
+            if len(placed.get("contents", [])) < capacity:
+                return placed
+        return None
+    
+
+    def add_catch_to_basket(self, catch, basket):
+        if basket is None or basket not in self.placed_list():
+            return False
+
+        capacity = self.data_for(basket.get("name")).get("Capacity", 0)
+        contents = basket.setdefault("contents", [])
+        if len(contents) >= capacity:
+            return False
+
+        contents.append(catch)
+        self.player_data.save_inventory()
+        self.notify(
+            f"{catch.get('name', 'Catch')} went into the basket "
+            f"({len(contents)}/{capacity})"
+        )
+        return True
 
     #DRAWING
 
