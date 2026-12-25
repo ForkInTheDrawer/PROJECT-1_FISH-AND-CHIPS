@@ -299,10 +299,20 @@ def main():
         off_island = not(
             0 <= world_x < world.width and 0 <= world_y < world.height
         )
+        on_dock = any(rect.collidepoint(world_x, world_y) for rect in dock.rects)
+        in_wall = (int(world_x // CELL), int(world_y // CELL)) in world.collission
+
+
         if (
             off_island
-            or world.is_water(world_x, world_y)
-            or world.blocked_by_object(world_x, world_y)
+            or in_wall
+            or  (
+                not on_dock
+                and (
+                    world.is_water(world_x, world_y)
+                    or world.blocked_by_object(world_x, world_y)
+                )
+            )
         ):
             sell_notifications.add_notif(
                 message = "Can't Place that there.",
