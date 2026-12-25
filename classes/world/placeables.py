@@ -56,10 +56,8 @@ class PlaceableManager:
         ):
             return False
 
-        if not(
-            int(world_x // CELL),
-            int(world_y // CELL)
-        ) in self.world.collision:
+        cell = (int(world_x // CELL), int(world_y // CELL))
+        if cell in self.world.collission:
             return False
 
         if any(
@@ -103,17 +101,17 @@ class PlaceableManager:
         self.notify(f"{held.get('name')} has been placed!")
         return True
 
-    def find_at(self, world_x, world_y):
+    def find_placed_item_at(self, world_x, world_y):
         #Reversed so its drawn at the top
         for placed in reversed(self.placed_list()):
             icon = get_item_icon(
                 str(placed.get("name", "")), 2
             )
             area = icon.get_rect() if icon is not None else pygame.Rect(0,0, 40, 40)
-            area.midbottom = (placed["x"], placed["y"])
+            area.center = (placed["x"], placed["y"])
             if area.collidepoint(world_x, world_y):
                 return placed
-            return None
+        return None
 
     def remove(self, placed):
         self.placed_list().remove(placed)
@@ -129,4 +127,64 @@ class PlaceableManager:
 
             if capacity <= 0 or self.closest_point(placed,player_rect) > reach:
                 continue
-            pass
+            contents = placed.set_Default("contents", [])
+            if len(contents) < capacity:
+                contents.append(catch)
+                self.player_data.save_inventory()
+                self.notify(
+                    f"{catch.get('name', 'Catch')} went into the basket"
+                    f"({len(contents)} / {capacity})"
+                )
+                return True
+        return False
+
+    #DRAWING
+
+    def draw_placed_item(self, surface, camera_x, camera_y):
+        for placed in self.placed_list():
+            name = str(placed.get("name", ""))
+            pos = (
+                round(
+                    placed["x"] - camera_x ,
+                ) ,
+                round(
+                    placed["y"] - camera_y
+                )
+            )
+
+            reach = self.data_for(name).get("Range")
+            if reach:
+                pygame.draw.circle(surface, (255,255,255), pos, reach, 2)
+
+            icon = get_item_icon(name, 2)
+            if icon is not None:
+                surface.blit(icon, icon.get_rect(center = pos))
+            else:
+                label = self.label_font.render(
+                    name,
+                    True,
+                    (255,255,255)
+                )
+                box = pygame.Rect(
+                    0,0,
+                    max(40, label.get_width() + 8), 
+                    40
+                )
+                box.center = pos
+                pygame.draw.rect(
+                    surface,
+                    (204, 193, 182),
+                    box
+                )
+                pygame.draw.rect(
+                    surface,
+                    (0,0,0),
+                    box,
+                    2
+                )
+                surface.blit(
+                    label,
+                    label.get_rect(
+                        center = box.center
+                    )
+                )

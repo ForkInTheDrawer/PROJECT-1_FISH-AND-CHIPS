@@ -31,6 +31,8 @@ from classes.ui_handling.fishing_ui.user_toolbar import Toolbar
 
 from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
+from classes.world.placeables import PlaceableManager
+
 
 from classes.ui_handling.sales.shop_window import ShopWindow
 from classes.ui_handling.sales.sell_notif import Sell_Notification
@@ -216,6 +218,15 @@ def main():
     dock = world.zone_group("dock")
     vendor_proximity = world.zone_group("vendor")
     fishing_shop_proximity = world.zone_group("shop")
+    placeables = PlaceableManager(
+        player_data,
+        world,
+        dock,
+        toolbar,
+        sell_notifications,
+        shop_stock.item_data
+    )
+
 
     world_bounds = pygame.Rect(
         0,0,
@@ -234,7 +245,7 @@ def main():
 
 
 
-   #NOTE: CAMERA INFORMATION:
+    #NOTE: CAMERA INFORMATION:
     spawn_pixel = world.spawn_pixel()
     player.center = spawn_pixel if spawn_pixel is not None else world_bounds.center
     player_pos = pygame.Vector2(player.topleft)
@@ -280,95 +291,6 @@ def main():
 
 
     PLACEMENT_REACH = 250
-
-    def place_held_item(world_x, world_y):
-        held = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
-        if held is None:
-            return
-
-        dx = world_x - player_world_rect.centerx
-        dy = world_y - player_world_rect.centery
-        if (dx * dx + dy * dy) ** 0.5 > PLACEMENT_REACH:
-            sell_notifications.add_notif(
-                message = "Too far to place!",
-                border_color= (255, 70, 70),
-                shake = True
-            )
-            return
-        
-        off_island = not(
-            0 <= world_x < world.width and 0 <= world_y < world.height
-        )
-        on_dock = any(rect.collidepoint(world_x, world_y) for rect in dock.rects)
-        in_wall = (int(world_x // CELL), int(world_y // CELL)) in world.collission
-
-
-        if (
-            off_island
-            or in_wall
-            or  (
-                not on_dock
-                and (
-                    world.is_water(world_x, world_y)
-                    or world.blocked_by_object(world_x, world_y)
-                )
-            )
-        ):
-            sell_notifications.add_notif(
-                message = "Can't Place that there.",
-                border_color = (255, 70, 70),
-                shake = True
-            )
-            return
-
-        
-        placed_items = player_data.inventory.setdefault("placed_item", [])
-        placed_items.append({**held, "x" : world_x, "y" : world_y})
-
-        player_data.inventory["toolbar_slots"][toolbar.selected_slot] = None
-        player_data.save_inventory()
-
-        sell_notifications.add_notif(
-            message = f"{held.get('name')} has been placed!",
-            border_color = (70, 200, 120)
-        )
-
-    def find_placed_item_at(world_x, world_y):
-        #Done Reversed since its supposed to be ontop
-        for placed in reversed(player_data.inventory.get("placed_item", [])):
-            icon = get_item_icon(str(placed.get("name", "")), 2)
-            area = icon.get_rect() if icon is not None else pygame.Rect(0, 0, 40, 40)
-            area.center = (placed["x"], placed["y"])
-            if area.collidepoint(world_x, world_y):
-                return placed
-
-    def add_to_nearby_basket(catch):
-        placeables = shop_stock.item_data.get("PLACEABLES", {})
-
-        for placed in player_data.inventory.get("placed_item", []):
-            data = placeables.get(placed.get("name"), {})
-            capacity = data.get("Capacity", 0)
-            reach = data.get("Range", 0)
-
-            #Closest point (of player to basket)
-            near_x = max(player_world_rect.left, min(placed["x"], player_world_rect.right))
-            near_y = max(player_world_rect.top, min(placed["y"], player_world_rect.bottom))
-            dx = placed["x"] - near_x
-            dy = placed["y"] - near_y
-
-            if capacity <= 0 or (dx * dx + dy * dy > reach * reach):
-                continue
-            contents = placed.setdefault("contents", [])
-
-            if len(contents) < capacity:
-                contents.append(catch)
-                player_data.save_inventory()
-                sell_notifications.add_notif(
-                    message = f"{catch.get('name', 'Catch')} went into the basket ({len(contents)} / {capacity})",
-                    border_color = (70, 200, 120)
-                )
-                return True
-        return False
 
 
     def line_warning():
@@ -1010,8 +932,7 @@ def main():
                         }
 
                         if player_data.add_to_inventory(item) is not False:
-                            player_data.inventory["placed_item"].remove(pending_pickup)
-                            player_data.save_inventory()
+                            placeables.remove(pending_pickup)
                             sell_notifications.add_notif(
                                 message = f"Picked up {item['name']}.",
                                 border_color = (70, 200, 100)
@@ -1103,7 +1024,7 @@ def main():
                 and not sell_confirmation
                 and casting_minigame is None
             ):
-                placed = find_placed_item_at(
+                placed = placeables.find_placed_item_at(
                     event.pos[0] / camera_zoom + camera_offset_x,
                     event.pos[1] / camera_zoom + camera_offset_y
                 )
@@ -1149,7 +1070,13 @@ def main():
                 )
 
                 if held_placable:
-                    place_held_item(click_world_x, click_world_y)
+                    placeables.place_held(
+                        click_world_x,
+                        click_world_y,
+                        player_world_rect,
+                        PLACEMENT_REACH
+                        
+                        )
 
                 elif held_consumable:
                     pass #NOTE: DONT REMOVE THIS PASS CRO
@@ -1261,7 +1188,7 @@ def main():
             )
             casting_result = 1.0
 
-            if not add_to_nearby_basket(caught_fish):
+            if not placeables.add_catch_to_basket(caught_fish, player_world_rect):
                 if not player_data.add_to_inventory(caught_fish):
                     print("Inventory Full.")
 
@@ -1273,7 +1200,7 @@ def main():
         ):
             fish_popup = None
 
-           
+
                 
 
 
@@ -1425,57 +1352,12 @@ def main():
 
 
         #NOTE: PLACED ITEMS (Drawn in the world.)
-        for placed in  player_data.inventory.get("placed_item", []):
-            placed_name = str(placed.get("name", ""))
-            placed_icon = get_item_icon(
-                str(placed.get("name", "")),2
-            )
-            placed_pos = (
-                round(placed["x"] - camera_offset_x),
-                round(placed["y"] - camera_offset_y)
-            )
-            #Placeable Range
 
-            placeable_range = (
-                shop_stock.item_data.get("PLACEABLES", {})
-                .get(placed_name, {})
-                .get("Range")
-            )
-            if placeable_range:
-                pygame.draw.circle(
-                    world_surface, (255, 255, 255), placed_pos, placeable_range, 2
-                )
-
-            if placed_icon is not None:
-                world_surface.blit(
-                    placed_icon,
-                    placed_icon.get_rect(
-                        center = placed_pos
-                    )
-                )
-            else:
-                #Fallback (for icons w/o an icon yet)
-                name_label = placed_font.render(placed_name, True, (255,255,255))
-                fallback = pygame.Rect(
-                    0,0,
-                    max(40, name_label.get_width() + 8),
-                    40
-                    )
-                fallback.midbottom = placed_pos
-                pygame.draw.rect(
-                    world_surface,
-                    (204, 193, 182),
-                    fallback
-                )
-                pygame.draw.rect(
-                    world_surface, (0,0,0), fallback, 2
-                )
-                world_surface.blit(
-                    name_label,
-                    name_label.get_rect(center = fallback.center)
-                )
-
-
+        placeables.draw_placed_item(
+            world_surface,
+            camera_offset_x,
+            camera_offset_y
+        )
 
 
         world.draw_objects(
