@@ -338,10 +338,37 @@ def main():
         for placed in reversed(player_data.inventory.get("placed_item", [])):
             icon = get_item_icon(str(placed.get("name", "")), 2)
             area = icon.get_rect() if icon is not None else pygame.Rect(0, 0, 40, 40)
-            area.midbottom = (placed["x"], placed["y"])
+            area.center = (placed["x"], placed["y"])
             if area.collidepoint(world_x, world_y):
                 return placed
 
+    def add_to_nearby_basket(catch):
+        placeables = shop_stock.item_data.get("PLACEABLES", {})
+
+        for placed in player_data.inventory.get("placed_item", []):
+            data = placeables.get(placed.get("name"), {})
+            capacity = data.get("Capacity", 0)
+            reach = data.get("Range", 0)
+
+            #Closest point (of player to basket)
+            near_x = max(player_world_rect.left, min(placed["x"], player_world_rect.right))
+            near_y = max(player_world_rect.top, min(placed["y"], player_world_rect.bottom))
+            dx = placed["x"] - near_x
+            dy = placed["y"] - near_y
+
+            if capacity <= 0 or (dx * dx + dy * dy > reach * reach):
+                continue
+            contents = placed.setdefault("contents", [])
+
+            if len(contents) < capacity:
+                contents.append(catch)
+                player_data.save_inventory()
+                sell_notifications.add_notif(
+                    message = f"{catch.get('name', 'Catch')} went into the basket ({len(contents)} / {capacity})",
+                    border_color = (70, 200, 120)
+                )
+                return True
+        return False
 
 
     def line_warning():
@@ -1234,9 +1261,10 @@ def main():
             )
             casting_result = 1.0
 
-            if not player_data.add_to_inventory(caught_fish):
-                print("Inventory Full.")
-                        
+            if not add_to_nearby_basket(caught_fish):
+                if not player_data.add_to_inventory(caught_fish):
+                    print("Inventory Full.")
+
             fish_popup = FishPopUp(caught_fish)
 
         if(
@@ -1406,12 +1434,23 @@ def main():
                 round(placed["x"] - camera_offset_x),
                 round(placed["y"] - camera_offset_y)
             )
+            #Placeable Range
+
+            placeable_range = (
+                shop_stock.item_data.get("PLACEABLES", {})
+                .get(placed_name, {})
+                .get("Range")
+            )
+            if placeable_range:
+                pygame.draw.circle(
+                    world_surface, (255, 255, 255), placed_pos, placeable_range, 2
+                )
 
             if placed_icon is not None:
                 world_surface.blit(
                     placed_icon,
                     placed_icon.get_rect(
-                        midbottom = placed_pos
+                        center = placed_pos
                     )
                 )
             else:

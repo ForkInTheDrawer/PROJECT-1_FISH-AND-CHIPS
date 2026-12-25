@@ -159,6 +159,7 @@
             "Description" : "Holds 5 Fishes. Left click to Place, E to open, Right click to pick up.",
             "Capacity" : 5,
             "Max Owned" : 2,
+            "Range" : 40,
             "Price" : 100
         }
     },
