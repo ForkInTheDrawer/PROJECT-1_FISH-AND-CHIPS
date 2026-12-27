@@ -85,6 +85,10 @@ START HERE:
     - Phase 2: Waiting
         * "Waiting for fish" prompt, while the rod's hook and bobber bobs in the water
 - Add Limited Stocks (on shops)
+- Added backpacks
+- Zoom In Zoom out via scroll whee
+- Cursor/aim offset when rod is equipped
+
 
 ### Work In Progress:
 
@@ -98,12 +102,7 @@ START HERE:
     | "Fish Basket" | A Basket where you can store 5 Fishes. (Placeable. Saves upon leaving the game. Acts as chest) | $ 100 |
 
 
-    | Backpack Name | Utility | Price |
-    | --- | --- | --- |
-    | "Satchel" | +5 slots | $100 |
-    | "Medium Backpack" | +10 slots| $ 500 |
-    | "Large Backpack" | +15 slots| $900 |
-    | "Ice Box" | +20 slots | $ 2500 |
+
 
 - Add A new tab on the shop
     TABS:
@@ -129,9 +128,7 @@ START HERE:
 
             b. Cutscene Plays (Nothing yet in mind)
 
-- Zoom In Zoom out via scroll wheel (MAX: 50% closer, 50% further.)
 
-- Cursor/aim offset when rod is equipped (Place cursor further out to activate. limit is 300 pixels away from your character.)
 
 - Add a Main Menu
 
