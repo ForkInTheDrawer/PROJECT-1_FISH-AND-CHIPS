@@ -965,7 +965,7 @@ def main():
                             item = {
                                 key: value
                                 for key, value in pending_pickup.items()
-                                if key not in ("x", "y", "gear_slot", "last_check")
+                                if key not in ("x", "y", "gear_slot", "last_checked")
                             }
 
                             if player_data.add_to_inventory(item) is not False:

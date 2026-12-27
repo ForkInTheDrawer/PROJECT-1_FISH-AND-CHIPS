@@ -110,13 +110,15 @@ class PlaceableManager:
             self.notify("Can't Place that there.", error = True)
             return False
 
-        self.placed_list().append(
-            {
-            **held, 
-            "x" : world_x,
-            "y" : world_y
-            }
-        )
+        placed = {
+            **held,
+            "x": world_x,
+            "y": world_y
+        }
+        if self.data_for(held.get("name")).get("Interval"):
+            placed["last_checked"] = time.time()
+        self.placed_list().append(placed)
+
         slots[self.toolbar.selected_slot] = None
         self.player_data.save_inventory()
         self.notify(f"{held.get('name')} has been placed!")
@@ -369,7 +371,7 @@ class PlaceableManager:
             #Keeps the leftover waiitng time
             if len(contents) >= capacity:
                 last = now
-            placed["last_check"] = last
+            placed["last_checked"] = last
 
             if caught:
                 self.player_data.save_inventory()
@@ -568,7 +570,9 @@ class PlaceableManager:
 
         item = items.pop(index)
         placed = {key: value for key, value in item.items() if key != "gear_slot"}
-        placed.update(x = center_x, y = center_y)
+        placed.update(x=center_x, y=center_y)
+        if self.data_for(item.get("name")).get("Interval"):
+            placed["last_checked"] = time.time()
 
         self.placed_list().append(placed)
         self.player_data.save_inventory()
