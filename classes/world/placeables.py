@@ -1,7 +1,13 @@
 # For placeable logics.
 
 import pygame
+import random
+import time
+
+
 from math import hypot
+
+
 
 
 from classes.ui_handling.icons import get_item_icon
@@ -25,6 +31,7 @@ class PlaceableManager:
         self.inspecting = None #Basket's Open Window
         self.window_rect = None
         self.nearby_basket = None
+        self.fish_chooser = None
         self.gear_menu = None
 
 
@@ -57,7 +64,7 @@ class PlaceableManager:
         near_y = max(player_rect.top, min(placed["y"], player_rect.bottom))
         return hypot(placed["x"] - near_x, placed["y"] - near_y)
 
-    def valid_spot(self, world_x, world_y):
+    def valid_spot(self, world_x, world_y, item_name = None):
         if not (
             0 < world_x < self.world.width
             and 0 <= world_y < self.world.height
@@ -67,6 +74,12 @@ class PlaceableManager:
         cell = (int(world_x // CELL), int(world_y // CELL))
         if cell in self.world.collission:
             return False
+
+        if item_name == "Fish Net":
+            return (
+                self.world.is_water(world_x, world_y)
+                and not self.world.blocked_by_object(world_x, world_y)
+            )
 
         if any(
             rect.collidepoint(world_x, world_y)
@@ -93,7 +106,7 @@ class PlaceableManager:
             self.notify("Too far to place!", error = True)
             return False
 
-        if not self.valid_spot(world_x, world_y):
+        if not self.valid_spot(world_x, world_y, held.get("name")):
             self.notify("Can't Place that there.", error = True)
             return False
 
@@ -127,13 +140,18 @@ class PlaceableManager:
 
     #BASKETS
 
+    def is_basket(self, name):
+        #baskets have a rande but nets dont
+        return "Range" in self.data_for(name)
+
+
     def find_open_basket(self, player_rect):
         for placed in self.placed_list():
             data = self.data_for(placed.get("name"))
             capacity = data.get("Capacity", 0)
             reach = data.get("Range", 0)
 
-            if capacity <= 0 or self.closest_point(placed, player_rect) > reach:
+            if not self.is_basket(placed.get("name")) or capacity <= 0 or self.closest_point(placed, player_rect) > reach:
                 continue
             if len(placed.get("contents", [])) < capacity:
                 return placed
@@ -162,7 +180,8 @@ class PlaceableManager:
     def find_nearby_basket(self, player_rect):
         in_range = [
             placed for placed in self.placed_list()
-            if self.data_for(placed.get("name")).get("Capacity", 0) > 0
+            if self.data_for(placed.get("name"))
+            and self.data_for(placed.get("name")).get("Capacity", 0) > 0
             and self.closest_point(placed, player_rect)
             <= self.data_for(placed.get("name")).get("Range", 0)
         ]
@@ -309,6 +328,54 @@ class PlaceableManager:
                     )
 
 
+    #FISH NETS
+
+    def update_nets(self):
+        if self.fish_chooser is None:
+            return
+
+        now = time.time()
+        for placed in self.placed_list():
+            data = self.data_for(placed.get("name"))
+            interval = data.get("Interval")
+            if not interval:
+                continue
+
+            capacity = data.get("Capacity", 0)
+            contents = placed.setdefault("contents", [])
+            last = placed.setdefault("last_checked", now)
+
+            #Full net (skips waiting line)
+
+            if len(contents) >= capacity:
+                placed["last_checked"] = now
+                continue
+
+            caught = 0
+            while now - last >= interval and len(contents) < capacity:
+                last += interval
+                if random.uniform(0, 100) < data.get("Chance", 0):
+                    contents.append(
+                        self.fish_chooser(
+                            luck_multi = 1.0,
+                            mutation_bonus = 0
+                        )
+                    )
+                    caught += 1
+
+            #Keeps the leftover waiitng time
+            if len(contents) >= capacity:
+                last = now
+            placed["last_check"] = last
+
+            if caught:
+                self.player_data.save_inventory()
+                self.notify(
+                    f"{placed.get('name')} caught {caught} fish!"
+                )
+
+
+
     #DRAWING
 
     #GEAR MENU!!!
@@ -387,7 +454,7 @@ class PlaceableManager:
             return
 
         center_x, center_y = player_rect.center
-        if not self.valid_spot(center_x, center_y):
+        if not self.valid_spot(center_x, center_y, basket.get("name")):
             self.notify("Can't place that there.", error = True)
             return
 

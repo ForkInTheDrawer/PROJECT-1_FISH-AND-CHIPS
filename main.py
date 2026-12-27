@@ -227,6 +227,7 @@ def main():
         sell_notifications,
         shop_stock.item_data
     )
+    placeables.fish_chooser = fishing_system.choose_fish
 
 
     world_bounds = pygame.Rect(
@@ -364,6 +365,7 @@ def main():
             shop_window.set_stock(shop_stock.stock)
         
         fish_market.market.update()
+        placeables.update_nets()
 
         #CAMERA ZOOM ANIMATION
         bite_zoom = 1.1 if fishing_system.bite_time is not None else 1.0
@@ -963,7 +965,7 @@ def main():
                             item = {
                                 key: value
                                 for key, value in pending_pickup.items()
-                                if key not in ("x", "y", "gear_slot")
+                                if key not in ("x", "y", "gear_slot", "last_check")
                             }
 
                             if player_data.add_to_inventory(item) is not False:
