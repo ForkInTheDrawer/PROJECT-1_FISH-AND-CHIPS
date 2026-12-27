@@ -766,6 +766,28 @@ def main():
                 ): 
                 items = player_data.inventory["plr_inv"]
 
+
+                # Baskets Options:
+
+                if inventory_window.active_tab == "Gear":
+                    window_rect = pygame.Rect(
+                        0,0,
+                        inventory_window.width,
+                        inventory_window.height
+                    )
+                    window_rect.center = screen.get_rect().center
+                    clicked_index = inventory_window.gear_window.get_inv_index_at_pos(
+                        event.pos, 
+                        window_rect, 
+                        player_data.inventory
+                    )
+                    if (
+                        clicked_index is not None
+                        and str(items[clicked_index].get("category", "")).upper() == "PLACEABLE"
+                    ):
+                        placeables.open_gear_menu(items[clicked_index], event.pos)
+                        continue
+
                 inventory_events.handle_lock_click(
                     event,
                     inventory_window,

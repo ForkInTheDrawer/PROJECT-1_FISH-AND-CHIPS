@@ -1,7 +1,16 @@
 # Gear system from inventory system (done to make gear system clearer + easier to maintain)
 
 import pygame
+import json
+
 from classes.ui_handling.icons import get_item_icon
+from utility_manager import resource_path
+
+#placeable settigns: (Capacity, Range, ETC) from the json fiel
+
+with resource_path("data/gear_items.json").open(encoding="utf-8") as file:
+    PLACEABLE_DATA = json.load(file).get("PLACEABLES", {})
+
 
 class GearWindow:
     def draw(self, screen, window_rect, 
@@ -408,6 +417,87 @@ class GearWindow:
                     (text_x + indent, text_y + index * line_height)
                 )
 
+        self.draw_basket_hover(screen, selected_item)
+
+    def draw_basket_hover(self, screen, selected_item):
+        if selected_item is None:
+            return
+        if str(selected_item.get("category", "")).upper() != "PLACEABLE":
+            return
+
+        capacity = PLACEABLE_DATA.get(str(selected_item.get("name", "")), {}).get("Capacity", 0)
+        if capacity <= 0:
+            return
+        contents = selected_item.get("contents", [])
+        font = pygame.font.Font(None, 18)
+        size, gap, pad = 60, 6, 10
+
+        window = pygame.Rect(
+            0,0,
+            capacity * (size + gap) - gap + pad * 2,
+            size + 44
+        )
+        window.midbottom = (
+            pygame.mouse.get_pos()[0],
+            pygame.mouse.get_pos()[1] - 20
+        )
+        window.clamp_ip(screen.get_rect())
+
+        pygame.draw.rect(
+            screen,
+            (40,40,50),
+            window,
+            border_radius=8
+        )
+        pygame.draw.rect(
+            screen,
+            (255,255,255),
+            window,
+            2,
+            border_radius= 8
+        )
+
+        title = font.render(
+            f"Fishes inside: {len(contents)} /{capacity}",
+            True,
+            (255,255,255)
+        )
+        screen.blit(
+            title,
+            title.get_rect(
+                midtop = (
+                    window.centerx,
+                    window.y + 8
+                )
+            )
+        )
+
+        for index in range(capacity):
+            slot = pygame.Rect(
+                window.x + pad + index * (size + gap),
+                window.y + 34,
+                size,
+                size
+            )
+            pygame.draw.rect(screen, (70, 70, 85), slot, border_radius=4)
+
+            if index < len(contents):
+                words = str(contents[index].get("name", "?")).split()[:3]
+                for line, word in enumerate(words):
+                    label = font.render(
+                        word,
+                        True,
+                        (255,255,255)
+                    )
+                    screen.blit(
+                        label,
+                        label.get_rect(
+                            center = (
+                                slot.centerx,
+                                slot.y + 16 + line * 14
+                            )
+                        )
+                    )
 
     def draw_floating_card(self, screen, dragged_item, text_color):
         if dragged_item is None:

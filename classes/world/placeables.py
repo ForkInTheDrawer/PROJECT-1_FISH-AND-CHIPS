@@ -25,6 +25,7 @@ class PlaceableManager:
         self.inspecting = None #Basket's Open Window
         self.window_rect = None
         self.nearby_basket = None
+        self.gear_menu = None
 
 
     #Other func
@@ -309,6 +310,98 @@ class PlaceableManager:
 
 
     #DRAWING
+
+    #GEAR MENU!!!
+
+    def open_gear_menu(self, item, pos):
+        self.gear_menu = {
+            "item" : item,
+            "pos" : pos
+            }
+
+    def gear_menu_rects(self, pos):
+        x,y = pos
+        return {
+            "Unload" : pygame.Rect(x,y, 130, 30),
+            "Place" : pygame.Rect(x, y + 30,130,30),
+            "Lock/Unlock" : pygame.Rect(x, y + 60, 130,30)
+        }
+
+    def draw_gear_menu(self, screen):
+        if self.gear_menu is None:
+            return
+
+        for name, rect in self.gear_menu_rects(self.gear_menu["pos"]).items():
+            pygame.draw.rect(screen, (25, 62, 76), rect)
+            pygame.draw.rect(screen, (61, 151, 225), rect, 2)
+            label = self.label_font.render( name, True, (255,255,255))
+            screen.blit(
+                label,
+                label.get_rect(
+                    center = rect.center
+                )
+            )
+
+    def handle_gear_menu_click(self, pos, player_rect):
+        menu = self.gear_menu
+        if menu is None:
+            return
+        self.gear_menu = None
+
+        rects = self.gear_menu_rects(menu["pos"])
+        basket = menu["item"]
+
+        if rects["Unload"].collidepoint(pos):
+            self.unload(basket)
+
+        elif rects["Place"].collidepoint(pos):
+            self.place_from_inventory(basket, player_rect)
+
+        elif rects["Lock/Unlock"].collidepoint(pos):
+            basket["locked"] = not basket.get("locked", False)
+            self.player_data.save_inventory()
+
+    def unload(self, basket):
+        contents = basket.setdefault("contents", [])
+        moved = 0
+        while contents:
+            if self.player_data.add_to_inventory(contents[0]) is False:
+                break
+            contents.pop(0)
+            moded += 1
+
+        self.player_data.save_inventory()
+
+        if moved:
+            self.notify(f"Unloaded {moved} from the basket.")
+        if contents:
+            self.notify("Catches is full! Some fishes stayed in the basket...")
+
+    def place_from_inventory(self, basket, player_rect):
+        items = self.player_data.inventory["plr_inv"]
+        index = next(
+            (i for i, item in enumerate(items) if item is basket),
+            None
+            )
+        if index is None:
+            return
+
+        center_x, center_y = player_rect.center
+        if not self.valid_spot(center_x, center_y):
+            self.notify("Can't place that there.", error = True)
+            return
+
+        item = items.pop(index)
+        placed = {key: value for key, value in item.items() if key != "gear_slot"}
+        placed.update(x = center_x, y = center_y)
+
+        self.placed_list().append(placed)
+        self.player_data.save_inventory()
+        self.notify(
+            f"{item.get('name')} has been placed!"
+        )
+
+
 
     def draw_placed_item(self, surface, camera_x, camera_y):
         for placed in self.placed_list():
