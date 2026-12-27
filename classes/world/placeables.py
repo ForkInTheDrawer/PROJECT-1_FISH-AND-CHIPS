@@ -326,9 +326,16 @@ class PlaceableManager:
             if reach:
                 pygame.draw.circle(surface, (255,255,255), pos, reach, 2)
 
-            icon = get_item_icon(name, 2)
+            #Full Basket Icon shows when full (obv)
+            icon = None
+            if placed.get("contents"):
+                icon = get_item_icon(name + " Full", 2)
+            if icon is None:
+                icon = get_item_icon(name, 2)
             if icon is not None:
-                surface.blit(icon, icon.get_rect(center = pos))
+                surface.blit(
+                    icon, icon.get_rect(center = pos)
+                )
             else:
                 label = self.label_font.render(
                     name,
