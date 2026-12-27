@@ -323,7 +323,7 @@ class PlaceableManager:
         x,y = pos
         return {
             "Unload" : pygame.Rect(x,y, 130, 30),
-            "Place" : pygame.Rect(x, y + 30,130,30),
+            "Place Down" : pygame.Rect(x, y + 30,130,30),
             "Lock/Unlock" : pygame.Rect(x, y + 60, 130,30)
         }
 
@@ -354,7 +354,7 @@ class PlaceableManager:
         if rects["Unload"].collidepoint(pos):
             self.unload(basket)
 
-        elif rects["Place"].collidepoint(pos):
+        elif rects["Place Down"].collidepoint(pos):
             self.place_from_inventory(basket, player_rect)
 
         elif rects["Lock/Unlock"].collidepoint(pos):
@@ -368,7 +368,7 @@ class PlaceableManager:
             if self.player_data.add_to_inventory(contents[0]) is False:
                 break
             contents.pop(0)
-            moded += 1
+            moved += 1
 
         self.player_data.save_inventory()
 

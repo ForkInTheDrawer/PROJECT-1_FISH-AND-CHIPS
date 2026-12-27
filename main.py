@@ -416,6 +416,7 @@ def main():
             elif event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:
                 if not manual_sell_mode:
                     inventory_open = not inventory_open
+                    placeables.gear_menu = None
 
             elif inventory_open and event.type == pygame.MOUSEWHEEL:
                 inventory_window.handle_event(event)
@@ -589,6 +590,12 @@ def main():
 
 
             elif inventory_open and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+                #Clicking the basket Menu
+                if placeables.gear_menu is not None:
+                    placeables.handle_gear_menu_click(event.pos, player_world_rect)
+                    continue
+
                 if inventory_window.handle_event(event) is not None:
                     continue
                 if manual_sell_mode:
@@ -1637,6 +1644,9 @@ def main():
                 toolbar.slot_rects
             )
 
+            #Basket Meny (Gear Tab)
+            if inventory_open:
+                placeables.draw_gear_menu(screen)
             
         #Floating cards
         dragged_item = None
