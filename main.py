@@ -1030,9 +1030,13 @@ def main():
                 and not sell_confirmation
                 and casting_minigame is None
             ):
-                placed = placeables.find_placed_item_at(
+                placed = (
+                    placeables.inspecting
+                    if placeables.window_contains(event.pos)
+                    else placeables.find_placed_item_at(
                     event.pos[0] / camera_zoom + camera_offset_x,
                     event.pos[1] / camera_zoom + camera_offset_y
+                    )
                 )
 
                 if placed is not None:
@@ -1148,7 +1152,7 @@ def main():
 
                 #Open the basket window
                 if event.key == pygame.K_e and not (shop_open or sell_menu_open or sell_confirmation):
-                    placeables.open_inspect( player_world_rect, pygame.mouse.get_pos())
+                    placeables.open_inspect(player_world_rect)
     
                 #Toolbar Slot selection:
                 if pygame.K_1 <= event.key <= pygame.K_5:
@@ -1597,7 +1601,7 @@ def main():
             or sell_confirmation
         ):
             placeables.draw_inspect_prompt(screen, player_world_rect, hint_y)
-            placeables.draw_inspect_window(screen, player_world_rect)
+            placeables.draw_inspect_window(screen, player_world_rect, camera_offset_x, camera_offset_y, camera_zoom)
 
         #Valid Gear slot Highlight
 

@@ -23,7 +23,7 @@ class PlaceableManager:
         self.inspect_font = pygame.font.SysFont("consolas", 16)
         self.slot_font = pygame.font.Font(None, 16)
         self.inspecting = None #Basket's Open Window
-        self.window_pos = (0,0)
+        self.window_rect = None
         self.nearby_basket = None
 
 
@@ -176,13 +176,19 @@ class PlaceableManager:
 
         self.nearby_basket = basket
 
-        if basket is None or self.inspecting is not None:
+        if self.inspecting is not None:
+            message = "Press E to Stop Inspecting."
+        elif basket is not None:
+            message = "Press E to Inspect Basket."
+        else:
             return
         text = self.inspect_font.render(
-            "Press E to Inspect Basket",
+            message,
             True,
             (255,255,255)
         )
+
+
         screen.blit(
             text,
             text.get_rect(
@@ -192,25 +198,41 @@ class PlaceableManager:
 
     #BASKET WINDOW
 
-    def open_inspect(self, player_rect, mouse_pos):
-        basket = self.find_nearby_basket(player_rect)
-        if basket is not None:
-            self.inspecting = basket
-            self.window_pos = mouse_pos
+    def open_inspect(self, player_rect):
+        if self.inspecting is not None:
+            self.inspecting = None
+            return
+        self.inspecting = self.find_nearby_basket(player_rect)
 
-    def draw_inspect_window(self, screen, player_rect):
+    def window_contains(self, pos):
+        return (
+            self.inspecting is not None
+            and self.window_rect is not None
+            and self.window_rect.collidepoint(pos)
+        )
+
+
+    def draw_inspect_window(self, screen, player_rect, camera_x, camera_y, zoom):
         basket = self.inspecting
+        self.window_rect = None
         if basket is None:
             return
 
         data = self.data_for(basket.get("name"))
         if (
             basket not in self.placed_list()
-            or self.closest_point(basket, player_rect) > data.get("Range", 0)
-        ): #If player walks away
+            or self.closest_point(basket, player_rect) > data.get("Range",  0)
+
+        ):
             self.inspecting = None
             return
 
+        screen_x = round(
+            (basket["x"] - camera_x) * zoom
+        ) 
+        screen_y = round(
+            (basket["y"] - camera_y) * zoom
+        ) 
         capacity = data.get("Capacity", 0)
         contents = basket.get("contents", [])
         size, gap, pad = 60, 6, 10
@@ -218,9 +240,12 @@ class PlaceableManager:
         window = pygame.Rect(
             0,0,
             capacity * (size + gap) - gap + pad * 2,
-            size + 44)
-        window.midbottom = (self.window_pos[0], self.window_pos[1] - 100)
+            size + 44
+        )
+
+        window.midbottom = (screen_x, screen_y - 50)
         window.clamp_ip(screen.get_rect())
+        self.window_rect = window
 
         pygame.draw.rect(
             screen,
@@ -237,7 +262,7 @@ class PlaceableManager:
         )
 
         title = self.inspect_font.render(
-            "Press E to Pick up!",
+            "Right Click to Pick up!",
             True,
             (255,255,255)
         )
@@ -250,7 +275,7 @@ class PlaceableManager:
 
         for index in range(capacity):
             slot = pygame.Rect(
-                window.x + pad + index * (size * gap),
+                window.x + pad + index * (size + gap),
                 window.y + 34,
                 size,
                 size
