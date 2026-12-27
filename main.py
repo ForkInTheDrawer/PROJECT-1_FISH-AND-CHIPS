@@ -841,6 +841,8 @@ def main():
                     
                     if sell_confirmation_action == "buy":
                         pending_purchase = None
+                    elif sell_confirmation_action == "pickup":
+                        pending_pickup = None
                     sell_confirmation = False
                     sell_confirmation_action = None
 
@@ -928,24 +930,25 @@ def main():
                             )
 
                     elif sell_confirmation_action == "pickup":
-                        item = {
-                            key: value
-                            for key, value in pending_pickup.items()
-                            if key not in ("x", "y", "gear_slot")
-                        }
+                        if pending_pickup is not None:
+                            item = {
+                                key: value
+                                for key, value in pending_pickup.items()
+                                if key not in ("x", "y", "gear_slot")
+                            }
 
-                        if player_data.add_to_inventory(item) is not False:
-                            placeables.remove(pending_pickup)
-                            sell_notifications.add_notif(
-                                message = f"Picked up {item['name']}.",
-                                border_color = (70, 200, 100)
-                            )
-                        else:
-                            sell_notifications.add_notif(
-                                message = "No Room to pick that up!",
-                                border_color = (255, 70,70),
-                                shake = True
-                            )
+                            if player_data.add_to_inventory(item) is not False:
+                                placeables.remove(pending_pickup)
+                                sell_notifications.add_notif(
+                                    message = f"Picked up {item['name']}.",
+                                    border_color = (70, 200, 100)
+                                )
+                            else:
+                                sell_notifications.add_notif(
+                                    message = "No Room to pick that up!",
+                                    border_color = (255, 70,70),
+                                    shake = True
+                                )
                         pending_pickup = None
 
 
@@ -1142,6 +1145,10 @@ def main():
 
                 if keyboard_events.quit_game_key(event):
                     game_running = False
+
+                #Open the basket window
+                if event.key == pygame.K_e and not (shop_open or sell_menu_open or sell_confirmation):
+                    placeables.open_inspect( player_world_rect, pygame.mouse.get_pos())
     
                 #Toolbar Slot selection:
                 if pygame.K_1 <= event.key <= pygame.K_5:
@@ -1571,7 +1578,27 @@ def main():
                 )
             )
             screen.blit(use_prompt_text, use_prompt_rect)
-            
+
+
+        # BASKET INSPECT HINT
+        held_for_hint = player_data.inventory["toolbar_slots"][toolbar.selected_slot]
+        hint_y = toolbar.slot_rects[toolbar.selected_slot].top - 8
+
+        if (
+            held_for_hint is not None
+            and str(held_for_hint.get("category", "")).upper() in {"CONSUMABLE", "CONSUMABLES"}
+        ):
+            hint_y -= 26
+
+        if not (
+            inventory_open 
+            or shop_open
+            or sell_menu_open
+            or sell_confirmation
+        ):
+            placeables.draw_inspect_prompt(screen, player_world_rect, hint_y)
+            placeables.draw_inspect_window(screen, player_world_rect)
+
         #Valid Gear slot Highlight
 
         if inventory_open and inventory_window.active_tab == "Gear":

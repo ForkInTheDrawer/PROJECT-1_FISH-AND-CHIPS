@@ -562,8 +562,9 @@ class GearWindow:
         visible_items = self.get_visible_items_by_slot(inventory)
         source_slot = next(
             (
-                slot for slot, (inventory_index, _) in visible_items.items()
-            if inventory_index == inventory_index
+                slot
+                for slot, (item_index, _) in visible_items.items()
+                if item_index == inventory_index
             ),
             None
         )

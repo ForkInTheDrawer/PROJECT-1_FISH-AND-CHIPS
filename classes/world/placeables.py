@@ -5,6 +5,8 @@ from math import hypot
 
 
 from classes.ui_handling.icons import get_item_icon
+
+
 from classes.world.world_map import CELL
 
 
@@ -18,6 +20,11 @@ class PlaceableManager:
         self.item_data = item_data
         
         self.label_font = pygame.font.Font(None, 18)
+        self.inspect_font = pygame.font.SysFont("consolas", 16)
+        self.slot_font = pygame.font.Font(None, 16)
+        self.inspecting = None #Basket's Open Window
+        self.window_pos = (0,0)
+        self.nearby_basket = None
 
 
     #Other func
@@ -148,6 +155,133 @@ class PlaceableManager:
             f"({len(contents)}/{capacity})"
         )
         return True
+
+    #ISNPECTING
+
+    def find_nearby_basket(self, player_rect):
+        in_range = [
+            placed for placed in self.placed_list()
+            if self.data_for(placed.get("name")).get("Capacity", 0) > 0
+            and self.closest_point(placed, player_rect)
+            <= self.data_for(placed.get("name")).get("Range", 0)
+        ]
+        return min(
+            in_range,
+            key = lambda placed: self.closest_point(placed, player_rect),
+            default = None
+        )
+
+    def draw_inspect_prompt( self, screen, player_rect, y):
+        basket = self.find_nearby_basket(player_rect)
+
+        self.nearby_basket = basket
+
+        if basket is None or self.inspecting is not None:
+            return
+        text = self.inspect_font.render(
+            "Press E to Inspect Basket",
+            True,
+            (255,255,255)
+        )
+        screen.blit(
+            text,
+            text.get_rect(
+                midbottom = (screen.get_width() // 2, y)
+            )
+        )
+
+    #BASKET WINDOW
+
+    def open_inspect(self, player_rect, mouse_pos):
+        basket = self.find_nearby_basket(player_rect)
+        if basket is not None:
+            self.inspecting = basket
+            self.window_pos = mouse_pos
+
+    def draw_inspect_window(self, screen, player_rect):
+        basket = self.inspecting
+        if basket is None:
+            return
+
+        data = self.data_for(basket.get("name"))
+        if (
+            basket not in self.placed_list()
+            or self.closest_point(basket, player_rect) > data.get("Range", 0)
+        ): #If player walks away
+            self.inspecting = None
+            return
+
+        capacity = data.get("Capacity", 0)
+        contents = basket.get("contents", [])
+        size, gap, pad = 60, 6, 10
+
+        window = pygame.Rect(
+            0,0,
+            capacity * (size + gap) - gap + pad * 2,
+            size + 44)
+        window.midbottom = (self.window_pos[0], self.window_pos[1] - 100)
+        window.clamp_ip(screen.get_rect())
+
+        pygame.draw.rect(
+            screen,
+            (40,40,50),
+            window,
+            border_radius=8
+        )
+
+        pygame.draw.rect(
+            screen,
+            (255,255,255),
+            window, 2,
+            border_radius= 8
+        )
+
+        title = self.inspect_font.render(
+            "Press E to Pick up!",
+            True,
+            (255,255,255)
+        )
+        screen.blit(
+            title,
+            title.get_rect(
+                midtop = (window.centerx, window.y + 8)
+            )
+        )
+
+        for index in range(capacity):
+            slot = pygame.Rect(
+                window.x + pad + index * (size * gap),
+                window.y + 34,
+                size,
+                size
+            )
+            pygame.draw.rect(
+                screen,
+                (70,70,85),
+                slot,
+                border_radius= 4
+            )
+
+            if index < len(contents):
+                words = str(
+                    contents[index].get("name", "?")
+                ).split()[:3]
+                for line, word in enumerate(words):
+                    label = self.slot_font.render(
+                        word,
+                        True,
+                        (255,255,255)
+                    )
+                    screen.blit(
+                        label,
+                        label.get_rect(
+                            center = (
+                                slot.centerx,
+                                slot.y + 16 + line * 14
+                            )
+                        )
+                    )
+
 
     #DRAWING
 
