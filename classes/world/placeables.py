@@ -496,19 +496,23 @@ class PlaceableManager:
             "pos" : pos
             }
 
-    def gear_menu_rects(self, pos):
-        x,y = pos
-        return {
-            "Unload" : pygame.Rect(x,y, 130, 30),
-            "Place Down" : pygame.Rect(x, y + 30,130,30),
-            "Lock/Unlock" : pygame.Rect(x, y + 60, 130,30)
-        }
+    def gear_menu_rects(self, pos, item = None):
+        x, y = pos
+        rects = {"Unload" : pygame.Rect(x, y, 130, 30)}
+        row = 1
+
+        if item is None or self.is_basket(item.get("name")):
+            rects["Place Down"] = pygame.Rect(x, y + 30 * row, 130, 30)
+            row += 1
+
+        rects["Lock/Unlock"] = pygame.Rect(x, y + 30 * row, 130, 30)
+        return rects
 
     def draw_gear_menu(self, screen):
         if self.gear_menu is None:
             return
 
-        for name, rect in self.gear_menu_rects(self.gear_menu["pos"]).items():
+        for name, rect in self.gear_menu_rects(self.gear_menu["pos"], self.gear_menu["item"]).items():
             pygame.draw.rect(screen, (25, 62, 76), rect)
             pygame.draw.rect(screen, (61, 151, 225), rect, 2)
             label = self.label_font.render( name, True, (255,255,255))
@@ -525,13 +529,13 @@ class PlaceableManager:
             return
         self.gear_menu = None
 
-        rects = self.gear_menu_rects(menu["pos"])
         basket = menu["item"]
+        rects = self.gear_menu_rects(menu["pos"], basket)
 
         if rects["Unload"].collidepoint(pos):
             self.unload(basket)
 
-        elif rects["Place Down"].collidepoint(pos):
+        elif "Place Down" in rects and rects["Place Down"].collidepoint(pos):
             self.place_from_inventory(basket, player_rect)
 
         elif rects["Lock/Unlock"].collidepoint(pos):
