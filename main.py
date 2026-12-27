@@ -1634,6 +1634,21 @@ def main():
             placeables.draw_inspect_prompt(screen, player_world_rect, hint_y)
             placeables.draw_inspect_window(screen, player_world_rect, camera_offset_x, camera_offset_y, camera_zoom)
 
+        #Net hover window
+        if not (
+            inventory_open 
+            or shop_open 
+            or sell_menu_open 
+            or sell_confirmation
+            ):
+            placeables.draw_net_hover(
+                screen,
+                camera_offset_x,
+                camera_offset_y,
+                camera_zoom,
+                pygame.mouse.get_pos()
+            )
+
         #Valid Gear slot Highlight
 
         if inventory_open and inventory_window.active_tab == "Gear":

@@ -259,8 +259,8 @@ class PlaceableManager:
 
         window = pygame.Rect(
             0,0,
-            capacity * (size + gap) - gap + pad * 2,
-            size + 44
+            min(capacity, 5) * (size + gap) - gap + pad * 2,
+            ((capacity + 4) // 5) * (size + gap) - gap + 44
         )
 
         window.midbottom = (screen_x, screen_y - 50)
@@ -293,10 +293,13 @@ class PlaceableManager:
             )
         )
 
+        columns = 5
         for index in range(capacity):
+            column = index % columns
+            row = index // columns
             slot = pygame.Rect(
-                window.x + pad + index * (size + gap),
-                window.y + 34,
+                window.x + pad + column * (size + gap),
+                window.y + 34 + row * (size + gap),
                 size,
                 size
             )
@@ -373,6 +376,111 @@ class PlaceableManager:
                 self.notify(
                     f"{placed.get('name')} caught {caught} fish!"
                 )
+
+
+    #CONTENTS WINDOW
+    
+    def draw_contents_window(self, screen,window, title, capacity, contents):
+        size, gap, pad = 60, 6, 10
+
+        pygame.draw.rect(
+            screen,
+            (40,40,50),
+            window,
+            border_radius= 8
+        )
+        pygame.draw.rect(
+            screen,
+            (255,255,255),
+            window,
+            2,
+            border_radius= 8
+        )
+
+        title_text = self.inspect_font.render(title, True, (255,255,255))
+        screen.blit(
+            title_text,
+            title_text.get_rect(
+                midtop = (
+                    window.centerx,
+                    window.y + 8
+                )
+            )
+        )
+
+        columns = 5
+        for index in range(capacity):
+            column = index % columns
+            row = index // columns
+            slot = pygame.Rect(
+                window.x + pad + column * (size + gap),
+                window.y + 34 + row * (size + gap),
+                size,
+                size
+            )
+            pygame.draw.rect(
+                screen,
+                (70,70,85),
+                slot,
+                border_radius= 4
+            )
+
+            if index < len(contents):
+                words = str( contents[index].get("name", "?")).split()[:3]
+                for line, word in enumerate(words):
+                    label = self.slot_font.render(
+                        word, 
+                        True,
+                        (255,255,255)
+                    )
+                    screen.blit(
+                        label,
+                        label.get_rect(
+                            center = (
+                                slot.centerx,
+                                slot.y + 16 + line * 14
+                            )
+                        )
+                    )
+
+    def draw_net_hover(self, screen, camera_x, camera_y, zoom, mouse_pos):
+        if self.inspecting is not None or self.gear_menu is not None:
+            return
+
+        world_x = mouse_pos[0] / zoom + camera_x
+        world_y = mouse_pos[1] / zoom + camera_y
+        placed = self.find_placed_item_at(world_x, world_y)
+        if placed is None:
+            return
+
+        data = self.data_for(placed.get("name"))
+        if not data.get("Interval"):
+            return #only nets shwo this window upon hovered
+
+        capacity = data.get("Capacity", 0)
+        size, gap, pad = 60, 6, 10
+        window = pygame.Rect(
+            0, 0,
+            min(capacity, 5) * (size + gap) - gap + pad * 2,
+            ((capacity + 4) // 5) * (size + gap) - gap + 44
+        )
+        screen_x = round(
+            (placed["x"] - camera_x) * zoom
+        )
+        screen_y = round(
+            (placed["y"] - camera_y) * zoom
+        )
+
+        window.midbottom = (screen_x, screen_y - 50)
+        window.clamp_ip(screen.get_rect())
+
+        self.draw_contents_window(
+            screen,
+            window,
+            "Right click to pick up!",
+            capacity,
+            placed.get("contents", [])
+        )
 
 
 

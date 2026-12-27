@@ -434,8 +434,8 @@ class GearWindow:
 
         window = pygame.Rect(
             0,0,
-            capacity * (size + gap) - gap + pad * 2,
-            size + 44
+            min(capacity, 5) * (size + gap) - gap + pad * 2,
+            ((capacity + 4) // 5) * (size + gap) - gap + 44
         )
         window.midbottom = (
             pygame.mouse.get_pos()[0],
@@ -472,10 +472,13 @@ class GearWindow:
             )
         )
 
+        columns = 5
         for index in range(capacity):
+            column = index % columns
+            row = index // columns
             slot = pygame.Rect(
-                window.x + pad + index * (size + gap),
-                window.y + 34,
+                window.x + pad + column * (size + gap),
+                window.y + 34 + row * (size + gap),
                 size,
                 size
             )
