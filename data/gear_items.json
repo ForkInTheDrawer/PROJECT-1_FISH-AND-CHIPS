@@ -166,7 +166,7 @@
             "Rarity" : "Epic",
             "Description" : "Place near the dock. EVery 30 seconds it has a chance to catch a fish! Holds 6 fishes.",
             "Capacity" : 6,
-            "Interval" : 30,
+            "Interval" : 60,
             "Chance" : 50,
             "Price" : 650
         }
