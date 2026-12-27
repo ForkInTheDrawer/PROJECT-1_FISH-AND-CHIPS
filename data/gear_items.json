@@ -164,8 +164,8 @@
         },
         "Fish Net" : {
             "Rarity" : "Epic",
-            "Description" : "Place near the dock. EVery 30 seconds it has a chance to catch a fish! Holds 6 fishes.",
-            "Capacity" : 6,
+            "Description" : "Place near the dock. Every 60 seconds it has a chance to catch a fish! Holds 10 fishes.",
+            "Capacity" : 10,
             "Interval" : 60,
             "Chance" : 50,
             "Price" : 650
