@@ -88,20 +88,15 @@ START HERE:
 - Added backpacks
 - Zoom In Zoom out via scroll whee
 - Cursor/aim offset when rod is equipped
-
+- Fish Basket and Fish Net
 
 ### Work In Progress:
 
-
-- Shop Contains this:
-    * BEGINNER ISLAND
-    
-    | Consumable Name | Description | Price |
-    | --- | --- | --- |
-    | "Fish Net" |  Place near the dock. Automatically catches Fishes for you. MAX: 5 fishes | $600 |
-    | "Fish Basket" | A Basket where you can store 5 Fishes. (Placeable. Saves upon leaving the game. Acts as chest) | $ 100 |
-
-
+- Add Clickable Icons on the screen
+    * UI:
+        1. Inventory
+        2. Caught fish Index
+        3. Settings 
 
 
 - Add A new tab on the shop
@@ -132,6 +127,14 @@ START HERE:
 
 - Add a Main Menu
 
+- New Items:
+    * Treasure Chest: It's a scrap, 1% of getting.
+        * It plays a rolling animation to show you what you'll get.
+        * Items:
+            1. 10% Luck
+            2. Artifact (Stones)
+            3. Gilded Rod
+
 
 
 
@@ -139,11 +142,7 @@ START HERE:
 
 ### Future Task:
 
-- Add Clickable Icons on the screen
-    * UI:
-        1. Inventory
-        2. Caught fish Index
-        3. Settings 
+
 #### Rod Roadmap:
     -Rod Info:
         * Rod Customization: You can change the parts in the rod.
@@ -192,14 +191,6 @@ START HERE:
         - Catch a specific fish Quest
         - Bring a Scrap Quest
         - Return a stone Quest
-
-- New Items:
-    * Treasure Chest: It's a scrap, 1% of getting.
-        * It plays a rolling animation to show you what you'll get.
-        * Items:
-            1. 10% Luck
-            2. Artifact (Stones)
-            3. Gilded Rod
 
 
 
