@@ -32,6 +32,7 @@ from classes.ui_handling.fishing_ui.user_toolbar import Toolbar
 from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
 from classes.world.placeables import PlaceableManager
+from classes.ui_handling.menu_icons import MenuIcons
 
 
 from classes.ui_handling.sales.shop_window import ShopWindow
@@ -219,6 +220,7 @@ def main():
     dock = world.zone_group("dock")
     vendor_proximity = world.zone_group("vendor")
     fishing_shop_proximity = world.zone_group("shop")
+    menu_icons = MenuIcons()
     placeables = PlaceableManager(
         player_data,
         world,
@@ -379,6 +381,30 @@ def main():
         #NOTE: Event Handling System
 
         for event in pygame.event.get():
+            #Clickable Menu
+
+            if(
+                event.type == pygame.MOUSEBUTTONDOWN
+                and event.button == 1
+                and not (shop_open or sell_confirmation)
+            ):
+                button = menu_icons.clicked(event.pos)
+                if button == "Inventory":
+                    pygame.event.post(
+                        pygame.event.Event(
+                            pygame.KEYDOWN,
+                            key = pygame.K_TAB
+                        )
+                    )
+                    continue
+
+                elif button is not None:
+                    sell_notifications.add_notif(
+                        message = f"{button} is still WIP",
+                        border_color = (255, 255, 102)
+                    )
+                    continue
+
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_PERIOD:
                     now = pygame.time.get_ticks()
@@ -1689,7 +1715,7 @@ def main():
 
 
 
-        
+        menu_icons.draw(screen)
         pygame.display.flip()
         #Saving system (Save at most per second)
 
