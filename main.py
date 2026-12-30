@@ -33,6 +33,7 @@ from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
 from classes.world.placeables import PlaceableManager
 from classes.ui_handling.menu_icons import MenuIcons
+from classes.ui_handling.main_menu import run_main_menu
 
 
 from classes.ui_handling.sales.shop_window import ShopWindow
@@ -354,6 +355,11 @@ def main():
 
             cast_target = target
             print(f"Cast target: {cast_target}")
+#-----------------------------------
+    # NOTE: MAIN MENU
+    if not run_main_menu(screen, clock):
+        pygame.quit()
+        return
 
 
 
