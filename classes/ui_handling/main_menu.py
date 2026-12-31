@@ -108,8 +108,8 @@ class MainMenu:
             )
         )
 
-    def draw_main(self, mouse):
-        self.draw_title("FISH N' CHIPS!")
+    def draw_main(self, mouse, title = "FISH N' CHIPS!"):
+        self.draw_title(title)
         for name, rect in self.button_rects().items():
             self.draw_button(rect, name, rect.collidepoint(mouse))
 

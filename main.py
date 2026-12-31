@@ -33,7 +33,7 @@ from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
 from classes.world.placeables import PlaceableManager
 from classes.ui_handling.menu_icons import MenuIcons
-from classes.ui_handling.main_menu import run_main_menu
+from classes.ui_handling.main_menu import run_main_menu, MainMenu
 
 
 from classes.ui_handling.sales.shop_window import ShopWindow
@@ -222,6 +222,8 @@ def main():
     vendor_proximity = world.zone_group("vendor")
     fishing_shop_proximity = world.zone_group("shop")
     menu_icons = MenuIcons()
+    paused = False
+    pause_menu = MainMenu(screen)
     placeables = PlaceableManager(
         player_data,
         world,
@@ -387,6 +389,31 @@ def main():
         #NOTE: Event Handling System
 
         for event in pygame.event.get():
+            # Pause menu
+            if paused:
+                if event.type == pygame.QUIT:
+                    game_running = False
+                    continue
+
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    if pause_menu.state == "settings":
+                        pause_menu.state = "main"
+                    else:
+                        paused = False
+                    continue
+
+                result = pause_menu.handle_event(event)
+                if result == "play":
+                    paused = False
+                elif result == "quit":
+                    game_running = False
+                continue
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                paused = True
+                pause_menu.state = "main"
+                continue
+
             #Clickable Menu
 
             if(
@@ -1297,7 +1324,7 @@ def main():
             keys[pygame.K_s] - keys[pygame.K_w] #Y Axis
         )
 
-        if inventory_open or casting_minigame is not None or sell_menu_open:
+        if paused or inventory_open or casting_minigame is not None or sell_menu_open:
             direction.update(0,0)
 
         if direction.length_squared() > 0:
@@ -1722,6 +1749,20 @@ def main():
 
 
         menu_icons.draw(screen)
+
+        if paused:
+            dim = pygame.Surface(
+                (WIDTH, HEIGHT),
+                pygame.SRCALPHA
+            )
+            dim.fill((0, 0, 0, 128))
+            screen.blit(dim, (0,0))
+
+            if pause_menu.state == "main":
+                pause_menu.draw_main(pygame.mouse.get_pos(), "Paused")
+            else:
+                pause_menu.draw_settings(pygame.mouse.get_pos())
+
         pygame.display.flip()
         #Saving system (Save at most per second)
 
