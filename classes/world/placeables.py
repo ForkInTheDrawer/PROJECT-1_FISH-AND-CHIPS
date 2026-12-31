@@ -293,12 +293,13 @@ class PlaceableManager:
             while now - last >= interval and len(contents) < capacity:
                 last += interval
                 if random.uniform(0, 100) < data.get("Chance", 0):
-                    contents.append(
-                        self.fish_chooser(
-                            luck_multi = 1.0,
-                            mutation_bonus = 0
-                        )
+                    fish = self.fish_chooser(
+                        luck_multi = 1.0,
+                        mutation_bonus = 0
                     )
+                    contents.append(fish)
+                    self.player_data.record_catches(fish)
+
                     caught += 1
 
             #Keeps the leftover waiitng time

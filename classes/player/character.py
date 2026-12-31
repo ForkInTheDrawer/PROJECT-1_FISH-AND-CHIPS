@@ -210,7 +210,14 @@ class player:
             self.get_regular_inventory_count()
             <= self.get_max_slots() - int(lost_slots)
         )
-    
+
+    def record_catches(self, item):
+        if item.get("category") != "FISH":
+            return
+
+        index = self.inventory.setdefault("fish_index", {})
+        index[item["name"]] = index.get(item["name"], 0) + 1
+
     def get_max_slots(self):
         bonus = 0
 

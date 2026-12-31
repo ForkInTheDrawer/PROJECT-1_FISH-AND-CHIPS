@@ -32,8 +32,11 @@ from classes.ui_handling.fishing_ui.user_toolbar import Toolbar
 from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
 from classes.world.placeables import PlaceableManager
+
+
 from classes.ui_handling.menu_icons import MenuIcons
 from classes.ui_handling.main_menu import run_main_menu, MainMenu
+from classes.ui_handling.fish_index import FishIndex
 
 
 from classes.ui_handling.sales.shop_window import ShopWindow
@@ -222,6 +225,7 @@ def main():
     vendor_proximity = world.zone_group("vendor")
     fishing_shop_proximity = world.zone_group("shop")
     menu_icons = MenuIcons()
+    fish_index = FishIndex(fish_dictionary)
     paused = False
     pause_menu = MainMenu(screen)
     placeables = PlaceableManager(
@@ -409,6 +413,11 @@ def main():
                     game_running = False
                 continue
 
+            #Fish Index
+            if fish_index.handle_event(event):
+                continue
+
+            #Esc opens pause menu
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 paused = True
                 pause_menu.state = "main"
@@ -429,6 +438,10 @@ def main():
                             key = pygame.K_TAB
                         )
                     )
+                    continue
+
+                elif button == "Fish Index":
+                    fish_index.toggle()
                     continue
 
                 elif button is not None:
@@ -1293,6 +1306,7 @@ def main():
             casting_result = 1.0
             locked_basket = cast_basket
             cast_basket = None
+            player_data.record_catches(caught_fish)
 
 
             if not placeables.add_catch_to_basket(caught_fish, locked_basket):
@@ -1747,7 +1761,7 @@ def main():
                 )
 
 
-
+        fish_index.draw(screen, player_data.inventory.get("fish_index", {}))
         menu_icons.draw(screen)
 
         if paused:
