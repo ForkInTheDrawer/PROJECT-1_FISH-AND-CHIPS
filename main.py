@@ -443,7 +443,11 @@ def main():
                 elif button == "Fish Index":
                     fish_index.toggle()
                     continue
-
+                elif button == "Settings":
+                    paused = True
+                    pause_menu.state = "settings"
+                    continue
+                
                 elif button is not None:
                     sell_notifications.add_notif(
                         message = f"{button} is still WIP",
