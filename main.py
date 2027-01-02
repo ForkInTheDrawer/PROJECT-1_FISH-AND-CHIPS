@@ -18,7 +18,9 @@ from classes.player import character
 
 from classes.fishing import fishing
 from classes.fishing.casting_minigame import CastingMinigame
+from classes.fishing.fishing_minigame import CircleMinigame, DIFFICULTY
 from classes.fishing import fish_market
+
 
 from classes.ui_handling import inventory_sorting
 from classes.ui_handling.hud import HUD
@@ -32,6 +34,7 @@ from classes.ui_handling.fishing_ui.user_toolbar import Toolbar
 from classes.ui_handling.fishing_ui.gear_highlight import GearHighlight
 from classes.ui_handling.icons import get_item_icon
 from classes.world.placeables import PlaceableManager
+
 
 
 from classes.ui_handling.menu_icons import MenuIcons
@@ -127,6 +130,9 @@ def main():
     casting_minigame = None
     casting_result = 1.0
     cast_basket = None
+
+    catch_minigame = None
+    pending_catch = None
 
     #NOTE: Windows + Game version
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -300,7 +306,11 @@ def main():
             and toolbar.selected_slot == 0
         )
 
-
+    def minigame_rarity(fish):
+        raw = str(fish.get("rarity") or fish.get("Rarity") or "Common")
+        for key in DIFFICULTY:
+            if key.upper() == raw.upper():
+                return key
     PLACEMENT_REACH = 250
 
 
@@ -393,6 +403,17 @@ def main():
         #NOTE: Event Handling System
 
         for event in pygame.event.get():
+            #CATCH MINIGAME
+
+            if catch_minigame is not None:
+                if event.type == pygame.QUIT:
+                    game_running = False
+                elif paused and event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                    paused = False
+                continue
+
+
+
             # Pause menu
             if paused:
                 if event.type == pygame.QUIT:
@@ -417,8 +438,15 @@ def main():
             if fish_index.handle_event(event):
                 continue
 
-            #Esc opens pause menu
+            #Esc cancels casting THEN pause menu
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                if casting_minigame is not None:
+                    casting_minigame.handle_event(event)
+                    if casting_minigame.finished:
+                        casting_result = 1.0
+                        casting_minigame = None
+                    continue
+
                 paused = True
                 pause_menu.state = "main"
                 continue
@@ -1299,25 +1327,46 @@ def main():
                     
         
     #FISHING RESULTS
-        if fishing_system.update():
+        if not paused and fishing_system.update():
             base_luck = casting_result if casting_result is not None else 1.0
             luck_bonus = 1 + player_data.get_total_stat("Luck") / 100
             mutation_bonus = player_data.get_total_stat("Mutation Bonus")
             caught_fish = fishing_system.choose_fish(
-                luck_multi = base_luck * luck_bonus,
-                mutation_bonus = mutation_bonus
+                luck_multi=base_luck * luck_bonus,
+                mutation_bonus=mutation_bonus
             )
             casting_result = 1.0
-            locked_basket = cast_basket
+
+            pending_catch = {"fish": caught_fish, "basket": cast_basket}
             cast_basket = None
-            player_data.record_catches(caught_fish)
 
+            catch_minigame = CircleMinigame(
+                minigame_rarity(caught_fish), (WIDTH, HEIGHT)
+            )
+            catch_minigame.start()
 
-            if not placeables.add_catch_to_basket(caught_fish, locked_basket):
-                if not player_data.add_to_inventory(caught_fish):
-                    print("Inventory Full.")
+        if catch_minigame is not None and not paused:
+            result = catch_minigame.update(dt, pygame.mouse.get_pos())
 
-            fish_popup = FishPopUp(caught_fish)
+            if result is not None:
+                catch_minigame.end()
+                catch_minigame = None
+                fish = pending_catch["fish"]
+                basket = pending_catch["basket"]
+                pending_catch = None
+
+                if result == "caught":
+                    player_data.record_catches(fish)
+                    if not placeables.add_catch_to_basket(fish, basket):
+                        if not player_data.add_to_inventory(fish):
+                            print("Inventory Full")
+                    fish_popup = FishPopUp(fish)
+                else:
+                    sell_notifications.add_notif(
+                        message=f"The {fish.get('name', 'fish')} Got away...",
+                        border_color=(255, 70, 70),
+                        shake=True
+                    )
 
         if(
             fish_popup is not None
@@ -1342,7 +1391,7 @@ def main():
             keys[pygame.K_s] - keys[pygame.K_w] #Y Axis
         )
 
-        if paused or inventory_open or casting_minigame is not None or sell_menu_open:
+        if paused or inventory_open or casting_minigame is not None or sell_menu_open or catch_minigame is not None:
             direction.update(0,0)
 
         if direction.length_squared() > 0:
@@ -1515,6 +1564,10 @@ def main():
         if casting_minigame is not None:
             casting_minigame.draw(screen)
         fishing_system.draw(screen)
+
+        #Catch Minigame
+        if catch_minigame is not None:
+            catch_minigame.draw(screen, pygame.mouse.get_pos())
         
         #(Fish Cooldown)
         if fish_popup is not None:
@@ -1544,7 +1597,7 @@ def main():
             and pygame.time.get_ticks() - fishing_prompt_delay_start >= 500
             and casting_minigame is None
         ) 
-        if fishing_prompt_conditions:
+        if fishing_prompt_conditions and catch_minigame is None:
             if (
                 player_data.get_regular_inventory_count() >= player_data.get_max_slots()
                 and placeables.find_open_basket(player_world_rect) is None
