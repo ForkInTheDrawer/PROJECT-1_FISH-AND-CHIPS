@@ -1,6 +1,10 @@
 import pygame
 
-settings = {"volume": 0.5}
+settings = {
+    "volume": 0.5,
+    "skip_catch_minigame" : False,
+    "debug_notify" : True
+    }
 
 
 MENU_BG = (30, 144, 255)
@@ -57,11 +61,70 @@ class MainMenu:
         )
         back = pygame.Rect(
             width // 2- 130,
-            height // 2 + 120,
+            height // 2 + 200,
             260,
             self.BUTTON_HEIGHT
         )
         return track, back
+
+    def toggle_rects(self):
+        width, height = self.screen.get_size()
+        return{
+            "skip_catch_minigame": pygame.Rect(
+                width // 2 - 240, 
+                height // 2 + 50, 
+                480, 
+                40
+                ),
+
+            "debug_notify": pygame.Rect(
+                width // 2 - 240, 
+                height // 2 + 100, 
+                480, 
+                40
+                ),
+        }
+
+    def draw_toggles(self, mouse):
+        labels = {
+            "skip_catch_minigame": "Skip Catch Minigame in Debug",
+            "debug_notify": "Debug Mode Notification",
+        }
+
+        for key, rect in self.toggle_rects().items():
+            hovered = rect.collidepoint(mouse)
+            draw_rect = rect.inflate(self.HOVER_GLOW * 2, 8) if hovered else rect
+
+            pygame.draw.rect(
+                self.screen, 
+                BUTTON_BG, 
+                draw_rect, 
+                border_radius = 8
+                )
+            
+            pygame.draw.rect(
+                self.screen, 
+                BUTTON_BORDER, 
+                draw_rect, 
+                2, 
+                border_radius = 8
+                )
+
+            state = "ON" if settings[key] else "OFF"
+            text = self.small_font.render(
+                f"{labels[key]}: {state}", 
+                True, 
+                YELLOW if hovered else WHITE
+            )
+            self.screen.blit(
+                text,
+                text.get_rect(
+                    center = draw_rect.center
+                )
+            )
+
+
+
 
     #DRAWING THE LOGOS
 
@@ -159,6 +222,7 @@ class MainMenu:
             )
         )
 
+        self.draw_toggles(mouse)
         self.draw_button(
             back,
             "Back",
@@ -196,6 +260,13 @@ class MainMenu:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if back.collidepoint(event.pos):
                 self.state = "main"
+            
+            elif any(rect.collidepoint(event.pos) for rect in self.toggle_rects().values()):
+                for key, rect in self.toggle_rects().items():
+                    if rect.collidepoint(event.pos):
+                        settings[key] = not settings[key]
+
+            
             elif track.inflate(0, 30).collidepoint(event.pos):
                 self.dragging_volume = True
                 self.set_volume_from(event.pos[0])

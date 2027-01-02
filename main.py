@@ -38,7 +38,7 @@ from classes.world.placeables import PlaceableManager
 
 
 from classes.ui_handling.menu_icons import MenuIcons
-from classes.ui_handling.main_menu import run_main_menu, MainMenu
+from classes.ui_handling.main_menu import run_main_menu, MainMenu, settings as game_settings
 from classes.ui_handling.fish_index import FishIndex
 
 
@@ -305,6 +305,13 @@ def main():
             and str(rod.get("category", "")).upper() == "FISHING ROD"
             and toolbar.selected_slot == 0
         )
+
+    def deliver_catch(fish, basket):
+        player_data.record_catches(fish)
+        if not placeables.add_catch_to_basket(fish, basket):
+            if not player_data.add_to_inventory(fish):
+                print("Inventory Full")
+        return FishPopUp(fish)
 
     def minigame_rarity(fish):
         raw = str(fish.get("rarity") or fish.get("Rarity") or "Common")
@@ -1315,7 +1322,14 @@ def main():
                         )
 
                     
+                previous_debug = debug_mode
                 debug_mode = keyboard_events.debug_key(event, debug_mode, fishing_system)
+
+                if debug_mode != previous_debug and game_settings["debug_notify"]:
+                    sell_notifications.add_notif(
+                        message = f"Debug Mode: {'Active' if debug_mode else 'Inactive'}",
+                        border_color = (255, 255, 102)
+                    )
 
 
                 shop_open = keyboard_events.shop_key(event, shop_open, fishing_shop_proximity, player_world_rect)
@@ -1337,13 +1351,18 @@ def main():
             )
             casting_result = 1.0
 
-            pending_catch = {"fish": caught_fish, "basket": cast_basket}
+            basket = cast_basket
             cast_basket = None
 
-            catch_minigame = CircleMinigame(
-                minigame_rarity(caught_fish), (WIDTH, HEIGHT)
-            )
-            catch_minigame.start()
+            if debug_mode and game_settings["skip_catch_minigame"]:
+                fish_popup = deliver_catch(caught_fish, basket)
+
+            else:
+                pending_catch = {"fish": caught_fish, "basket": basket}
+                catch_minigame = CircleMinigame(
+                    minigame_rarity(caught_fish), (WIDTH, HEIGHT)
+                )
+                catch_minigame.start()
 
         if catch_minigame is not None and not paused:
             result = catch_minigame.update(dt, pygame.mouse.get_pos())
@@ -1356,11 +1375,7 @@ def main():
                 pending_catch = None
 
                 if result == "caught":
-                    player_data.record_catches(fish)
-                    if not placeables.add_catch_to_basket(fish, basket):
-                        if not player_data.add_to_inventory(fish):
-                            print("Inventory Full")
-                    fish_popup = FishPopUp(fish)
+                    fish_popup = deliver_catch(fish, basket)
                 else:
                     sell_notifications.add_notif(
                         message=f"The {fish.get('name', 'fish')} Got away...",
